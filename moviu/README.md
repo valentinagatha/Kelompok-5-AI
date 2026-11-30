@@ -2,11 +2,32 @@
 
 > Web app local-first untuk memindahkan foto, kontak `.vcf`, kalender `.ics`, dan dokumen saat ganti HP lintas merek dan sistem operasi. Semua berkas diproses di browser, tanpa unggah isi berkas ke server.
 
-- **Demo:** https://moviu-app.vercel.app
+- **Status:** Live di production dan dapat diakses publik
+- **URL produksi:** https://moviu-app.vercel.app
 - **Paket Pro:** Rp49.000, dibayar sekali, tanpa langganan bulanan
 - **Lisensi:** MIT
 
 Moviu dibuat sebagai jawaban atas masalah cloud yang dirangkum di [`../tugas 16 november`](../tugas%2016%20november). Pengguna sering kesulitan memindahkan data karena Google Drive dan iCloud tidak saling terhubung, khawatir dokumen pribadi berada di server pihak ketiga, menemui format berkas yang tidak kompatibel, dan harus membayar langganan untuk kebutuhan yang terjadi satu kali.
+
+## Status live dan akses publik
+
+Moviu sudah berjalan di production melalui Vercel. Buka https://moviu-app.vercel.app di browser HP atau laptop untuk memakai aplikasi. Tidak perlu instalasi atau menjalankan server sendiri.
+
+Rute yang aktif di production:
+
+| Rute | Fungsi |
+| --- | --- |
+| `/` | Landing page utama |
+| `/app.html` | Wizard aplikasi 5 langkah, tersedia juga sebagai `/app` |
+| `/layanan` | Cara kerja, panduan ekspor, dan harga |
+| `/legal`, `/syarat-ketentuan` | Informasi legal dan kebijakan privasi |
+| `/pindah-data-android-ke-iphone`, `/pindah-data-iphone-ke-android`, `/pindah-kontak-vcf`, `/pindah-data-konter-hp`, `/pindah-data-tanpa-upload` | Halaman use-case SEO |
+| `/payment-success.html` | Konfirmasi hasil pembayaran |
+| `/admin.html` | Dashboard pengelolaan order untuk pengelola, tidak ditautkan di navbar publik |
+
+### Auto-deployment
+
+Setiap perubahan pada folder `moviu/` yang di-merge ke branch `main` otomatis ter-deploy ke Vercel dan langsung tersedia di https://moviu-app.vercel.app. Proses ini berjalan tanpa deploy manual. Root Directory Vercel diset ke `moviu`, dengan `cleanUrls` dan rewrite `/moviu` di `vercel.json`.
 
 ## Masalah dan solusi
 
@@ -39,18 +60,24 @@ Moviu dibuat sebagai jawaban atas masalah cloud yang dirangkum di [`../tugas 16 
 
 Checkout saat ini berjalan dalam mode Sandbox. Jangan menganggap pembayaran sebagai transaksi produksi sebelum gateway live diaktifkan.
 
-## Cara pakai lokal
+## Akses Langsung (Production)
 
-Proyek ini memakai HTML, CSS, dan JavaScript murni tanpa build step.
+Buka https://moviu-app.vercel.app di browser HP atau laptop. Tidak perlu instalasi, build, atau server lokal. Seluruh pengemasan berkas berjalan di browser.
+
+## Pengembangan Lokal (Opsional untuk Developer)
+
+Proyek ini memakai HTML, CSS, dan JavaScript murni tanpa build step. Untuk mencoba perubahan:
 
 ```bash
 cd moviu
 python -m http.server 8000
 ```
 
-Buka `http://localhost:8000`, atau klik ganda `index.html`. Pengemasan ZIP berjalan langsung di browser. Endpoint `/api/*` untuk checkout, order, dan admin memerlukan runtime Node.js dan variabel environment.
+Buka `http://localhost:8000`, atau klik ganda `index.html`. Endpoint `/api/*` untuk checkout, order, webhook, dan admin memerlukan runtime Node.js serta variabel environment. Salin `.env.example` menjadi `.env` untuk nilai lokal. File `.env` tidak masuk Git.
 
-## Variabel environment di Vercel
+## Environment Variables di Vercel
+
+Variabel berikut dikonfigurasi di Vercel Project Settings. Nilai lokal di `.env` dipakai hanya untuk pengembangan dan audit kode. Jangan menyimpan kunci produksi di repository.
 
 | Variabel | Fungsi |
 | --- | --- |
@@ -62,13 +89,12 @@ Buka `http://localhost:8000`, atau klik ganda `index.html`. Pengemasan ZIP berja
 | `WEBHOOK_SECRET` | Pengaman webhook, wajib di mode live |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_ORDERS_TABLE` | Penyimpanan order persistent, opsional |
 
-Salin `.env.example` sebagai acuan. File `.env` tidak masuk Git. Penjelasan lengkap ada di [`docs/PANDUAN-TEKNIS-DEPLOY.md`](docs/PANDUAN-TEKNIS-DEPLOY.md).
+Penjelasan lengkap ada di [`docs/PANDUAN-TEKNIS-DEPLOY.md`](docs/PANDUAN-TEKNIS-DEPLOY.md).
 
-## Deploy singkat
+## Referensi deploy lain
 
-- **Vercel, utama:** set **Root Directory** ke `moviu`, tambahkan variabel environment di atas, lalu deploy. Lihat `vercel.json` untuk `cleanUrls` dan rewrite `/moviu`.
-- **Netlify:** gunakan `netlify.toml` dengan base directory `moviu` dan `publish = "."`.
-- **GitHub Pages:** cukup untuk halaman statis, tanpa endpoint `/api/*`.
+- **Netlify, opsional:** gunakan `netlify.toml` dengan base directory `moviu` dan `publish = "."`.
+- **GitHub Pages, opsional:** cukup untuk halaman statis, tanpa endpoint `/api/*`.
 
 ## Pengujian
 
@@ -90,7 +116,7 @@ moviu/
 ├── legal.html                       # Halaman legal publik
 ├── syarat-ketentuan.html            # Syarat, ketentuan, dan kebijakan privasi
 ├── payment-success.html             # Halaman konfirmasi pembayaran
-├── admin.html                       # Panel admin, tidak ditautkan di navbar publik
+├── admin.html                       # Dashboard pengelolaan order, tidak ditautkan di navbar publik
 ├── pindah-data-android-ke-iphone.html   # Halaman SEO Android ke iPhone
 ├── pindah-data-iphone-ke-android.html   # Halaman SEO iPhone ke Android
 ├── pindah-kontak-vcf.html           # Halaman SEO kontak vCard
