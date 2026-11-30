@@ -62,7 +62,7 @@ Buka `http://localhost:8000`, atau klik ganda `index.html`. Pengemasan ZIP berja
 | `WEBHOOK_SECRET` | Pengaman webhook, wajib di mode live |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_ORDERS_TABLE` | Penyimpanan order persistent, opsional |
 
-Salin `.env.example` sebagai acuan. File `.env` tidak masuk Git. Penjelasan lengkap ada di [`PANDUAN-TEKNIS-DEPLOY.md`](PANDUAN-TEKNIS-DEPLOY.md).
+Salin `.env.example` sebagai acuan. File `.env` tidak masuk Git. Penjelasan lengkap ada di [`docs/PANDUAN-TEKNIS-DEPLOY.md`](docs/PANDUAN-TEKNIS-DEPLOY.md).
 
 ## Deploy singkat
 
@@ -80,7 +80,7 @@ node tests/validate-dom.cjs
 node tests/verify-copy-structure.cjs
 ```
 
-## Struktur folder
+## Struktur Folder Proyek
 
 ```
 moviu/
@@ -106,13 +106,14 @@ moviu/
 ├── og-image.png                     # Gambar Open Graph
 ├── robots.txt                       # Aturan crawler
 ├── sitemap.xml                      # Daftar URL publik
-├── prompt.txt                       # Arsip prompt prototipe awal
 ├── vercel.json                      # Konfigurasi Vercel
 ├── netlify.toml                     # Konfigurasi Netlify
 ├── .env.example                     # Contoh variabel environment
 ├── README.md                        # Ringkasan proyek
-├── DOKUMENTASI-BISNIS-MARKETING.md  # Strategi, harga, copywriting, dan SEO
-├── PANDUAN-TEKNIS-DEPLOY.md         # Deploy, environment, admin, dan webhook
+├── docs/                            # Dokumentasi internal dan pendukung
+│   ├── DOKUMENTASI-BISNIS-MARKETING.md  # Strategi, harga, copywriting, dan SEO
+│   ├── PANDUAN-TEKNIS-DEPLOY.md     # Deploy, environment, admin, dan webhook
+│   └── prompt.txt                   # Arsip prompt prototipe awal
 ├── api/
 │   ├── checkout.js                  # POST /api/checkout
 │   ├── payment-status.js            # GET /api/payment-status
@@ -138,8 +139,8 @@ Halaman use-case SEO tetap tersedia sebagai bagian dari situs publik dan tidak d
 
 | Dokumen | Isi |
 | --- | --- |
-| [`DOKUMENTASI-BISNIS-MARKETING.md`](DOKUMENTASI-BISNIS-MARKETING.md) | Strategi produk, model harga, copywriting launch kit, dan halaman SEO |
-| [`PANDUAN-TEKNIS-DEPLOY.md`](PANDUAN-TEKNIS-DEPLOY.md) | Deploy, environment variable, Supabase, admin, webhook, dan verifikasi |
+| [`DOKUMENTASI-BISNIS-MARKETING.md`](docs/DOKUMENTASI-BISNIS-MARKETING.md) | Strategi produk, model harga, copywriting launch kit, dan halaman SEO |
+| [`PANDUAN-TEKNIS-DEPLOY.md`](docs/PANDUAN-TEKNIS-DEPLOY.md) | Deploy, environment variable, Supabase, admin, webhook, dan verifikasi |
 
 ## Lisensi
 

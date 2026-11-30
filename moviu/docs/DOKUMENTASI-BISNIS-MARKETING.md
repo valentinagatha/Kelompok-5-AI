@@ -1,6 +1,6 @@
 # Moviu: Dokumentasi Bisnis dan Marketing
 
-Dokumen ini menyatukan catatan strategi produk, model harga, launch kit copywriting, dan daftar halaman SEO Moviu. Detail deploy, variabel environment, panel admin, dan webhook ada di [`PANDUAN-TEKNIS-DEPLOY.md`](PANDUAN-TEKNIS-DEPLOY.md). Ringkasan proyek ada di [`README.md`](README.md).
+Dokumen ini menyatukan catatan strategi produk, model harga, launch kit copywriting, dan daftar halaman SEO Moviu. Detail deploy, variabel environment, panel admin, dan webhook ada di [`PANDUAN-TEKNIS-DEPLOY.md`](PANDUAN-TEKNIS-DEPLOY.md). Ringkasan proyek ada di [`README.md`](../README.md).
 
 ## 1. Ringkasan produk
 
@@ -25,7 +25,7 @@ Moviu mengemas foto, video, kontak `.vcf`, kalender `.ics`, dan dokumen menjadi 
 | Format kontak dan kalender tidak kompatibel | Kontak `.vcf` dan kalender `.ics` masuk folder rapi siap impor |
 | Langganan cloud terasa mahal untuk kebutuhan sekali pindah | Gratis Rp0, Pro Rp49.000 dibayar sekali |
 
-Catatan ini sejalan dengan daftar masalah pada [`../tugas 16 november`](../tugas%2016%20november) dan [`../README.md`](../README.md), khususnya nomor 5, 6, 8, 18, 30, dan 35.
+Catatan ini sejalan dengan daftar masalah pada [`../../tugas 16 november`](../../tugas%2016%20november) dan [`../README.md`](../README.md), khususnya nomor 5, 6, 8, 18, 30, dan 35.
 
 ## 3. Model harga
 
