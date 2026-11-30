@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#6255e7">
-  <meta name="description" content="Aplikasi Pindah Data Moviu — Wizard interaktif kemas foto, kontak, kalender, dan dokumen secara lokal tanpa server.">
+  <meta name="description" content="Kemas foto, kontak, kalender, dan dokumen jadi satu ZIP di browser. Tanpa server, tanpa upload.">
   <meta property="og:title" content="Aplikasi Pindah Data — Moviu">
-  <meta property="og:description" content="Kemas data HP lama ke HP baru langsung di browser tanpa perantara cloud.">
+  <meta property="og:description" content="Pilih file, kemas ZIP, unduh. Semuanya terjadi di browsermu.">
   <meta property="og:type" content="website">
   <title>Aplikasi Pindah Data — Moviu</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='25' fill='%236255e7'/><text x='50%' y='68%' fill='%23ffffff' font-family='sans-serif' font-size='65' font-weight='800' text-anchor='middle'>m</text></svg>">
@@ -27,7 +27,7 @@
       </a>
       <span class="app-status-badge" id="plan-access-badge" hidden>
         <span class="dot"></span>
-        <span id="plan-access-label">Paket Moviu Aktif</span>
+        <span id="plan-access-label">Pro aktif</span>
       </span>
     </div>
     <div style="display: flex; align-items: center; gap: 14px; font-size: 13px; font-weight: 600;">
@@ -53,10 +53,10 @@
         <div class="auth-gate-head">
           <div class="compliance-badge" style="margin-bottom: 8px;">
             <span class="compliance-badge-icon">✓</span>
-            <span>Kepatuhan UU PDP No. 27/2022</span>
+            <span>Sesuai UU PDP No. 27/2022</span>
           </div>
-          <h2 id="auth-title">Buat Akun untuk Memulai</h2>
-          <p id="auth-subtitle">Sebelum menggunakan layanan pengemasan data, daftarkan akun Anda dan setujui Syarat &amp; Ketentuan serta Kebijakan Privasi data kami.</p>
+          <h2 id="auth-title">Daftar dulu, yuk</h2>
+          <p id="auth-subtitle">Isi data singkat dan setujui syarat serta privasi. Berkasmu tetap diproses di perangkatmu.</p>
         </div>
 
         <!-- Alert messages -->
@@ -66,32 +66,32 @@
         <!-- Tabs Daftar / Masuk -->
         <div class="auth-nav-tabs" role="tablist">
           <button type="button" class="auth-tab-btn active" id="tab-auth-register" role="tab" aria-selected="true">
-            Daftar Akun Baru
+            Daftar
           </button>
           <button type="button" class="auth-tab-btn" id="tab-auth-login" role="tab" aria-selected="false">
-            Sudah Punya Akun (Masuk)
+            Sudah punya akun? Masuk
           </button>
         </div>
 
         <!-- Form 1: Registrasi Akun Baru -->
         <form class="auth-form" id="form-register">
           <div class="auth-field">
-            <label for="auth-name">Nama Lengkap:</label>
+            <label for="auth-name">Nama:</label>
             <input type="text" id="auth-name" placeholder="Contoh: Rian Prasetya" required autocomplete="name">
           </div>
 
           <div class="auth-field">
-            <label for="auth-email">Alamat Email:</label>
+            <label for="auth-email">Email:</label>
             <input type="email" id="auth-email" placeholder="nama@email.com" required autocomplete="email">
           </div>
 
           <div class="auth-field">
-            <label for="auth-password">Kata Sandi:</label>
+            <label for="auth-password">Kata sandi:</label>
             <input type="password" id="auth-password" placeholder="Minimal 6 karakter" required minlength="6" autocomplete="new-password">
           </div>
 
           <div class="auth-field">
-            <label for="auth-phone">Nomor WhatsApp / HP (Opsional):</label>
+            <label for="auth-phone">No. WhatsApp / HP (opsional):</label>
             <input type="tel" id="auth-phone" placeholder="08xxxxxxxxxx" autocomplete="tel">
           </div>
 
@@ -99,28 +99,28 @@
           <div class="auth-checkbox-wrap">
             <input type="checkbox" id="auth-terms-agree" required>
             <label for="auth-terms-agree">
-              Saya menyatakan telah membaca, memahami, dan menyetujui seluruh isi 
-              <a href="./syarat-ketentuan.html" target="_blank" rel="noopener">Syarat &amp; Ketentuan Penggunaan</a> 
-              serta 
-              <a href="./syarat-ketentuan.html#kebijakan-privasi" target="_blank" rel="noopener">Kebijakan Privasi</a> 
-              Moviu yang berlandaskan <strong>UU Pelindungan Data Pribadi No. 27 Tahun 2022</strong>.
+              Aku sudah baca dan setuju
+              <a href="./syarat-ketentuan.html" target="_blank" rel="noopener">Syarat &amp; Ketentuan</a>
+              serta
+              <a href="./syarat-ketentuan.html#kebijakan-privasi" target="_blank" rel="noopener">Kebijakan Privasi</a>
+              Moviu (<strong>UU PDP No. 27 Tahun 2022</strong>).
             </label>
           </div>
 
           <button type="submit" class="button button-primary" id="btn-auth-register" style="width: 100%;">
-            Daftar &amp; Mulai Pindah Data →
+            Daftar &amp; lanjut →
           </button>
         </form>
 
         <!-- Form 2: Masuk Akun yang Sudah Ada -->
         <form class="auth-form" id="form-login" hidden>
           <div class="auth-field">
-            <label for="auth-login-email">Alamat Email:</label>
+            <label for="auth-login-email">Email:</label>
             <input type="email" id="auth-login-email" placeholder="nama@email.com" required autocomplete="email">
           </div>
 
           <div class="auth-field">
-            <label for="auth-login-password">Kata Sandi:</label>
+            <label for="auth-login-password">Kata sandi:</label>
             <input type="password" id="auth-login-password" placeholder="Masukkan kata sandi" required autocomplete="current-password">
           </div>
 
@@ -128,17 +128,17 @@
           <div class="auth-checkbox-wrap">
             <input type="checkbox" id="auth-login-terms-agree" checked required>
             <label for="auth-login-terms-agree">
-              Saya tetap menyetujui <a href="./syarat-ketentuan.html" target="_blank" rel="noopener">Syarat &amp; Ketentuan serta Kebijakan Privasi</a> Moviu.
+              Aku tetap setuju <a href="./syarat-ketentuan.html" target="_blank" rel="noopener">Syarat &amp; Ketentuan serta Kebijakan Privasi</a> Moviu.
             </label>
           </div>
 
           <button type="submit" class="button button-primary" id="btn-auth-login" style="width: 100%;">
-            Masuk &amp; Buka Aplikasi →
+            Masuk &amp; buka aplikasi →
           </button>
         </form>
 
         <div style="margin-top: 18px; text-align: center; font-size: 11.5px; color: #8792a7;">
-          Data kredensial dan berkas Anda disimpan secara aman &amp; lokal di perangkat Anda sesuai standar UU PDP.
+          Data akun dan berkas disimpan lokal di perangkatmu.
         </div>
       </div>
     </section>
@@ -147,16 +147,16 @@
     <section class="flow-section" id="flow" hidden>
       <div class="section-wrap flow-wrap">
         <div class="flow-heading">
-          <div class="eyebrow" style="justify-content: center;"><span class="eyebrow-line"></span> WIZARD PINDAH DATA MOVIU</div>
-          <h2>Siapkan Paket Migrasimu</h2>
-          <p>Ikuti 5 langkah mudah untuk merapikan data sebelum pindah ke HP baru.</p>
+          <div class="eyebrow" style="justify-content: center;"><span class="eyebrow-line"></span> LIMA LANGKAH, BERES</div>
+          <h2>Siapkan paket pindah data</h2>
+          <p>Pilih file, cek, kemas, lalu unduh. Selesai di browser.</p>
         </div>
         <div class="quota-banner" id="quota-banner" role="status">
           <span id="quota-text">Kuota gratis hari ini: 3/3 proses</span>
           <div class="quota-actions">
-            <button type="button" class="button button-primary button-small" id="quota-upgrade">Upgrade Pro</button>
-            <button type="button" class="button button-outline button-small" data-share-referral>Bagikan Link untuk +2 Kuota Gratis Hari Ini</button>
-            <span class="referral-status" data-referral-status>Bagikan sekali per hari untuk +2 kuota ekstra.</span>
+            <button type="button" class="button button-primary button-small" id="quota-upgrade">Ambil Pro</button>
+            <button type="button" class="button button-outline button-small" data-share-referral>Bagikan link, dapat +2 kuota</button>
+            <span class="referral-status" data-referral-status>Bagikan sekali sehari buat +2 kuota ekstra.</span>
           </div>
         </div>
 
@@ -174,14 +174,14 @@
           <section class="flow-step" data-step="1">
             <div class="step-title">
               <span class="step-kicker">LANGKAH 1 DARI 5</span>
-              <h3>Pilih Perangkat &amp; Sumber File</h3>
-              <p>Tentukan tipe HP lama dan HP baru, lalu pilih file yang ingin dipindahkan.</p>
+              <h3>Pilih HP dan file</h3>
+              <p>Tentukan HP asal dan tujuan, lalu tambahkan file yang mau dibawa.</p>
             </div>
 
             <!-- Device Selector -->
             <div class="device-grid">
               <label class="field-card">
-                <span class="field-label">HP Lama (Asal) <span class="device-symbol">↗</span></span>
+                <span class="field-label">HP lama (asal) <span class="device-symbol">↗</span></span>
                 <select id="source-device">
                   <option value="Android (Samsung)">Samsung Galaxy (Android)</option>
                   <option value="Android (Xiaomi)">Xiaomi / Redmi (Android)</option>
@@ -189,13 +189,13 @@
                   <option value="Android (Google Pixel)">Google Pixel (Android)</option>
                   <option value="iPhone (iOS)">Apple iPhone (iOS)</option>
                 </select>
-                <small>Perangkat Asal</small>
+                <small>HP asal</small>
               </label>
 
-              <div class="swap-mark" aria-hidden="true" title="Arah migrasi data">⇄</div>
+              <div class="swap-mark" aria-hidden="true" title="Arah pemindahan data">⇄</div>
 
               <label class="field-card">
-                <span class="field-label">HP Baru (Tujuan) <span class="device-symbol">↙</span></span>
+                <span class="field-label">HP baru (tujuan) <span class="device-symbol">↙</span></span>
                 <select id="target-device">
                   <option value="iPhone (iOS)">Apple iPhone (iOS)</option>
                   <option value="Android (Samsung)">Samsung Galaxy (Android)</option>
@@ -203,17 +203,17 @@
                   <option value="Android (Xiaomi)">Xiaomi / Redmi (Android)</option>
                   <option value="Android (OPPO/vivo)">OPPO / vivo (Android)</option>
                 </select>
-                <small>Perangkat Tujuan</small>
+                <small>HP tujuan</small>
               </label>
             </div>
 
             <!-- Mode Switch Tabs -->
             <div class="mode-switch-wrap" role="tablist" aria-label="Pilihan mode pemrosesan">
               <button type="button" class="mode-switch-btn active" id="tab-mode-files" role="tab" aria-selected="true" aria-controls="mode-files-content">
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:5px"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>Kemas File Sendiri (Nyata)
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:5px"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>Kemas file sendiri
               </button>
               <button type="button" class="mode-switch-btn" id="tab-mode-sim" role="tab" aria-selected="false" aria-controls="mode-sim-content">
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:5px"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Simulasi Demo Cepat
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:5px"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Coba simulasi cepat
               </button>
             </div>
 
@@ -224,26 +224,26 @@
 
               <div class="file-drop-zone" id="drop-zone" tabindex="0" role="group" aria-label="Area pilih atau jatuhkan file">
                 <div class="drop-icon" aria-hidden="true">↑</div>
-                <strong>Tambahkan file yang ingin dipindahkan</strong>
-                <span>Foto, video, berkas kontak .vcf, agenda .ics, atau dokumen</span>
-                <button type="button" class="button button-outline" id="pick-files" aria-controls="file-input">Pilih File dari Perangkat</button>
-                <small>Di HP: pilih dari Galeri atau aplikasi File. Di Komputer: seret dan jatuhkan berkas ke area ini.</small>
+                <strong>Tarik file ke sini, atau pilih dari perangkat</strong>
+                <span>Foto, video, kontak .vcf, kalender .ics, atau dokumen</span>
+                <button type="button" class="button button-outline" id="pick-files" aria-controls="file-input">Pilih File</button>
+                <small>Di HP: pilih dari Galeri atau aplikasi File. Di komputer: tarik file ke sini.</small>
               </div>
 
               <!-- Quick sample loader for testing without own files -->
               <div class="sample-data-box">
                 <div>
-                  <strong>Belum punya file ekspor sekarang?</strong>
-                  <div>Gunakan data contoh (vcf kontak, ics kalender, dokumen, foto) untuk menguji langsung.</div>
+                  <strong>Belum punya file ekspor?</strong>
+                  <div>Coba pakai data contoh dulu: kontak, kalender, dokumen, dan foto.</div>
                 </div>
-                <button type="button" class="button button-quiet" id="load-sample-files">Gunakan Data Contoh</button>
+                <button type="button" class="button button-quiet" id="load-sample-files">Pakai Data Contoh</button>
               </div>
 
               <div class="file-selection-head">
-                <strong>Daftar File Terpilih</strong>
-                <button type="button" class="button-link" id="clear-files" hidden>Kosongkan Semua</button>
+                <strong>File terpilih</strong>
+                <button type="button" class="button-link" id="clear-files" hidden>Kosongkan</button>
               </div>
-              <div class="file-selection-status" id="file-selection-status" aria-live="polite">Belum ada file yang dipilih.</div>
+              <div class="file-selection-status" id="file-selection-status" aria-live="polite">Belum ada file dipilih.</div>
               <div class="picked-file-list" id="picked-file-list"></div>
             </div>
 
@@ -254,19 +254,19 @@
                   <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
                 </div>
                 <div class="cloud-copy">
-                  <strong>Hubungkan Akun Cloud Lama (Simulasi)</strong>
-                  <span>Simulasi memindai Google Drive / iCloud dari HP lamamu untuk pengujian alur interaktif.</span>
+                  <strong>Hubungkan cloud lama (simulasi)</strong>
+                  <span>Coba alur scan Google Drive/iCloud pakai data contoh.</span>
                 </div>
-                <button type="button" class="button button-outline" id="connect-cloud">Hubungkan Akun</button>
+                <button type="button" class="button button-outline" id="connect-cloud">Hubungkan</button>
               </div>
-              <div class="connection-status" id="connection-status" aria-live="polite">Belum terhubung ke akun simulasi.</div>
+              <div class="connection-status" id="connection-status" aria-live="polite">Belum terhubung (simulasi).</div>
             </div>
 
             <!-- Step Actions -->
             <div class="step-actions">
               <span class="privacy-note">
-                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:4px"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>File diproses aman tanpa dikirim ke server.</span>
-              <button type="button" class="button button-primary" id="to-review" disabled>Periksa File Terpilih <span>→</span></button>
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:4px"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>File diproses di perangkatmu, nggak dikirim ke server.</span>
+              <button type="button" class="button button-primary" id="to-review" disabled>Cek File <span>→</span></button>
             </div>
           </section>
 
@@ -274,25 +274,25 @@
           <section class="flow-step" data-step="2" hidden>
             <div class="step-title">
               <span class="step-kicker">LANGKAH 2 DARI 5</span>
-              <h3>Ringkasan File yang Akan Dipindahkan</h3>
-              <p>Periksa rincian data dari perangkat asal sebelum dimasukkan ke dalam paket.</p>
+              <h3>Cek dulu sebelum dikemas</h3>
+              <p>Pastikan file dan HP tujuan sudah sesuai.</p>
             </div>
 
             <div style="text-align: center;">
-              <span class="device-pair-badge" id="scan-device-badge">Android Lama ➔ iPhone Baru</span>
+              <span class="device-pair-badge" id="scan-device-badge">Android lama ➔ iPhone baru</span>
             </div>
 
             <div class="scan-grid" id="scan-grid"></div>
 
             <div class="scan-note">
-              <span>✦</span> File asli di HP lamamu tidak akan terhapus atau berubah. Moviu hanya menyusun salinan ke dalam arsip ZIP yang rapi.
+              <span>✦</span> File asli di HP lama aman. Moviu cuma bikin salinan di ZIP.
             </div>
 
             <div class="review-file-list" id="review-file-list"></div>
 
             <div class="step-actions">
               <button type="button" class="button button-quiet" data-back="1">← Kembali</button>
-              <button type="button" class="button button-primary" data-next="3">Pilih Kategori <span>→</span></button>
+              <button type="button" class="button button-primary" data-next="3">Pilih kategori <span>→</span></button>
             </div>
           </section>
 
@@ -300,20 +300,20 @@
           <section class="flow-step" data-step="3" hidden>
             <div class="step-title">
               <span class="step-kicker">LANGKAH 3 DARI 5</span>
-              <h3>Pilih Kategori yang Ingin Dipindah</h3>
-              <p>Centang kategori yang dibutuhkan. Kategori yang tidak dicentang akan dilewati.</p>
+              <h3>Pilih yang mau dibawa</h3>
+              <p>Centang kategorinya. Yang nggak dicentang dilewati.</p>
             </div>
 
             <div class="selection-list" id="selection-list"></div>
 
             <div class="selection-summary">
-              <span>Total ukuran data yang dipilih:</span>
+              <span>Total ukuran:</span>
               <strong id="selected-size">0 B</strong>
             </div>
 
             <div class="step-actions">
               <button type="button" class="button button-quiet" data-back="2">← Kembali</button>
-              <button type="button" class="button button-primary" id="prepare-transfer">Mulai Proses Pemindahan <span>→</span></button>
+              <button type="button" class="button button-primary" id="prepare-transfer">Mulai proses <span>→</span></button>
             </div>
           </section>
 
@@ -321,13 +321,13 @@
           <section class="flow-step" data-step="4" hidden>
             <div class="step-title">
               <span class="step-kicker">LANGKAH 4 DARI 5</span>
-              <h3 id="transfer-heading">Menyiapkan Paket Data</h3>
-              <p id="transfer-caption">Mohon tunggu hingga file selesai diproses dan disusun ke dalam paket ZIP.</p>
+              <h3 id="transfer-heading">Menyiapkan ZIP</h3>
+              <p id="transfer-caption">Tunggu sebentar, file sedang disusun jadi ZIP.</p>
             </div>
 
             <div class="overall-progress">
               <div class="progress-label">
-                <span id="progress-label">Kemajuan Pemrosesan</span>
+                <span id="progress-label">Progres</span>
                 <strong id="progress-number">0%</strong>
               </div>
               <div class="progress-track"><span id="overall-bar"></span></div>
@@ -344,16 +344,16 @@
             <div class="connection-lost" id="connection-lost" hidden>
               <div class="lost-icon" aria-hidden="true">⚠</div>
               <div>
-                <strong>Koneksi Simulasi Terputus di 60%</strong>
-                <p>Jangan panik! Progres data yang sudah diproses tetap tersimpan. Kamu bisa melanjutkan tanpa mengulang dari nol.</p>
+                <strong>Koneksi putus di 60% (simulasi)</strong>
+                <p>Tenang, progresmu aman. Lanjut tanpa ulang dari awal.</p>
               </div>
-              <button type="button" class="button button-primary" id="resume-transfer">Lanjutkan dari 60%</button>
+              <button type="button" class="button button-primary" id="resume-transfer">Lanjut dari 60%</button>
             </div>
 
             <div class="privacy-inline">
               <span aria-hidden="true">
                 <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-              </span> Pemrosesan berjalan di browser perangkatmu. Jangan tutup tab ini sampai selesai.
+              </span> Proses jalan di browsermu. Jangan tutup tab sampai selesai.
             </div>
 
             <div class="package-error" id="package-error" role="alert" hidden></div>
@@ -369,8 +369,8 @@
             <div class="complete-icon" aria-hidden="true">✓</div>
             <div class="step-title result-title">
               <span class="step-kicker">LANGKAH 5 DARI 5</span>
-              <h3>Paket Moviu Siap Dibawa ke HP Baru</h3>
-              <p>Paket arsip berhasil dibuat lengkap dengan instruksi cara impor data.</p>
+              <h3>ZIP kamu siap!</h3>
+              <p>Buka <code>PETUNJUK.txt</code> di dalamnya buat langkah impor.</p>
             </div>
 
             <!-- Package Summary Metadata -->
@@ -383,18 +383,18 @@
             <!-- Big Download Button -->
             <div style="margin: 24px auto 0; text-align: center;">
               <button type="button" class="button button-primary download-button" id="download-package">
-                Unduh Paket Moviu (.zip) <span>↓</span>
+                Unduh ZIP Moviu <span>↓</span>
               </button>
               <div class="download-status" id="download-status" aria-live="polite"></div>
             </div>
 
             <div class="result-disclaimer">
-              Foto, video, dan dokumen tersimpan dalam format aslinya. Untuk berkas kontak <code>.vcf</code> dan kalender <code>.ics</code>, ekstrak ZIP di HP baru lalu buka berkas tersebut untuk mengimpor ke buku telepon dan kalender.
+              Foto, video, dan dokumen tetap pakai format aslinya. Ekstrak ZIP di HP baru, lalu ketuk <code>.vcf</code> atau <code>.ics</code> buat impor kontak dan kalender.
             </div>
 
             <div class="step-actions">
-              <button type="button" class="button button-quiet" id="back-home">← Kembali ke Beranda</button>
-              <button type="button" class="button button-outline" id="start-over">Siapkan Paket Lain <span>↻</span></button>
+              <button type="button" class="button button-quiet" id="back-home">← Ke Beranda</button>
+              <button type="button" class="button button-outline" id="start-over">Kemas lagi <span>↻</span></button>
             </div>
           </section>
         </div>
@@ -407,16 +407,16 @@
     <div class="upgrade-modal-card" role="dialog" aria-modal="true" aria-labelledby="upgrade-title">
       <button type="button" class="upgrade-modal-close" data-upgrade-close aria-label="Tutup">×</button>
       <span class="upgrade-modal-icon" aria-hidden="true">✦</span>
-      <h3 id="upgrade-title">Upgrade ke Paket Pro</h3>
-      <p id="upgrade-reason">Kuota gratis hari ini sudah habis. Upgrade untuk melanjutkan.</p>
+      <h3 id="upgrade-title">Lanjut pakai Pro?</h3>
+      <p id="upgrade-reason">Kuota gratis hari ini habis. Pro Rp49.000 dibayar sekali, jadi nggak perlu nunggu besok.</p>
       <ul class="upgrade-modal-list">
-        <li>Proses tanpa batas kuota harian</li>
-        <li>Berkas besar &amp; ekspor tanpa batas</li>
-        <li>Mode simulasi batch multi-perangkat</li>
+        <li>Kuota harian tanpa batas</li>
+        <li>File besar ikut kemas</li>
+        <li>Simulasi banyak HP sekaligus</li>
       </ul>
-      <button type="button" class="button button-primary" data-checkout-plan="pro">Beli Paket Pro · Rp49.000 →</button>
-      <button type="button" class="button button-outline" data-share-referral>Bagikan Link untuk +2 Kuota Gratis Hari Ini</button>
-      <p class="referral-status" data-referral-status>Bagikan sekali per hari untuk +2 kuota ekstra.</p>
+      <button type="button" class="button button-primary" data-checkout-plan="pro">Ambil Pro · Rp49.000 →</button>
+      <button type="button" class="button button-outline" data-share-referral>Bagikan link, dapat +2 kuota</button>
+      <p class="referral-status" data-referral-status>Bagikan sekali sehari buat +2 kuota ekstra.</p>
       <button type="button" class="button button-quiet upgrade-modal-later" data-upgrade-close>Nanti saja</button>
     </div>
   </div>
@@ -426,13 +426,13 @@
     <div class="referral-modal-card" role="dialog" aria-modal="true" aria-labelledby="referral-title">
       <button type="button" class="referral-modal-close" data-referral-close aria-label="Tutup">×</button>
       <span class="referral-modal-icon" aria-hidden="true">↗</span>
-      <h3 id="referral-title">Bagikan Moviu, dapat +2 kuota</h3>
-      <p>Kirim link ke temanmu yang sering pindah data. Teks promosi sudah siap — tinggal pilih WhatsApp atau X/Twitter.</p>
+      <h3 id="referral-title">Bagikan, dapat +2 kuota</h3>
+      <p>Kirim link ke teman yang sering ganti HP. Teksnya sudah siap—tinggal pilih WhatsApp atau X.</p>
       <div class="referral-links">
         <a class="button button-primary" id="referral-wa" href="https://wa.me/?text=Pindah%20data%20ganti%20HP%20tanpa%20drama%20pakai%20Moviu%20%E2%80%94%20diproses%20100%25%20di%20perangkat%20sendiri%2C%20tanpa%20upload%20ke%20server.%20Coba%20gratis%203%20proses%2Fhari%20di%20https%3A%2F%2Fmoviu-app.vercel.app%3Fref%3Dshare" target="_blank" rel="noopener noreferrer">Bagikan ke WhatsApp →</a>
         <a class="button button-outline" id="referral-x" href="https://twitter.com/intent/tweet?text=Pindah%20data%20ganti%20HP%20tanpa%20drama%20pakai%20Moviu%20%E2%80%94%20diproses%20100%25%20di%20perangkat%20sendiri%2C%20tanpa%20upload%20ke%20server.%20Coba%20gratis%203%20proses%2Fhari%20di%20https%3A%2F%2Fmoviu-app.vercel.app%3Fref%3Dshare" target="_blank" rel="noopener noreferrer">Bagikan ke X / Twitter →</a>
       </div>
-      <p class="referral-note" data-referral-status>Bagikan sekali per hari untuk +2 kuota ekstra.</p>
+      <p class="referral-note" data-referral-status>Bagikan sekali sehari buat +2 kuota ekstra.</p>
       <button type="button" class="button button-quiet referral-modal-later" data-referral-close>Tutup</button>
     </div>
   </div>
@@ -445,7 +445,7 @@
 
   <footer class="site-footer section-wrap" style="margin-top: 40px; border-top: 1px solid var(--line); padding-top: 24px;">
     <div style="text-align: center; color: var(--muted); font-size: 13px;">
-      Moviu — 100% Client-Side In-Memory Utility · Kepatuhan UU PDP No. 27/2022
+      Moviu — diproses 100% di perangkatmu · sesuai UU PDP No. 27/2022
     </div>
   </footer>
 
