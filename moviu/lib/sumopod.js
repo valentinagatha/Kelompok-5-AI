@@ -228,4 +228,13 @@ async function readPaymentStatus(orderId, paymentId) {
   return { status: 'unknown', paid: false, verified: false, paidAt: null, amount: null };
 }
 
-module.exports = { PLANS, PublicError, createCheckout, readPaymentStatus };
+function isConfigured() {
+  try {
+    getConfig();
+    return true;
+  } catch (error) {
+    return false;
+  }
+}
+
+module.exports = { PLANS, PublicError, createCheckout, readPaymentStatus, isConfigured };

@@ -1,6 +1,6 @@
 'use strict';
 
-const { createCheckout, PublicError } = require('../lib/sumopod');
+const { createCheckout, PublicError, isConfigured } = require('../lib/sumopod');
 
 function readBody(req) {
   if (!req.body) return {};
@@ -17,8 +17,17 @@ function readBody(req) {
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
 
+  if (req.method === 'GET') {
+    return res.status(200).json({
+      ok: true,
+      configured: isConfigured(),
+      mode: 'sandbox',
+      baseUrl: process.env.SUMOPOD_BASE_URL || 'https://api-pay-sandbox.sumopod.com/api/v1'
+    });
+  }
+
   if (req.method !== 'POST') {
-    res.setHeader('Allow', 'POST');
+    res.setHeader('Allow', 'GET, POST');
     return res.status(405).json({ ok: false, message: 'Metode tidak diizinkan.' });
   }
 

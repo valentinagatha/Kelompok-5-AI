@@ -79,6 +79,7 @@
 
   function requestCheckout(planId) {
     var lastMessage = 'Endpoint checkout tidak dapat dihubungi.';
+    var lastCode = 'ENDPOINT_UNAVAILABLE';
     var chain = Promise.resolve(null);
 
     apiBases().forEach(function (base) {
@@ -93,16 +94,22 @@
           .then(readResponse)
           .then(function (parsed) {
             if (parsed.data && parsed.data.ok) return parsed.data;
-            if (parsed.data && parsed.data.message) {
-              lastMessage = parsed.data.message;
+
+            var message = parsed.data && parsed.data.message ? parsed.data.message : '';
+            if (/api key|sumopod_api_key|belum tersedia/i.test(message) || parsed.status === 503) {
+              lastCode = 'CONFIG_MISSING';
+              lastMessage = message || 'API Key Sandbox Sumopod belum tersedia.';
             } else if (parsed.status === 404 || parsed.status === 405) {
+              lastCode = 'ENDPOINT_UNAVAILABLE';
               lastMessage = 'Endpoint API checkout tidak tersedia di host ini.';
             } else {
-              lastMessage = 'Server pembayaran mengembalikan respons tidak dikenal (HTTP ' + parsed.status + ').';
+              lastCode = 'UNKNOWN';
+              lastMessage = message || 'Server pembayaran mengembalikan respons tidak dikenal (HTTP ' + parsed.status + ').';
             }
             return null;
           })
           .catch(function () {
+            lastCode = 'NETWORK_ERROR';
             lastMessage = 'Koneksi ke server pembayaran gagal.';
             return null;
           });
@@ -111,7 +118,9 @@
 
     return chain.then(function (result) {
       if (result) return result;
-      throw new Error(lastMessage + ' Gunakan simulasi Sandbox lokal jika situs di-hosting statis.');
+      var error = new Error(lastMessage);
+      error.code = lastCode;
+      throw error;
     });
   }
 
@@ -276,7 +285,23 @@
     setStatus('Checkout Sandbox dibuat. Kode pembayaran: ' + (result.paymentCode || '-'), false);
   }
 
-  function showError(node, message, planId) {
+  function showError(node, error, planId) {
+    var message = error && error.message ? error.message : 'Checkout belum dapat diproses.';
+    var code = error && error.code ? error.code : 'UNKNOWN';
+
+    if (code === 'CONFIG_MISSING' || code === 'ENDPOINT_UNAVAILABLE' || code === 'NETWORK_ERROR') {
+      openModal('Simulasi Sandbox aktif', 'Backend pembayaran belum siap. Anda akan diarahkan ke konfirmasi Sandbox lokal.', message + '\nUntuk pembayaran sungguhan, set SUMOPOD_API_KEY di environment Vercel.', false);
+      addAction(node, 'Lanjut Sekarang', 'button-primary', function () {
+        localCheckout(planId);
+      });
+      addAction(node, 'Batal', 'button-quiet', closeModal);
+      setStatus('Backend belum siap. Membuka simulasi Sandbox lokal…', false);
+      redirectTimer = window.setTimeout(function () {
+        localCheckout(planId);
+      }, 1500);
+      return;
+    }
+
     openModal('Checkout belum tersambung', message, 'Pastikan endpoint /api/checkout aktif dan SUMOPOD_API_KEY tersedia di environment server.', true);
     addAction(node, 'Gunakan Simulasi Sandbox', 'button-primary', function () {
       localCheckout(planId);
@@ -307,7 +332,7 @@
         showSuccess(modalNode, result);
       })
       .catch(function (error) {
-        showError(modalNode, error && error.message ? error.message : 'Checkout belum dapat diproses.', planId);
+        showError(modalNode, error, planId);
       })
       .then(function () {
         busy = false;
