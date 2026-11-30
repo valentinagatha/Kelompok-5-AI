@@ -216,14 +216,16 @@
     };
   }
 
-  async function createTransferZip(files, onProgress) {
+  async function createTransferZip(files, onProgress, options) {
     if (!Array.isArray(files) || files.length === 0) throw new Error('Pilih setidaknya satu file terlebih dahulu.');
     const entries = uniqueArchiveEntries(files);
+    const watermarkText = options && typeof options.watermarkText === 'string' ? options.watermarkText : '';
     const manifest = {
       product: 'Moviu',
       version: '1.2.0',
       createdAt: new Date().toISOString(),
       note: 'Moviu menyiapkan salinan file ini di perangkat. File tidak diunggah ke server.',
+      ...(watermarkText ? { watermark: watermarkText } : {}),
       totalFiles: entries.length,
       files: entries.map(({ file, category, path }) => ({
         name: file.name,
@@ -234,7 +236,7 @@
       }))
     };
 
-    const readme = [
+    const readmeLines = [
       '================================================================',
       '                PAKET PINDAH DATA MOVIU (OFFICIAL)              ',
       '================================================================',
@@ -260,7 +262,9 @@
       '',
       'Catatan Privasi: Moviu tidak menyimpan kredensial atau salinan file kamu.',
       'Semua data tetap aman di tanganmu.'
-    ].join('\r\n');
+    ];
+    if (watermarkText) readmeLines.push('', watermarkText);
+    const readme = readmeLines.join('\r\n');
 
     const archiveEntries = [
       ...entries,

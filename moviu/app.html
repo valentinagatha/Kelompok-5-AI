@@ -157,7 +157,11 @@
         </div>
         <div class="quota-banner" id="quota-banner" role="status">
           <span id="quota-text">Kuota gratis hari ini: 3/3 proses</span>
-          <button type="button" class="button button-primary button-small" id="quota-upgrade">Upgrade Pro</button>
+          <div class="quota-actions">
+            <button type="button" class="button button-primary button-small" id="quota-upgrade">Upgrade Pro</button>
+            <button type="button" class="button button-outline button-small" data-share-referral>Bagikan Link untuk +2 Kuota Gratis Hari Ini</button>
+            <span class="referral-status" data-referral-status>Bagikan sekali per hari untuk +2 kuota ekstra.</span>
+          </div>
         </div>
 
         <div class="flow-card">
@@ -378,6 +382,7 @@
 
             <!-- Audit Results breakdown -->
             <div class="result-summary" id="result-summary"></div>
+            <p class="watermark-note" id="free-watermark" hidden>Diproses dengan Moviu (moviu-app.vercel.app)</p>
 
             <!-- Big Download Button -->
             <div style="margin: 24px auto 0; text-align: center;">
@@ -414,7 +419,25 @@
         <li>Mode simulasi batch multi-perangkat</li>
       </ul>
       <button type="button" class="button button-primary" data-checkout-plan="pro">Beli Paket Pro · Rp49.000 →</button>
+      <button type="button" class="button button-outline" data-share-referral>Bagikan Link untuk +2 Kuota Gratis Hari Ini</button>
+      <p class="referral-status" data-referral-status>Bagikan sekali per hari untuk +2 kuota ekstra.</p>
       <button type="button" class="button button-quiet upgrade-modal-later" data-upgrade-close>Nanti saja</button>
+    </div>
+  </div>
+
+  <div class="referral-modal" id="referral-modal" hidden>
+    <div class="referral-modal-backdrop" data-referral-close></div>
+    <div class="referral-modal-card" role="dialog" aria-modal="true" aria-labelledby="referral-title">
+      <button type="button" class="referral-modal-close" data-referral-close aria-label="Tutup">×</button>
+      <span class="referral-modal-icon" aria-hidden="true">↗</span>
+      <h3 id="referral-title">Bagikan Moviu, dapat +2 kuota</h3>
+      <p>Kirim link ke temanmu yang sering pindah data. Teks promosi sudah siap — tinggal pilih WhatsApp atau X/Twitter.</p>
+      <div class="referral-links">
+        <a class="button button-primary" id="referral-wa" href="https://wa.me/?text=Pindah%20data%20ganti%20HP%20tanpa%20drama%20pakai%20Moviu%20%E2%80%94%20diproses%20100%25%20di%20perangkat%20sendiri%2C%20tanpa%20upload%20ke%20server.%20Coba%20gratis%203%20proses%2Fhari%20di%20https%3A%2F%2Fmoviu-app.vercel.app%3Fref%3Dshare" target="_blank" rel="noopener noreferrer">Bagikan ke WhatsApp →</a>
+        <a class="button button-outline" id="referral-x" href="https://twitter.com/intent/tweet?text=Pindah%20data%20ganti%20HP%20tanpa%20drama%20pakai%20Moviu%20%E2%80%94%20diproses%20100%25%20di%20perangkat%20sendiri%2C%20tanpa%20upload%20ke%20server.%20Coba%20gratis%203%20proses%2Fhari%20di%20https%3A%2F%2Fmoviu-app.vercel.app%3Fref%3Dshare" target="_blank" rel="noopener noreferrer">Bagikan ke X / Twitter →</a>
+      </div>
+      <p class="referral-note" data-referral-status>Bagikan sekali per hari untuk +2 kuota ekstra.</p>
+      <button type="button" class="button button-quiet referral-modal-later" data-referral-close>Tutup</button>
     </div>
   </div>
 
