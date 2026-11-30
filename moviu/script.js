@@ -14,6 +14,14 @@
     other: '⋯'
   };
 
+  const USAGE_STORAGE_KEY = 'moviu_free_usage';
+  const FREE_LIMITS = Object.freeze({
+    runsPerDay: 3,
+    maxFilesPerRun: 10,
+    maxFileBytes: 25 * 1024 * 1024,
+    maxTotalBytes: 100 * 1024 * 1024
+  });
+
   const SIMULATION_DATA = [
     { id: 'photos', name: 'Foto', icon: '▧', count: 1284, size: 3.2 * 1024 * 1024 * 1024, failed: 0, reason: '' },
     { id: 'videos', name: 'Video', icon: '▣', count: 86, size: 4.6 * 1024 * 1024 * 1024, failed: 3, reason: '3 video contoh (format lama) perlu konversi ke MP4 di HP baru.' },
@@ -70,6 +78,114 @@
     badge.hidden = false;
   }
 
+  function getProductAccess() {
+    try {
+      return JSON.parse(localStorage.getItem('moviu_product_access') || 'null');
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function hasProAccess() {
+    const access = getProductAccess();
+    return Boolean(access && access.orderId);
+  }
+
+  function todayKey() {
+    const now = new Date();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    return `${now.getFullYear()}-${month}-${day}`;
+  }
+
+  function readFreeUsage() {
+    const date = todayKey();
+    let stored = null;
+    try {
+      stored = JSON.parse(localStorage.getItem(USAGE_STORAGE_KEY) || 'null');
+    } catch (error) {
+      stored = null;
+    }
+    if (!stored || stored.date !== date) return { date, runs: 0 };
+    return { date, runs: Math.max(0, Number(stored.runs) || 0) };
+  }
+
+  function writeFreeUsage(usage) {
+    try {
+      localStorage.setItem(USAGE_STORAGE_KEY, JSON.stringify(usage));
+    } catch (error) {
+      showToast('Penyimpanan kuota penuh. Kuota mungkin tidak tercatat setelah refresh.');
+    }
+  }
+
+  function validateFreeSelection(files) {
+    if (hasProAccess()) return null;
+    const usage = readFreeUsage();
+    if (usage.runs >= FREE_LIMITS.runsPerDay) {
+      return `Kuota gratis hari ini sudah habis (${FREE_LIMITS.runsPerDay} proses per hari). Upgrade ke Paket Pro untuk melanjutkan.`;
+    }
+    if (files.length > FREE_LIMITS.maxFilesPerRun) {
+      return `Paket gratis maksimal ${FREE_LIMITS.maxFilesPerRun} file per proses. Upgrade ke Paket Pro untuk pemrosesan batch tanpa batas.`;
+    }
+    for (const file of files) {
+      if ((Number(file.size) || 0) > FREE_LIMITS.maxFileBytes) {
+        return `Paket gratis maksimal ${formatBytes(FREE_LIMITS.maxFileBytes)} per berkas. Upgrade ke Paket Pro untuk berkas berukuran besar.`;
+      }
+    }
+    const totalBytes = files.reduce((sum, file) => sum + (Number(file.size) || 0), 0);
+    if (totalBytes > FREE_LIMITS.maxTotalBytes) {
+      return `Paket gratis maksimal ${formatBytes(FREE_LIMITS.maxTotalBytes)} total per proses. Upgrade ke Paket Pro untuk ekspor tanpa batas.`;
+    }
+    return null;
+  }
+
+  function consumeFreeRun() {
+    if (hasProAccess()) return true;
+    const usage = readFreeUsage();
+    if (usage.runs >= FREE_LIMITS.runsPerDay) {
+      showUpgradeModal(`Kuota gratis hari ini sudah habis (${FREE_LIMITS.runsPerDay} proses per hari). Upgrade ke Paket Pro untuk melanjutkan.`);
+      return false;
+    }
+    usage.runs += 1;
+    writeFreeUsage(usage);
+    renderUsageIndicator();
+    return true;
+  }
+
+  function renderUsageIndicator() {
+    const banner = $('#quota-banner');
+    if (!banner) return;
+    const text = $('#quota-text');
+    const upgrade = $('#quota-upgrade');
+    const isPro = hasProAccess();
+    banner.classList.toggle('exhausted', !isPro && readFreeUsage().runs >= FREE_LIMITS.runsPerDay);
+    if (upgrade) upgrade.hidden = isPro;
+    if (!text) return;
+    if (isPro) {
+      text.textContent = 'Paket Pro aktif · kuota pemrosesan tanpa batas.';
+      return;
+    }
+    const usage = readFreeUsage();
+    const remaining = Math.max(0, FREE_LIMITS.runsPerDay - usage.runs);
+    text.textContent = `Kuota gratis hari ini: ${remaining}/${FREE_LIMITS.runsPerDay} proses · maks ${FREE_LIMITS.maxFilesPerRun} file/proses · ${formatBytes(FREE_LIMITS.maxTotalBytes)} total`;
+  }
+
+  function showUpgradeModal(reason) {
+    const modal = $('#upgrade-modal');
+    if (!modal) return;
+    const text = $('#upgrade-reason');
+    if (text) text.textContent = reason || 'Fitur ini tersedia pada Paket Pro. Upgrade untuk melanjutkan.';
+    modal.hidden = false;
+    document.body.classList.add('upgrade-modal-open');
+  }
+
+  function closeUpgradeModal() {
+    const modal = $('#upgrade-modal');
+    if (!modal) return;
+    modal.hidden = true;
+    document.body.classList.remove('upgrade-modal-open');
+  }
+
   function formatBytes(bytes) {
     const value = Number(bytes) || 0;
     if (value < 1024) return `${value} B`;
@@ -86,6 +202,10 @@
   }
 
   function setMode(mode) {
+    if (mode === 'sim' && !hasProAccess()) {
+      showUpgradeModal('Mode simulasi batch multi-perangkat termasuk fitur Paket Pro. Upgrade untuk menggunakannya.');
+      return;
+    }
     currentMode = mode;
     const isFiles = mode === 'files';
     $('#tab-mode-files').classList.toggle('active', isFiles);
@@ -151,7 +271,7 @@
     selectedFiles.forEach((file, index) => list.append(createFileRow(file, index, true)));
     $('#clear-files').hidden = selectedFiles.length === 0;
     if (currentMode === 'files') {
-      $('#to-review').disabled = selectedFiles.length === 0;
+      $('#to-review').disabled = selectedFiles.length === 0 || Boolean(validateFreeSelection(selectedFiles));
     }
     const totalBytes = selectedFiles.reduce((total, file) => total + (Number(file.size) || 0), 0);
     $('#file-selection-status').textContent = selectedFiles.length
@@ -163,20 +283,25 @@
     const incoming = Array.from(fileList || []);
     if (!incoming.length) return;
     const seen = new Set(selectedFiles.map((f) => `${f.name}\u0000${f.size}\u0000${f.lastModified || 0}`));
-    let addedCount = 0;
+    const additions = [];
     for (const file of incoming) {
       const key = `${file.name}\u0000${file.size}\u0000${file.lastModified || 0}`;
       if (!seen.has(key)) {
-        selectedFiles.push(file);
+        additions.push(file);
         seen.add(key);
-        addedCount += 1;
       }
     }
+    if (!additions.length) return;
+    const nextFiles = selectedFiles.concat(additions);
+    const restriction = validateFreeSelection(nextFiles);
+    if (restriction) {
+      showUpgradeModal(restriction);
+      return;
+    }
+    selectedFiles = nextFiles;
     renderPickedFiles();
     $('#file-input').value = '';
-    if (addedCount > 0) {
-      showToast(`${addedCount} file ditambahkan ke daftar.`);
-    }
+    showToast(`${additions.length} file ditambahkan ke daftar.`);
   }
 
   function loadSampleData() {
@@ -304,6 +429,23 @@
   }
 
   function handleStep4Enter() {
+    if (currentMode === 'sim' && !hasProAccess()) {
+      showUpgradeModal('Mode simulasi batch multi-perangkat termasuk fitur Paket Pro. Upgrade untuk menggunakannya.');
+      goToStep(3);
+      return;
+    }
+    if (currentMode === 'files') {
+      const restriction = validateFreeSelection(selectedFiles);
+      if (restriction) {
+        showUpgradeModal(restriction);
+        goToStep(3);
+        return;
+      }
+      if (!consumeFreeRun()) {
+        goToStep(3);
+        return;
+      }
+    }
     $('#category-progress-wrap').hidden = currentMode !== 'sim';
     if (currentMode === 'files') {
       executeRealFilePackaging();
@@ -579,11 +721,16 @@
 
     renderPickedFiles();
     setMode('files');
+    renderUsageIndicator();
     goToStep(1);
     showToast('Formulir direset.');
   }
 
   function startFlow(demoMode) {
+    if (demoMode && !hasProAccess()) {
+      showUpgradeModal('Demo Pro satu klik dengan simulasi batch multi-perangkat tersedia setelah upgrade ke Paket Pro.');
+      return;
+    }
     $('#flow').hidden = false;
     if (demoMode) {
       setMode('sim');
@@ -834,6 +981,12 @@
     setupAuthHandlers();
     checkAuthState();
     renderProductAccess();
+    renderUsageIndicator();
+
+    $$('[data-upgrade-close]').forEach((button) => button.addEventListener('click', closeUpgradeModal));
+    if ($('#quota-upgrade')) {
+      $('#quota-upgrade').addEventListener('click', () => showUpgradeModal('Upgrade ke Paket Pro untuk pemrosesan tanpa batas, berkas besar, dan mode simulasi batch.'));
+    }
 
     if (!core) {
       if ($('#file-selection-status')) {
@@ -995,7 +1148,11 @@
       const urlParams = new URLSearchParams(window.location.search);
       const modeParam = urlParams.get('mode');
       if (modeParam === 'demo') {
-        setTimeout(() => loadSampleData(), 200);
+        if (!hasProAccess()) {
+          showUpgradeModal('Demo Pro satu klik dengan data contoh batch tersedia setelah upgrade ke Paket Pro.');
+        } else {
+          setTimeout(() => loadSampleData(), 200);
+        }
       } else if (modeParam === 'sim') {
         setTimeout(() => setMode('sim'), 200);
       }

@@ -21,13 +21,13 @@ Berdasarkan analisis masalah penyimpanan cloud pada proyek Kelompok 5 AI:
 - **Dual-Mode Fleksibel:**
   - **Mode File Sendiri (Nyata):** Pengguna dapat memilih atau melakukan *drag-and-drop* file foto, video, kontak (`.vcf`), kalender (`.ics`), dan dokumen. Engine *in-memory* Moviu menyusunnya menjadi file ZIP standar yang valid beserta `PETUNJUK.txt` dan `manifest.json`.
   - **Fitur Data Contoh (1-Click Sample):** Pengguna yang sedang mengecek demo tanpa file ekspor di perangkat dapat langsung mengklik *✨ Gunakan Data Contoh* untuk menguji pengemasan ZIP nyata dalam 1 detik.
-  - **Mode Simulasi Cepat:** Simulasi alur deteksi cloud antar model HP (Samsung, iPhone, Xiaomi, Pixel, OPPO/vivo) dengan jeda koneksi putus di 60% dan pemulihan progres tanpa mengulang dari nol.
+  - **Mode Simulasi Cepat (Pro):** Simulasi alur deteksi cloud antar model HP (Samsung, iPhone, Xiaomi, Pixel, OPPO/vivo) dengan jeda koneksi putus di 60% dan pemulihan progres tanpa mengulang dari nol.
 - **Panduan Ekspor Langkah-demi-Langkah:**
   - Instruksi visual cepat cara ekspor kontak `.vcf` di Google Contacts (Android).
   - Instruksi ekspor vCard di aplikasi Kontak iPhone (iOS).
   - Tips cadangan chat WhatsApp dan persiapan kartu SIM / m-banking.
 - **Model Bisnis & Penetapan Harga Transparan:**
-  - **Paket Dasar (Gratis / Rp0):** Pengemasan berkas lokal mandiri tanpa batas.
+  - **Paket Dasar (Gratis / Rp0):** Pengemasan berkas lokal mandiri dengan kuota 3 proses/hari, maks 10 berkas per proses, 25 MB per berkas, dan 100 MB total per proses.
   - **Paket Lengkap (Pro / Rp49.000):** Pemeriksaan duplikasi kontak dan konversi format.
   - **Paket Toko / Konter HP (Rp199.000/bulan):** Lisensi komersial untuk teknisi konter handphone.
 - **Local-First & Privasi Penuh:**
