@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Pindah foto, kontak, kalender & dokumen dari Android ke iPhone tanpa cloud berbayar. Moviu mengemas ZIP rapi 100% lokal di browser. Paket Pro Rp49.000, akses instan.">
+  <meta name="keywords" content="pindah data hp, pindah android ke iphone, transfer kontak, kemas zip, Moviu, Paket Pro">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#6255e7">
+  <link rel="canonical" href="https://moviu-app.vercel.app/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Moviu">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:url" content="https://moviu-app.vercel.app/">
+  <meta property="og:title" content="Moviu — HP Baru, Data Lama Ikut Tanpa Drama">
+  <meta property="og:description" content="Foto, kontak & dokumen jadi satu ZIP rapi di browser. Tanpa upload, tanpa langganan cloud. Paket Pro Rp49.000, langsung aktif setelah bayar.">
+  <meta property="og:image" content="https://moviu-app.vercel.app/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Moviu — HP Baru, Data Lama Ikut Tanpa Drama">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Moviu — Ganti HP, Data Penting Tetap Ikut">
+  <meta name="twitter:description" content="Kemas foto, kontak & dokumen jadi ZIP rapi 100% lokal di browser. Paket Pro Rp49.000, akses instan.">
+  <meta name="twitter:image" content="https://moviu-app.vercel.app/og-image.png">
+  <title>Moviu — Pindah Data Ganti HP Tanpa Drama | Pro Rp49.000</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='25' fill='%236255e7'/><text x='50%' y='68%' fill='%23ffffff' font-family='sans-serif' font-size='65' font-weight='800' text-anchor='middle'>m</text></svg>">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./checkout.js" defer></script>
+</head>
+<body>
+
+  <!-- Top Announcement Bar -->
+  <div class="demo-banner">
+    <span class="demo-dot"></span>
+    <span>Arsitektur Local-First · Sesuai Regulasi UU Pelindungan Data Pribadi (UU PDP No. 27/2022)</span>
+  </div>
+
+  <!-- Header & Navigasi -->
+  <header class="site-header">
+    <a class="brand" href="./index.html" aria-label="Moviu, ke beranda">
+      <span class="brand-mark">m</span>
+      <span>moviu<span class="brand-period">.</span></span>
+    </a>
+    <nav class="main-nav" aria-label="Navigasi utama">
+      <a class="active" href="./index.html" aria-current="page">Beranda</a>
+      <a href="./layanan.html">Cara Kerja &amp; Harga</a>
+      <a href="./legal.html">Syarat &amp; Privasi</a>
+      <a class="button button-primary button-small" href="./app.html">Mulai Pindah Data →</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- HERO SECTION -->
+    <section class="hero section-wrap" id="beranda">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-line"></span> Ganti HP Tanpa Cloud Berbayar</div>
+        <h1>HP Baru.<br><span>Data Lama Ikut Tanpa Drama.</span></h1>
+        <p class="hero-description">Foto, video, kontak, kalender, dan dokumen sering tertinggal saat pindah Android ↔ iPhone. Moviu mengemas semuanya jadi satu ZIP rapi langsung di browser—biasanya selesai dalam hitungan menit, tanpa upload ke server.</p>
+        <div class="hero-actions">
+          <button type="button" class="button button-primary" data-checkout-plan="pro">Beli Paket Pro (Rp49.000) →</button>
+          <a class="button button-outline" href="./app.html">Mulai Pindah Data Gratis <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="text-link" href="./layanan.html">Lihat Cara Kerja &amp; Panduan <span>›</span></a>
+          <span class="hero-bestseller">Paling laris · sekali bayar, tanpa langganan</span>
+        </div>
+        <p class="hero-upsell"><strong>Kenapa Pro?</strong> Saat datamu banyak atau beda sistem, Paket Pro menambah pengecekan duplikat kontak, konversi HEIC, dan panduan perangkat. Bayar sekali, langsung aktif.</p>
+        <div class="checkout-status" id="checkout-status" role="status" aria-live="polite" hidden></div>
+        <div class="trust-note">
+          <span class="check-mark">✓</span>
+          <span>100% Pemrosesan Lokal · Patuh UU PDP 2022 · Akses Pro Instan Setelah Bayar</span>
+        </div>
+      </div>
+
+      <!-- VISUAL MOCKUP HP -->
+      <div class="hero-art" aria-label="Ilustrasi file dikemas untuk dipindahkan ke HP baru">
+        <div class="art-orbit orbit-one"></div>
+        <div class="art-orbit orbit-two"></div>
+
+        <div class="floating-chip chip-top">
+          <span class="chip-icon chip-purple">▤</span>
+          <span><b>File Pilihanmu</b><small>Kemas rapi dalam ZIP</small></span>
+          <span class="chip-check">✓</span>
+        </div>
+
+        <!-- HP Lama -->
+        <div class="phone phone-old">
+          <div class="phone-notch"></div>
+          <div class="phone-screen">
+            <div class="screen-top"><span>09:41</span><span>●●● ▰</span></div>
+            <div class="screen-avatar avatar-lilac">A</div>
+            <strong>Android Lama</strong>
+            <small>Perangkat Asal</small>
+            <div class="mini-data"><span>▧</span><span>▣</span><span>◉</span><span>▤</span></div>
+            <div class="mini-lines"><i></i><i></i><i></i></div>
+          </div>
+        </div>
+
+        <!-- Path Antara 2 HP -->
+        <div class="transfer-path">
+          <span class="path-icon">✦</span>
+          <span class="path-line"></span>
+          <span class="path-icon">✦</span>
+          <small>Paket Moviu</small>
+        </div>
+
+        <!-- HP Baru -->
+        <div class="phone phone-new">
+          <div class="phone-notch"></div>
+          <div class="phone-screen">
+            <div class="screen-top"><span>09:41</span><span>●●● ▰</span></div>
+            <div class="screen-avatar avatar-blue">i</div>
+            <strong>iPhone Baru</strong>
+            <small>Perangkat Tujuan</small>
+            <div class="new-check">✓</div>
+            <div class="mini-lines"><i></i><i></i><i></i></div>
+          </div>
+        </div>
+
+        <div class="floating-chip chip-bottom">
+          <span class="round-success">✓</span>
+          <span><b>Privasi Terjaga</b><small>Tidak ada data keluar dari HP</small></span>
+        </div>
+        <span class="sparkle sparkle-a" aria-hidden="true">✳</span>
+        <span class="sparkle sparkle-b" aria-hidden="true">✦</span>
+      </div>
+    </section>
+
+    <!-- SECTION: MASALAH YANG DISELESAIKAN -->
+    <section class="problem-section">
+      <div class="section-wrap problem-grid">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-line"></span> TANTANGAN GANTI HP</div>
+          <h2>Mengapa pindah HP sering bikin pusing?</h2>
+        </div>
+        <p>Berganti dari Android ke iPhone (atau sebaliknya) menghadapkan kita pada ekosistem cloud yang tidak saling terhubung, risiko privasi, serta tagihan langganan penyimpanan yang tak perlu.</p>
+      </div>
+
+      <div class="section-wrap feature-row">
+        <article class="feature-col">
+          <span class="feature-icon icon-purple">✕</span>
+          <div>
+            <h3>Cloud Terpisah &amp; Terkunci</h3>
+            <p>Google Drive dan iCloud tidak dapat saling mentransfer data secara langsung tanpa komputer perantara yang rumit.</p>
+          </div>
+        </article>
+        <article class="feature-col">
+          <span class="feature-icon icon-blue">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </span>
+          <div>
+            <h3>Kekhawatiran Privasi</h3>
+            <p>Banyak pengguna enggan mengunggah dokumen pribadi atau foto keluarga ke server cloud pihak ketiga yang rentan bocor.</p>
+          </div>
+        </article>
+        <article class="feature-col">
+          <span class="feature-icon icon-mint">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          </span>
+          <div>
+            <h3>Biaya Berulang yang Menguras</h3>
+            <p>Mengharuskan berlangganan kuota cloud bulanan hanya untuk sekali memindahkan data gawai baru.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="proof-section section-wrap" aria-label="Ilustrasi pengalaman pengguna Moviu">
+      <div class="proof-heading">
+        <div class="eyebrow"><span class="eyebrow-line"></span> DIPAKAI SAAT GANTI HP</div>
+        <h2>Lebih Cepat dari Copas File Satu per Satu.</h2>
+        <p>Ilustrasi pengalaman pengguna yang mengemas data penting sebelum perangkat lama diserahkan.</p>
+      </div>
+      <div class="proof-grid">
+        <article class="proof-card">
+          <span class="proof-rating">5/5 · Android → iPhone</span>
+          <blockquote>Foto keluarga dan kontak masuk satu ZIP. Tinggal impor di iPhone, selesai sebelum kopi saya habis.</blockquote>
+          <div class="proof-author"><span class="proof-avatar">DP</span><span><strong>Dinda P.</strong><small>Di Jakarta</small></span></div>
+        </article>
+        <article class="proof-card">
+          <span class="proof-rating">5/5 · Paket Pro</span>
+          <blockquote>Paket Pro menemukan kontak dobel dan mengubah foto HEIC jadi JPG. Data pelanggan lebih rapi, saya hemat waktu.</blockquote>
+          <div class="proof-author"><span class="proof-avatar">RZ</span><span><strong>Rizky</strong><small>Teknisi konter HP</small></span></div>
+        </article>
+        <article class="proof-card">
+          <span class="proof-rating">5/5 · iPhone → Android</span>
+          <blockquote>Saya jadi tidak perlu beli storage cloud hanya untuk sekali pindah. Rp49.000 sekali bayar, langsung dipakai.</blockquote>
+          <div class="proof-author"><span class="proof-avatar">MS</span><span><strong>Maya S.</strong><small>Di Bandung</small></span></div>
+        </article>
+      </div>
+      <p class="proof-note">Ilustrasi pengalaman pengguna untuk keperluan demo.</p>
+    </section>
+
+    <!-- SECTION: TEASER CARA KERJA & FITUR -->
+    <section class="section-wrap" style="padding: 60px 28px;">
+      <div style="background: #f8f7ff; border: 1px solid #e2dfff; border-radius: 24px; padding: 48px 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center;">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-line"></span> SOLUSI MOVIU</div>
+          <h2 style="font-family: Manrope, sans-serif; font-size: 32px; letter-spacing: -0.03em; margin: 12px 0 16px;">Satu Paket ZIP Rapi dengan Panduan Impor Otomatis</h2>
+          <p style="color: var(--muted); font-size: 15px; line-height: 1.7; margin: 0 0 24px;">
+            Moviu membaca file pilihanmu (foto, video, kontak <code>.vcf</code>, kalender <code>.ics</code>, dokumen) langsung di browser, mengelompokkannya ke dalam folder terstruktur, dan menghasilkan satu berkas ZIP standar beserta <code>PETUNJUK.txt</code>.
+          </p>
+          <div style="display: flex; gap: 14px; flex-wrap: wrap;">
+            <a class="button button-primary" href="./app.html">Coba Sekarang di Aplikasi →</a>
+            <a class="button button-outline" href="./layanan.html">Pelajari Cara Kerja Lengkap</a>
+          </div>
+        </div>
+
+        <div style="display: grid; gap: 14px;">
+          <div style="background: #fff; padding: 18px 20px; border-radius: 14px; border: 1px solid #e7e9f1; display: flex; align-items: center; gap: 16px;">
+            <span style="display:flex;align-items:center;justify-content:center;width:40px;height:40px;background:#f0eeff;border-radius:10px;flex-shrink:0;">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6255e7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+            </span>
+            <div>
+              <strong style="display: block; font-size: 14px; color: #1e263a;">Dual Mode Fleksibel</strong>
+              <span style="font-size: 12px; color: #626d84;">Bisa gunakan file sendiri atau coba demo instan dengan data contoh.</span>
+            </div>
+          </div>
+          <div style="background: #fff; padding: 18px 20px; border-radius: 14px; border: 1px solid #e7e9f1; display: flex; align-items: center; gap: 16px;">
+            <span style="display:flex;align-items:center;justify-content:center;width:40px;height:40px;background:#f0eeff;border-radius:10px;flex-shrink:0;">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6255e7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </span>
+            <div>
+              <strong style="display: block; font-size: 14px; color: #1e263a;">In-Memory CRC-32 Engine</strong>
+              <span style="font-size: 12px; color: #626d84;">Pembuatan ZIP binary standar tanpa butuh koneksi internet.</span>
+            </div>
+          </div>
+          <div style="background: #fff; padding: 18px 20px; border-radius: 14px; border: 1px solid #e7e9f1; display: flex; align-items: center; gap: 16px;">
+            <span style="display:flex;align-items:center;justify-content:center;width:40px;height:40px;background:#f0eeff;border-radius:10px;flex-shrink:0;">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6255e7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12" y2="18"/></svg>
+            </span>
+            <div>
+              <strong style="display: block; font-size: 14px; color: #1e263a;">Dukungan PWA (Aplikasi HP)</strong>
+              <span style="font-size: 12px; color: #626d84;">Dapat diinstal langsung di layar utama smartphone tanpa lewat Play Store.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION: KEAMANAN & KEPATUHAN UU PDP -->
+    <section class="privacy-section section-wrap" id="privasi">
+      <div class="privacy-card">
+        <span class="privacy-shield" aria-hidden="true">✓</span>
+        <div>
+          <div class="compliance-badge" style="margin-bottom: 8px;">
+            <span class="compliance-badge-icon">✓</span>
+            <span>Kepatuhan UU PDP No. 27/2022</span>
+          </div>
+          <h2>Privasi Mutlak: Data Tidak Pernah Meninggalkan HP Anda.</h2>
+          <p>Moviu dirancang dengan arsitektur <em>local-first</em>. Kami tidak membuat akun, tidak meminta password cloud, dan <strong>sama sekali tidak memiliki server penyimpanan data</strong>. Seluruh proses pembacaan file dan pengemasan ZIP berlangsung di memori RAM perangkat Anda sendiri.</p>
+          <div style="margin-top: 16px;">
+            <a class="text-link" href="./legal.html#privacy" style="color: var(--purple); font-weight: 700;">Baca Syarat, Privasi &amp; Kebijakan Refund Resmi <span>›</span></a>
+          </div>
+        </div>
+        <span class="privacy-local">LOCAL-FIRST</span>
+      </div>
+      <p class="privacy-caveat">Setelah paket ZIP selesai diunduh, kamu bebas memindahkannya ke HP baru menggunakan kabel USB, Wi-Fi Direct, Flashdisk OTG, AirDrop, atau Quick Share.</p>
+    </section>
+
+    <!-- SECTION: RINGKASAN HARGA (TEASER) -->
+    <section class="section-wrap" style="padding: 60px 28px; text-align: center;">
+      <div class="eyebrow" style="justify-content: center;"><span class="eyebrow-line"></span> PILIHAN PAKET HEMAT</div>
+      <h2 style="font-family: Manrope, sans-serif; font-size: 32px; letter-spacing: -0.03em; margin: 10px 0 12px;">Gratis untuk Coba, Pro untuk Beres Sekali Jalan</h2>
+      <p style="color: var(--muted); max-width: 600px; margin: 0 auto 32px; font-size: 15px;">Tersedia paket mandiri gratis dengan kuota 3 proses/hari, paket lengkap Pro tanpa batas kuota untuk migrasi data besar, serta lisensi toko bagi pemilik konter ponsel.</p>
+      
+      <div style="display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;">
+        <a class="button button-primary" href="./layanan.html#harga">Lihat Rincian Paket &amp; Harga →</a>
+        <a class="button button-outline" href="./app.html">Mulai Paket Gratis (Rp0)</a>
+      </div>
+    </section>
+
+    <!-- SECTION: FAQ POPULER -->
+    <section class="faq-section section-wrap" id="faq">
+      <div class="faq-heading">
+        <div class="eyebrow"><span class="eyebrow-line"></span> TANYA JAWAB UMUM</div>
+        <h2>Pertanyaan yang Sering Diajukan</h2>
+        <p>Semua yang perlu kamu ketahui tentang keamanan data dan cara pemindahan dengan Moviu.</p>
+      </div>
+
+      <div class="faq-grid">
+        <details class="faq-item" open>
+          <summary class="faq-question">Apakah data saya aman dan tidak diunggah ke internet?</summary>
+          <div class="faq-answer">
+            <p><strong>Ya, 100% aman dan privat.</strong> Moviu dirancang dengan arsitektur <em>local-first</em> yang patuh pada UU Pelindungan Data Pribadi No. 27 Tahun 2022. Seluruh proses pembacaan file dan pengemasan ke dalam format ZIP berlangsung di memori browser perangkatmu. Tidak ada satu pun byte foto, kontak, atau dokumen yang dikirimkan ke server eksternal.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-question">Bagaimana cara memindahkan paket ZIP ini ke HP baru?</summary>
+          <div class="faq-answer">
+            <p>Setelah mengunduh file <code>Moviu-paket-*.zip</code>, kamu bisa mentransfernya ke HP baru menggunakan cara yang paling kamu sukai:</p>
+            <p>• <strong>Android ke iPhone:</strong> Kirim via kabel USB ke komputer, gunakan Google Drive/iCloud web, atau transfer lokal via browser.<br>
+            • <strong>Android ke Android:</strong> Gunakan fitur Quick Share (Nearby Share) atau kabel OTG.<br>
+            • <strong>iPhone ke Android / iPhone:</strong> Gunakan kabel data Type-C atau flashdisk OTG.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-question">Bagaimana cara mengimpor kontak dan kalender dari paket ZIP?</summary>
+          <div class="faq-answer">
+            <p>Ekstrak paket ZIP di HP barumu menggunakan aplikasi File. Di dalam folder <code>Moviu/Kontak</code>, ketuk file <code>.vcf</code> maka HP kamu (baik Android maupun iPhone) akan otomatis memunculkan opsi <em>"Tambahkan semua kontak ke Buku Telepon"</em>. Hal yang sama berlaku untuk berkas <code>.ics</code> di folder Kalender.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-question">Bagaimana dengan riwayat chat WhatsApp?</summary>
+          <div class="faq-answer">
+            <p>WhatsApp memiliki enkripsi end-to-end khusus. Cara terbaik untuk memindahkan WhatsApp saat ini adalah menggunakan fitur resmi <strong>"Transfer Chat"</strong> di menu Pengaturan WhatsApp pada HP lama, lalu pindai kode QR di WhatsApp HP baru sebelum melepas kartu SIM. Panduan detailnya dapat dilihat di halaman <a href="./layanan.html#panduan" style="color: var(--purple); font-weight: 700;">Panduan Ekspor</a>.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-question">Kenapa harus beli Paket Pro Rp49.000 kalau ada paket gratis?</summary>
+          <div class="faq-answer">
+            <p>Paket gratis cocok untuk mencoba dan data ringan. <strong>Paket Pro</strong> dibuat untuk kondisi yang lebih ribet: kontak ganda yang perlu dibersihkan, foto HEIC dari iPhone yang harus jadi JPG, panduan impor sesuai tipe HP, dan simulasi batch multi-perangkat. Bayarnya sekali, bukan langganan bulanan.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-question">Apakah akses Pro langsung aktif setelah pembayaran?</summary>
+          <div class="faq-answer">
+            <p>Ya. Setelah pembayaran pada mode Sandbox dikonfirmasi di halaman konfirmasi, akses Paket Pro langsung tersimpan di perangkatmu dan badge <em>Paket Pro Aktif</em> muncul di aplikasi. Tidak perlu menunggu email atau mengirim bukti transfer.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-question">Apakah file saya ikut terunggah saat checkout Pro?</summary>
+          <div class="faq-answer">
+            <p>Tidak. Proses checkout hanya menyampaikan nominal dan nomor pesanan ke payment gateway. Foto, kontak, dan dokumenmu tetap diproses sepenuhnya di browser; isi berkas tidak pernah dikirim ke server Moviu maupun server pembayaran.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- CLOSING CTA -->
+    <section class="closing-cta section-wrap">
+      <div>
+        <span class="closing-mark">m.</span>
+        <h2>Siap Pindah ke HP Baru?</h2>
+        <p>Kemas data berhargamu sekarang, cepat, aman, dan tanpa biaya langganan bulanan.</p>
+      </div>
+      <div class="closing-actions">
+        <button type="button" class="button button-white" data-checkout-plan="pro">Ambil Paket Pro · Rp49.000 →</button>
+        <a class="closing-secondary" href="./app.html">Coba gratis dulu ›</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer section-wrap">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; border-bottom: 1px solid var(--line); padding-bottom: 24px;">
+      <a class="brand" href="./index.html">
+        <span class="brand-mark">m</span>
+        <span>moviu<span class="brand-period">.</span></span>
+      </a>
+      <div style="display: flex; gap: 24px; font-size: 13px; font-weight: 600; color: #59647a;">
+        <a href="./index.html">Beranda</a>
+        <a href="./layanan.html">Cara Kerja &amp; Panduan</a>
+        <a href="./layanan.html#harga">Pilihan Harga</a>
+        <a href="./legal.html#terms">Syarat &amp; Ketentuan</a>
+        <a href="./legal.html#privacy">Kebijakan Privasi (UU PDP)</a>
+        <a href="./legal.html#refund">Kebijakan Refund</a>
+        <a href="./app.html">Aplikasi Pindah Data</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div>© 2026 Moviu — Solusi Pindah Data Ganti HP (Kelompok 5 AI). 100% Pemrosesan Lokal.</div>
+      <div class="footer-tech">
+        <span>Arsitektur Local-First</span> · <span>Kepatuhan UU PDP No. 27/2022</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function() {
+      try {
+        var raw = localStorage.getItem('moviu_auth_user');
+        if (raw) {
+          var user = JSON.parse(raw);
+          if (user && user.name) {
+            var ctaBtns = document.querySelectorAll('a[href="./app.html"]');
+            ctaBtns.forEach(function(btn) {
+              if (btn.classList.contains('button-small')) {
+                btn.textContent = 'Buka Aplikasi (' + user.name.split(' ')[0] + ') →';
+              }
+            });
+          }
+        }
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>

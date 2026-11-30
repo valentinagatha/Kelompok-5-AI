@@ -1,6 +1,17 @@
 # Kelompok-5-AI
 
-## Masalah dalam Cloud System:
+Koleksi proyek prototipe dan solusi inovasi digital berbasis AI & web oleh Kelompok 5 AI.
+
+### Proyek Web dalam Repositori:
+- **[Moviu](moviu/)** — Layanan *local-first* untuk memindahkan data (foto, kontak `.vcf`, kalender `.ics`, dokumen) saat ganti HP lintas merek & sistem operasi (Android ↔ iPhone) tanpa cloud. 100% privat di peramban.
+- **[Rumahku](rumahku/)** — Studio webapp game desain ruangan 3D (gratis, tanpa koin atau paywall).
+- **[SortSnap](sortsnap-app/)** — Aplikasi web penyortir dan pengelompok foto pintar secara otomatis.
+- [**DedupeGuard**](https://github.com/lusiaauliad/dedupeguard) — Aplikasi web untuk mendeteksi file duplikat secara otomatis menggunakan algoritma SHA-256, menghitung potensi ruang penyimpanan yang dapat dihemat, menyimpan riwayat pemindaian secara lokal
+- **[DocuMind](documind/)** — AI-Powered Cloud File Organizer untuk membantu pengguna mengelola, mengelompokkan, dan menemukan dokumen dengan lebih mudah melalui pencarian dan kategorisasi otomatis.
+
+---
+
+## Masalah yang ditemukan:
 1. memerlukan internet yg stabil untuk bisa mengakses data-data di cloud sehingga tidak accessible kapan saja dan di mana saja
 2. seringkali lupa mematikan setting sinkronisasi cloud ketika ingin menghapus data dari satu device sehingga di cloud ikut terhapus
 3. seringkali upload file yang sama berkali-kali sehingga cloud storage penuh 
