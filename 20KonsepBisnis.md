@@ -1,6 +1,4 @@
-# 20 Konsep Bisnis
-
-Tabel berikut merangkum 13 konsep layanan tanpa duplikasi, lengkap dengan masalah inti, target pengguna, alur singkat, model pendapatan, dan pembedanya.
+# Konsep Bisnis
 
 ## Tabel konsep bisnis
 
