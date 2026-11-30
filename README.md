@@ -7,6 +7,7 @@ Koleksi proyek prototipe dan solusi inovasi digital berbasis AI & web oleh Kelom
 - **[Rumahku](rumahku/)** — Studio webapp game desain ruangan 3D (gratis, tanpa koin atau paywall).
 - **[SortSnap](sortsnap-app/)** — Aplikasi web penyortir dan pengelompok foto pintar secara otomatis.
 - [**DedupeGuard**](https://github.com/lusiaauliad/dedupeguard) — Aplikasi web untuk mendeteksi file duplikat secara otomatis menggunakan algoritma SHA-256, menghitung potensi ruang penyimpanan yang dapat dihemat, menyimpan riwayat pemindaian secara lokal
+- - **[DocuMind](documind/)** — AI-Powered Cloud File Organizer untuk membantu pengguna mengelola, mengelompokkan, dan menemukan dokumen dengan lebih mudah melalui pencarian dan kategorisasi otomatis.
 
 ---
 
