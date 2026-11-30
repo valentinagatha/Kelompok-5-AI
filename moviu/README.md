@@ -1,193 +1,146 @@
-# Moviu — Ganti HP, Data Penting Tetap Ikut
+# Moviu: Ganti HP, Data Penting Tetap Ikut
 
-Web application *local-first* untuk memindahkan data penting saat berganti HP lintas merek dan sistem operasi (**Android ↔ iPhone / iOS**). 
+> Web app local-first untuk memindahkan foto, kontak `.vcf`, kalender `.ics`, dan dokumen saat ganti HP lintas merek dan sistem operasi. Semua berkas diproses di browser, tanpa unggah isi berkas ke server.
 
-Moviu mengatasi permasalahan umum *cloud lock-in*, format file yang tidak kompatibel, kekhawatiran privasi data di server pihak ketiga, dan ketergantungan kuota internet saat bermigrasi perangkat.
+- **Demo:** https://moviu-app.vercel.app
+- **Paket Pro:** Rp49.000, dibayar sekali, tanpa langganan bulanan
+- **Lisensi:** MIT
 
----
+Moviu dibuat sebagai jawaban atas masalah cloud yang dirangkum di [`../tugas 16 november`](../tugas%2016%20november). Pengguna sering kesulitan memindahkan data karena Google Drive dan iCloud tidak saling terhubung, khawatir dokumen pribadi berada di server pihak ketiga, menemui format berkas yang tidak kompatibel, dan harus membayar langganan untuk kebutuhan yang terjadi satu kali.
 
-## 🌟 Masalah yang Diselesaikan
+## Masalah dan solusi
 
-Berdasarkan analisis masalah penyimpanan cloud pada proyek Kelompok 5 AI:
-1. **Beda Sistem Operasi (Masalah #8):** Pengguna bingung cara memindahkan foto, kontak, dan kalender saat berganti HP dari Android ke iPhone atau sebaliknya karena ekosistem cloud terpisah (Google Drive vs iCloud).
-2. **Privasi & Keamanan (Masalah #18 & #35):** Banyak pengguna khawatir mengunggah dokumen pribadi atau sensitif ke server cloud. Moviu memproses 100% berkas di dalam browser perangkat tanpa perantara server.
-3. **Kompatibilitas Format (Masalah #5):** Format kontak (vCard `.vcf`), kalender (`.ics`), dan media dirapikan ke dalam folder terstruktur sehingga langsung dapat diimpor di HP baru.
-4. **Biaya & Langganan Berulang (Masalah #6 & #30):** Menghilangkan keharusan membeli langganan kapasitas cloud hanya untuk sekali pindah data HP.
+| Masalah | Penanganan Moviu |
+| --- | --- |
+| Beda sistem operasi dan merek HP | Wizard menerima berkas ekspor dari Android dan iPhone, lalu menyiapkan satu paket ZIP |
+| Privasi data | Pemrosesan 100 persen di browser, tanpa kredensial cloud dan tanpa unggahan isi berkas |
+| Kompatibilitas format | Kontak `.vcf`, kalender `.ics`, foto, video, dan dokumen masuk folder yang rapi |
+| Biaya langganan cloud | Gratis Rp0 untuk mencoba, Pro Rp49.000 dibayar sekali |
 
----
+## Fitur
 
-## 🚀 Fitur Utama
+- **Wizard 5 langkah:** pilih perangkat asal dan tujuan, tambahkan berkas, pilih kategori, proses, lalu unduh ZIP.
+- **Berkas sendiri dan data contoh:** drag and drop berkas asli, atau klik `Gunakan Data Contoh` untuk mencoba pengemasan dalam hitungan detik.
+- **Simulasi Pro:** alur beberapa merek HP dengan jeda koneksi di 60 persen dan pemulihan progres tanpa mengulang dari awal.
+- **ZIP siap pindah:** folder `Foto`, `Video`, `Kontak`, `Kalender`, `Dokumen`, ditambah `PETUNJUK.txt` dan `manifest.json`.
+- **Local-first dan PWA:** tetap bisa dipakai offline setelah halaman dimuat dan dapat dipasang di layar utama HP.
+- **Panduan ekspor:** instruksi kontak `.vcf` dari Google Contacts dan iPhone, cadangan WhatsApp, serta persiapan kartu SIM dan m-banking.
 
-- **Dual-Mode Fleksibel:**
-  - **Mode File Sendiri (Nyata):** Pengguna dapat memilih atau melakukan *drag-and-drop* file foto, video, kontak (`.vcf`), kalender (`.ics`), dan dokumen. Engine *in-memory* Moviu menyusunnya menjadi file ZIP standar yang valid beserta `PETUNJUK.txt` dan `manifest.json`.
-  - **Fitur Data Contoh (1-Click Sample):** Pengguna yang sedang mengecek demo tanpa file ekspor di perangkat dapat langsung mengklik *✨ Gunakan Data Contoh* untuk menguji pengemasan ZIP nyata dalam 1 detik.
-  - **Mode Simulasi Cepat (Pro):** Simulasi alur deteksi cloud antar model HP (Samsung, iPhone, Xiaomi, Pixel, OPPO/vivo) dengan jeda koneksi putus di 60% dan pemulihan progres tanpa mengulang dari nol.
-- **Panduan Ekspor Langkah-demi-Langkah:**
-  - Instruksi visual cepat cara ekspor kontak `.vcf` di Google Contacts (Android).
-  - Instruksi ekspor vCard di aplikasi Kontak iPhone (iOS).
-  - Tips cadangan chat WhatsApp dan persiapan kartu SIM / m-banking.
-- **Model Bisnis & Penetapan Harga Transparan:**
-  - **Paket Dasar (Gratis / Rp0):** Pengemasan berkas lokal mandiri dengan kuota 3 proses/hari, maks 10 berkas per proses, 25 MB per berkas, dan 100 MB total per proses.
-  - **Paket Lengkap (Pro / Rp49.000):** Pemeriksaan duplikasi kontak dan konversi format.
-  - **Paket Toko / Konter HP (Rp199.000/bulan):** Lisensi komersial untuk teknisi konter handphone.
-- **Local-First & Privasi Penuh:**
-  - Berkas tidak pernah diunggah ke internet (*zero network transmission*).
-  - Dapat beroperasi 100% offline setelah halaman dimuat.
-- **Responsif & PWA-Ready:**
-  - Tampilan modern, mobile-friendly (Android & iOS).
-  - Dilengkapi `manifest.webmanifest` dan inline SVG favicon (bebas galat 404).
+## Paket harga
 
----
+| | Gratis | Pro | Toko, Konter HP |
+| --- | --- | --- | --- |
+| Harga | Rp0 | Rp49.000, dibayar sekali | Rp199.000 per bulan |
+| Proses | 3 per hari, tambah 2 lewat referral | Tanpa batas harian | Lisensi komersial |
+| Batas | 10 berkas, 25 MB per berkas, 100 MB total | Menyesuaikan kebutuhan | Menyesuaikan kebutuhan |
+| Kontak duplikat | Dipilih manual | Digabung otomatis | Digabung otomatis |
+| Foto HEIC | Tanpa konversi | Dikonversi ke JPG | Dikonversi ke JPG |
+| Aktivasi | Langsung | Setelah pembayaran dikonfirmasi | Setelah pembayaran dikonfirmasi |
 
-## 📁 Struktur File & Halaman
+Checkout saat ini berjalan dalam mode Sandbox. Jangan menganggap pembayaran sebagai transaksi produksi sebelum gateway live diaktifkan.
+
+## Cara pakai lokal
+
+Proyek ini memakai HTML, CSS, dan JavaScript murni tanpa build step.
+
+```bash
+cd moviu
+python -m http.server 8000
+```
+
+Buka `http://localhost:8000`, atau klik ganda `index.html`. Pengemasan ZIP berjalan langsung di browser. Endpoint `/api/*` untuk checkout, order, dan admin memerlukan runtime Node.js dan variabel environment.
+
+## Variabel environment di Vercel
+
+| Variabel | Fungsi |
+| --- | --- |
+| `SUMOPOD_API_KEY` | Wajib untuk checkout, kunci API Sumopod |
+| `SUMOPOD_BASE_URL` | Base URL gateway, default ke Sandbox Sumopod |
+| `SUMOPOD_MODE` | `sandbox` atau `live` |
+| `SITE_URL` | Origin publik untuk tautan kembali pembayaran |
+| `ADMIN_PASSWORD` | Kata sandi panel admin, ganti dari nilai default lokal |
+| `WEBHOOK_SECRET` | Pengaman webhook, wajib di mode live |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_ORDERS_TABLE` | Penyimpanan order persistent, opsional |
+
+Salin `.env.example` sebagai acuan. File `.env` tidak masuk Git. Penjelasan lengkap ada di [`PANDUAN-TEKNIS-DEPLOY.md`](PANDUAN-TEKNIS-DEPLOY.md).
+
+## Deploy singkat
+
+- **Vercel, utama:** set **Root Directory** ke `moviu`, tambahkan variabel environment di atas, lalu deploy. Lihat `vercel.json` untuk `cleanUrls` dan rewrite `/moviu`.
+- **Netlify:** gunakan `netlify.toml` dengan base directory `moviu` dan `publish = "."`.
+- **GitHub Pages:** cukup untuk halaman statis, tanpa endpoint `/api/*`.
+
+## Pengujian
+
+```bash
+cd moviu
+node --check script.js
+node --test tests/transfer-core.test.cjs tests/simulation.test.cjs tests/orders.test.cjs
+node tests/validate-dom.cjs
+node tests/verify-copy-structure.cjs
+```
+
+## Struktur folder
 
 ```
 moviu/
-├── index.html                  # Landing Page utama yang menjelaskan Moviu secara umum
-├── layanan.html                # Gabungan Cara Kerja, Panduan Ekspor (Android/iOS/WA), & Pilihan Harga
-├── syarat-ketentuan.html       # Halaman Syarat & Ketentuan serta Kebijakan Privasi (Kepatuhan UU PDP 2022)
-├── legal.html                  # Halaman legal tambahan
-├── app.html                    # Halaman aplikasi interaktif mandiri (Wizard 5 Langkah)
-├── admin.html                  # Halaman administrasi
-├── payment-success.html        # Halaman hasil pembayaran
-├── payment-success.js          # Logika pengecekan status pembayaran
-├── checkout.js                 # Logika checkout Sumopod + input data pembeli + pencatatan order
-├── orders-client.js            # Helper localStorage/fallback & sinkronisasi order di browser
-├── style.css                   # Gaya modern, responsif, komponen legal, dan ramah aksesibilitas
-├── script.js                   # Logika interaktif antarmuka wizard, stepper, drag-drop, dan recovery
-├── transfer-core.js            # Engine kemas ZIP lokal (CRC32, binary header, state machine)
-├── manifest.webmanifest        # Konfigurasi PWA untuk instalasi di layar utama HP
-├── og-image.png                # Gambar Open Graph
-├── prompt.txt                  # Prompt prototipe awal (arsip dokumen)
-├── vercel.json                 # Konfigurasi deployment Vercel (Root Directory = moviu)
-├── netlify.toml                # Konfigurasi deployment Netlify (publish = ".")
+├── index.html                       # Landing page utama
+├── layanan.html                     # Cara kerja, panduan ekspor, dan harga
+├── app.html                         # Wizard aplikasi 5 langkah
+├── legal.html                       # Halaman legal publik
+├── syarat-ketentuan.html            # Syarat, ketentuan, dan kebijakan privasi
+├── payment-success.html             # Halaman konfirmasi pembayaran
+├── admin.html                       # Panel admin, tidak ditautkan di navbar publik
+├── pindah-data-android-ke-iphone.html   # Halaman SEO Android ke iPhone
+├── pindah-data-iphone-ke-android.html   # Halaman SEO iPhone ke Android
+├── pindah-kontak-vcf.html           # Halaman SEO kontak vCard
+├── pindah-data-konter-hp.html       # Halaman SEO konter HP
+├── pindah-data-tanpa-upload.html    # Halaman SEO pindah data tanpa upload
+├── style.css                        # Gaya responsif dan komponen UI
+├── script.js                        # Logika wizard, kuota, referral, dan checkout sisi klien
+├── transfer-core.js                 # Engine kemas ZIP di browser
+├── checkout.js                      # Alur checkout sisi klien
+├── orders-client.js                 # Sinkronisasi order localStorage dan server
+├── payment-success.js               # Pengecekan status pembayaran
+├── manifest.webmanifest             # Konfigurasi PWA
+├── og-image.png                     # Gambar Open Graph
+├── robots.txt                       # Aturan crawler
+├── sitemap.xml                      # Daftar URL publik
+├── prompt.txt                       # Arsip prompt prototipe awal
+├── vercel.json                      # Konfigurasi Vercel
+├── netlify.toml                     # Konfigurasi Netlify
+├── .env.example                     # Contoh variabel environment
+├── README.md                        # Ringkasan proyek
+├── DOKUMENTASI-BISNIS-MARKETING.md  # Strategi, harga, copywriting, dan SEO
+├── PANDUAN-TEKNIS-DEPLOY.md         # Deploy, environment, admin, dan webhook
 ├── api/
-│   ├── checkout.js             # Endpoint /api/checkout (mencatat order PENDING)
-│   ├── payment-status.js       # Endpoint /api/payment-status (update PAID terverifikasi)
-│   ├── orders.js               # Endpoint /api/orders (GET/POST/PATCH + sinkronisasi lokal)
-│   ├── admin-login.js          # Endpoint /api/admin-login (verifikasi password admin)
-│   └── webhook.js              # Endpoint /api/webhook (callback status Sumopod)
+│   ├── checkout.js                  # POST /api/checkout
+│   ├── payment-status.js            # GET /api/payment-status
+│   ├── orders.js                    # GET, POST, PATCH /api/orders
+│   ├── admin-login.js               # POST /api/admin-login
+│   └── webhook.js                   # POST /api/webhook
 ├── lib/
-│   ├── sumopod.js              # Integrasi API Sumopod dan env
-│   ├── orders.js               # Penyimpanan order (Supabase / memory) + token admin
-│   └── http.js                 # Helper request body, auth token, dan respons JSON
+│   ├── sumopod.js                   # Integrasi API Sumopod
+│   ├── orders.js                    # Penyimpanan order dan token admin
+│   └── http.js                      # Helper request dan respons JSON
 ├── tests/
-│   ├── transfer-core.test.cjs  # Pengujian unit klasifikasi, ringkasan, dan integritas ZIP
-│   ├── simulation.test.cjs     # Pengujian mesin status simulasi & pemulihan 60%
-│   └── validate-dom.cjs        # Pengujian keberadaan halaman dan elemen DOM interaktif
-├── legacy/                     # Prototipe satu halaman sebelum struktur multi-halaman
-└── README.md                   # Dokumentasi lengkap proyek Moviu
+│   ├── transfer-core.test.cjs
+│   ├── simulation.test.cjs
+│   ├── orders.test.cjs
+│   ├── validate-dom.cjs
+│   └── verify-copy-structure.cjs
+└── legacy/                          # Prototipe satu halaman sebelum multi-halaman
 ```
 
----
+Halaman use-case SEO tetap tersedia sebagai bagian dari situs publik dan tidak dihapus saat dokumentasi internal digabung.
 
-## 🛠️ Cara Menjalankan Secara Lokal
+## Dokumentasi lanjutan
 
-Moviu dibuat murni menggunakan HTML5, CSS3, dan Vanilla JavaScript tanpa dependensi eksternal yang berat.
+| Dokumen | Isi |
+| --- | --- |
+| [`DOKUMENTASI-BISNIS-MARKETING.md`](DOKUMENTASI-BISNIS-MARKETING.md) | Strategi produk, model harga, copywriting launch kit, dan halaman SEO |
+| [`PANDUAN-TEKNIS-DEPLOY.md`](PANDUAN-TEKNIS-DEPLOY.md) | Deploy, environment variable, Supabase, admin, webhook, dan verifikasi |
 
-1. Buka folder `moviu/` di file explorer.
-2. Klik ganda file `index.html` untuk langsung membukanya di peramban favoritmu (Chrome, Safari, Edge, Firefox).
-3. Atau jalankan *local server* sederhana dari dalam folder `moviu/` (opsional):
-   ```bash
-   cd moviu
-   python -m http.server 8000
-   # Buka http://localhost:8000/ di browser
-   ```
+## Lisensi
 
----
-
-## 🧪 Menjalankan Pengujian (Unit Tests)
-
-Proyek dilengkapi dengan *test suite* otomatis berbasis *native Node.js test runner*:
-
-```bash
-# Dari dalam folder moviu/
-cd moviu
-
-# Menjalankan seluruh pengujian unit
-node --test tests/transfer-core.test.cjs tests/simulation.test.cjs
-
-# Menjalankan validasi elemen DOM
-node tests/validate-dom.cjs
-```
-
-Semua pengujian berjalan 100% sukses tanpa dependensi eksternal.
-
----
-
-## 🌐 Panduan Deployment ke Publik (GitHub Pages)
-
-Karena Moviu menggunakan path aset relatif (`./style.css`, `./script.js`, dll.), Moviu langsung siap di-deploy ke:
-
-1. **GitHub Pages:**
-   - Masuk ke tab **Settings** di repositori GitHub ➔ **Pages**.
-   - Pilih *Source*: `Deploy from a branch` (misalnya `main` branch, folder `/ (root)`).
-   - Akses publik langsung tersedia di:
-     `https://<username>.github.io/Kelompok-5-AI/moviu/`
-2. **Vercel / Netlify / Cloudflare Pages:**
-   - Di Vercel, set **Root Directory** ke `moviu`. Seluruh aset, halaman, dan fungsi diakses dari akar domain: `/`, `/layanan`, `/app`, `/api/checkout`, dan `/api/payment-status`.
-   - Di Netlify, gunakan `moviu/netlify.toml` sebagai konfigurasi situs dengan **Base directory** `moviu` dan `publish = "."`.
-
----
-
-## 🔐 Admin Dashboard & Order Logger
-
-Halaman admin tersedia di `/admin.html` dan **sengaja tidak ditautkan** di navbar/footer publik.
-
-### Login admin
-
-- Password diverifikasi server melalui `POST /api/admin-login` memakai `process.env.ADMIN_PASSWORD`.
-- Fallback sementara jika env belum diset: `moviu-admin-2026`.
-- Token admin berlaku 12 jam dan disimpan di `sessionStorage` browser.
-
-**Cara set `ADMIN_PASSWORD` di Vercel:**
-
-1. Buka project Moviu di dashboard Vercel.
-2. Masuk ke **Settings → Environment Variables**.
-3. Tambahkan variable baru dengan nama `ADMIN_PASSWORD` dan isi password kuat.
-4. Centang environment yang dipakai (**Production**, **Preview**, **Development**), lalu simpan.
-5. Lakukan **Redeploy** agar fungsi `/api/*` membaca nilai terbaru.
-
-### Penyimpanan order
-
-- Setiap klik tombol pembelian (Pro Rp49.000 / Toko Rp199.000) meminta nama, email, dan WhatsApp opsional, lalu membuat order `PENDING` sebelum checkout Sumopod.
-- Jika `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` tersedia, order disimpan ke tabel `SUPABASE_ORDERS_TABLE` (default: `orders`). Bentuk tabel minimal:
-
-  ```sql
-  create table orders (
-    order_id text primary key,
-    created_at timestamptz not null default now(),
-    buyer_name text,
-    buyer_email text,
-    buyer_phone text,
-    plan_id text,
-    package_name text,
-    amount numeric default 0,
-    mode text default 'sandbox',
-    status text default 'PENDING',
-    payment_id text,
-    payment_link_url text,
-    paid_at timestamptz,
-    source text,
-    updated_at timestamptz default now()
-  );
-  ```
-
-- Tanpa Supabase, endpoint memakai penyimpanan memory serverless (untuk pengujian). Jika endpoint tidak aktif, browser menyimpan order di `localStorage` (`moviu_orders`) lalu admin mensinkronkan data lokal tersebut ke server saat dibuka.
-
-### Webhook / callback pembayaran
-
-- Endpoint: `POST /api/webhook`.
-- Sumopod dapat mengirim payload dengan `order_id`/`payment_id` dan `status`; status `paid/success/completed` otomatis menjadi `PAID`, status gagal menjadi `FAILED`.
-- Jika payload tidak memuat status, endpoint akan memverifikasi ke `/api/payment-status` Sumopod.
-- Set `WEBHOOK_SECRET` untuk membatasi akses. Mode `live` menolak webhook tanpa secret.
-- Halaman konfirmasi pembayaran juga memanggil webhook saat simulasi sandbox dikonfirmasi atau saat status gateway terverifikasi.
-
-Fitur dashboard: KPI pendapatan `PAID`, total order, order sukses, order `PENDING`, pencarian ID/email/nama, filter status, tombol **Tandai Lunas** untuk approval manual, dan **Export CSV**.
-
----
-
-## 👥 Pengembang
-
-Dibuat sebagai bagian dari proyek inovasi digital **Kelompok 5 AI**.
-Lisensi: MIT.
+MIT. Dibuat oleh Kelompok 5 AI.
