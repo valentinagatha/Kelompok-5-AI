@@ -152,4 +152,31 @@
 @media(max-width:800px){.proof-grid{grid-template-columns:1fr;max-width:560px}.proof-section{padding:50px 0}.plan-compare{padding:22px}.compare-note{align-items:flex-start;flex-direction:column}}
 @media(max-width:560px){.hero-copy .eyebrow{justify-content:center}.hero-upsell{text-align:left;font-size:12px}.proof-strip{font-size:10px}.compare-heading h3{font-size:22px}.compare-note p{font-size:12px}.closing-actions{width:100%}}
 
+/* Launch promo & viral referral */
+.launch-promo-banner{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 14px;padding:9px 20px;border-bottom:1px solid #f6dcb8;background:linear-gradient(90deg,#fff4e5,#fffaf1);color:#8a5a17;font-size:12px;font-weight:600;text-align:center}
+.launch-promo-banner strong{font-weight:800}
+.launch-promo-dot{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#ffd79a;color:#8a5a17;font-size:11px}
+.launch-slot-badge,.launch-price-badge span{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;background:#fff0d5;color:#a35b0a;font-size:11px;font-weight:800;white-space:nowrap}
+.launch-price-badge{margin:12px 0 2px;padding:10px 12px;border:1px dashed #f0b866;border-radius:12px;background:#fffaf1;color:#8a5a17;font-size:11px;line-height:1.5}
+.launch-price-badge strong{display:block;font-size:12px}
+.launch-price-badge span{margin-top:6px}
+.quota-actions{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.quota-actions .button-small{white-space:nowrap}
+.referral-status{color:#7f8898;font-size:10px;font-weight:500;text-align:right}
+.referral-modal-open{overflow:hidden}
+.referral-modal{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:20px}
+.referral-modal[hidden]{display:none}
+.referral-modal-backdrop{position:absolute;inset:0;background:rgba(23,33,59,.56);backdrop-filter:blur(3px)}
+.referral-modal-card{position:relative;width:min(100%,440px);padding:28px;border-radius:22px;background:var(--paper);box-shadow:0 28px 80px rgba(23,33,59,.25);text-align:center}
+.referral-modal-close{position:absolute;top:12px;right:15px;width:30px;height:30px;border:0;border-radius:50%;background:var(--bg);color:var(--muted);font-size:20px;line-height:1}
+.referral-modal-icon{display:inline-grid;place-items:center;width:44px;height:44px;margin-bottom:12px;border-radius:14px;background:var(--mint);color:#188d5b;font-size:22px}
+.referral-modal-card h3{margin:0 0 10px;font-family:Manrope,sans-serif;font-size:21px}
+.referral-modal-card p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
+.referral-links{margin-top:18px;display:flex;flex-direction:column;gap:10px}
+.referral-links .button{width:100%}
+.referral-note{margin-top:14px!important;font-size:11px!important}
+.referral-modal-later{margin-top:10px;background:transparent}
+.watermark-note{margin:10px auto 0;color:#a4a9b6;font-size:10px;letter-spacing:.02em;text-align:center}
+@media(max-width:560px){.launch-promo-banner{font-size:11px;padding:8px 16px}.quota-banner{align-items:stretch;flex-direction:column}.quota-actions{align-items:stretch;width:100%}.quota-actions .button-small{width:100%}.referral-status{text-align:center}}
+
 

@@ -22,6 +22,11 @@
     maxTotalBytes: 100 * 1024 * 1024
   });
 
+  const REFERRAL_BONUS_RUNS = 2;
+  const REFERRAL_URL = 'https://moviu-app.vercel.app?ref=share';
+  const REFERRAL_SHARE_TEXT = 'Pindah data ganti HP tanpa drama pakai Moviu — diproses 100% di perangkat sendiri, tanpa upload ke server. Coba gratis 3 proses/hari di ' + REFERRAL_URL;
+  const FREE_WATERMARK = 'Diproses dengan Moviu (moviu-app.vercel.app)';
+
   const SIMULATION_DATA = [
     { id: 'photos', name: 'Foto', icon: '▧', count: 1284, size: 3.2 * 1024 * 1024 * 1024, failed: 0, reason: '' },
     { id: 'videos', name: 'Video', icon: '▣', count: 86, size: 4.6 * 1024 * 1024 * 1024, failed: 3, reason: '3 video contoh (format lama) perlu konversi ke MP4 di HP baru.' },
@@ -106,8 +111,20 @@
     } catch (error) {
       stored = null;
     }
-    if (!stored || stored.date !== date) return { date, runs: 0 };
-    return { date, runs: Math.max(0, Number(stored.runs) || 0) };
+    if (!stored || stored.date !== date) {
+      return { date, runs: 0, bonusRuns: 0, referralClaimed: false };
+    }
+    const referralClaimed = Boolean(stored.referralClaimed);
+    return {
+      date,
+      runs: Math.max(0, Number(stored.runs) || 0),
+      bonusRuns: referralClaimed ? REFERRAL_BONUS_RUNS : 0,
+      referralClaimed
+    };
+  }
+
+  function dailyRunAllowance(usage) {
+    return FREE_LIMITS.runsPerDay + (Number(usage && usage.bonusRuns) || 0);
   }
 
   function writeFreeUsage(usage) {
@@ -121,8 +138,9 @@
   function validateFreeSelection(files) {
     if (hasProAccess()) return null;
     const usage = readFreeUsage();
-    if (usage.runs >= FREE_LIMITS.runsPerDay) {
-      return `Kuota gratis hari ini sudah habis (${FREE_LIMITS.runsPerDay} proses per hari). Upgrade ke Paket Pro untuk melanjutkan.`;
+    const allowance = dailyRunAllowance(usage);
+    if (usage.runs >= allowance) {
+      return `Kuota gratis hari ini sudah habis (${allowance} proses per hari). Upgrade ke Paket Pro untuk melanjutkan.`;
     }
     if (files.length > FREE_LIMITS.maxFilesPerRun) {
       return `Paket gratis maksimal ${FREE_LIMITS.maxFilesPerRun} file per proses. Upgrade ke Paket Pro untuk pemrosesan batch tanpa batas.`;
@@ -142,8 +160,9 @@
   function consumeFreeRun() {
     if (hasProAccess()) return true;
     const usage = readFreeUsage();
-    if (usage.runs >= FREE_LIMITS.runsPerDay) {
-      showUpgradeModal(`Kuota gratis hari ini sudah habis (${FREE_LIMITS.runsPerDay} proses per hari). Upgrade ke Paket Pro untuk melanjutkan.`);
+    const allowance = dailyRunAllowance(usage);
+    if (usage.runs >= allowance) {
+      showUpgradeModal(`Kuota gratis hari ini sudah habis (${allowance} proses per hari). Upgrade ke Paket Pro untuk melanjutkan.`);
       return false;
     }
     usage.runs += 1;
@@ -158,16 +177,64 @@
     const text = $('#quota-text');
     const upgrade = $('#quota-upgrade');
     const isPro = hasProAccess();
-    banner.classList.toggle('exhausted', !isPro && readFreeUsage().runs >= FREE_LIMITS.runsPerDay);
+    const usage = readFreeUsage();
+    const allowance = dailyRunAllowance(usage);
+    banner.classList.toggle('exhausted', !isPro && usage.runs >= allowance);
     if (upgrade) upgrade.hidden = isPro;
+    $$('[data-share-referral]').forEach((button) => { button.hidden = isPro; });
+    $$('[data-referral-status]').forEach((node) => {
+      node.textContent = usage.referralClaimed
+        ? `✓ Bonus +${REFERRAL_BONUS_RUNS} kuota sudah diklaim hari ini. Boleh bagikan lagi untuk bantu temanmu.`
+        : `Bagikan sekali per hari untuk +${REFERRAL_BONUS_RUNS} kuota ekstra.`;
+    });
     if (!text) return;
     if (isPro) {
       text.textContent = 'Paket Pro aktif · kuota pemrosesan tanpa batas.';
       return;
     }
+    const remaining = Math.max(0, allowance - usage.runs);
+    text.textContent = `Kuota gratis hari ini: ${remaining}/${allowance} proses · maks ${FREE_LIMITS.maxFilesPerRun} file/proses · ${formatBytes(FREE_LIMITS.maxTotalBytes)} total`;
+  }
+
+  function buildReferralShareLinks() {
+    const encoded = encodeURIComponent(REFERRAL_SHARE_TEXT);
+    const whatsapp = $('#referral-wa');
+    const twitter = $('#referral-x');
+    if (whatsapp) whatsapp.href = `https://wa.me/?text=${encoded}`;
+    if (twitter) twitter.href = `https://twitter.com/intent/tweet?text=${encoded}`;
+  }
+
+  function openReferralModal() {
+    const modal = $('#referral-modal');
+    if (!modal) return;
+    buildReferralShareLinks();
+    modal.hidden = false;
+    document.body.classList.add('referral-modal-open');
+  }
+
+  function closeReferralModal() {
+    const modal = $('#referral-modal');
+    if (!modal) return;
+    modal.hidden = true;
+    document.body.classList.remove('referral-modal-open');
+  }
+
+  function claimReferralBonus() {
+    if (hasProAccess()) return;
     const usage = readFreeUsage();
-    const remaining = Math.max(0, FREE_LIMITS.runsPerDay - usage.runs);
-    text.textContent = `Kuota gratis hari ini: ${remaining}/${FREE_LIMITS.runsPerDay} proses · maks ${FREE_LIMITS.maxFilesPerRun} file/proses · ${formatBytes(FREE_LIMITS.maxTotalBytes)} total`;
+    if (usage.referralClaimed) {
+      showToast(`Bonus +${REFERRAL_BONUS_RUNS} kuota sudah diklaim hari ini. Terima kasih sudah ikut menyebarkan Moviu!`);
+      return;
+    }
+    usage.referralClaimed = true;
+    usage.bonusRuns = REFERRAL_BONUS_RUNS;
+    writeFreeUsage(usage);
+    renderUsageIndicator();
+    showToast(`+${REFERRAL_BONUS_RUNS} kuota gratis berhasil ditambahkan hari ini. Terima kasih sudah membagikan Moviu!`);
+  }
+
+  function freeWatermarkOptions() {
+    return hasProAccess() ? {} : { watermarkText: FREE_WATERMARK };
   }
 
   function showUpgradeModal(reason) {
@@ -491,7 +558,7 @@
     try {
       transferZip = await core.createTransferZip(packagedFiles, (progress) => {
         showRealProgress(progress.loaded, progress.total, progress.complete, progress.name);
-      });
+      }, freeWatermarkOptions());
       $('#transfer-heading').textContent = 'Paket ZIP Siap!';
       $('#transfer-caption').textContent = `${packagedFiles.length.toLocaleString('id-ID')} file telah terbungkus dalam format standar Moviu.`;
       $('#to-download').disabled = false;
@@ -571,6 +638,8 @@
   function renderStep5Results() {
     const summary = $('#package-summary');
     summary.replaceChildren();
+    const watermark = $('#free-watermark');
+    if (watermark) watermark.hidden = hasProAccess();
 
     const src = $('#source-device') ? $('#source-device').value : 'HP Asal';
     const tgt = $('#target-device') ? $('#target-device').value : 'HP Tujuan';
@@ -666,7 +735,7 @@
       $('#download-status').textContent = 'Membuat paket ZIP contoh…';
       try {
         const samples = core.createSampleFiles();
-        zipToDownload = await core.createTransferZip(samples);
+        zipToDownload = await core.createTransferZip(samples, null, freeWatermarkOptions());
       } catch (err) {
         $('#download-status').textContent = 'Gagal membuat file ZIP: ' + (err.message || err);
         return;
@@ -984,6 +1053,12 @@
     renderUsageIndicator();
 
     $$('[data-upgrade-close]').forEach((button) => button.addEventListener('click', closeUpgradeModal));
+    $$('[data-referral-close]').forEach((button) => button.addEventListener('click', closeReferralModal));
+    $$('[data-share-referral]').forEach((button) => button.addEventListener('click', () => {
+      closeUpgradeModal();
+      openReferralModal();
+      claimReferralBonus();
+    }));
     if ($('#quota-upgrade')) {
       $('#quota-upgrade').addEventListener('click', () => showUpgradeModal('Upgrade ke Paket Pro untuk pemrosesan tanpa batas, berkas besar, dan mode simulasi batch.'));
     }

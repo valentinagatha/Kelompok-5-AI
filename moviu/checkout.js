@@ -13,6 +13,9 @@
     shop: { name: 'Paket Toko / Konter HP', amount: 199000 }
   };
 
+  var PROMO_SLOTS_KEY = 'moviu_launch_promo_slots';
+  var PROMO_TOTAL_SLOTS = 100;
+
   function formatRupiah(value) {
     return 'Rp' + Number(value || 0).toLocaleString('id-ID');
   }
@@ -32,6 +35,36 @@
     } catch (error) {
       return;
     }
+  }
+
+  function todayStamp() {
+    var now = new Date();
+    return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+  }
+
+  function readPromoSlots() {
+    var state = getStored(PROMO_SLOTS_KEY, null);
+    if (!state || state.date !== todayStamp()) return { date: todayStamp(), remaining: PROMO_TOTAL_SLOTS };
+    return {
+      date: state.date,
+      remaining: Math.min(PROMO_TOTAL_SLOTS, Math.max(1, Number(state.remaining) || 1))
+    };
+  }
+
+  function renderPromoSlots() {
+    var remaining = readPromoSlots().remaining;
+    var nodes = document.querySelectorAll('[data-promo-slots]');
+    Array.prototype.forEach.call(nodes, function (node) {
+      node.textContent = 'Sisa ' + remaining + ' dari ' + PROMO_TOTAL_SLOTS + ' slot promo hari ini';
+    });
+  }
+
+  function claimPromoSlot(planId) {
+    if (planId !== 'pro') return;
+    var state = readPromoSlots();
+    state.remaining = Math.max(1, state.remaining - 1);
+    setStored(PROMO_SLOTS_KEY, state);
+    renderPromoSlots();
   }
 
   function makeId(prefix) {
@@ -313,6 +346,7 @@
   function startCheckout(planId, button) {
     if (busy) return;
 
+    claimPromoSlot(planId);
     busy = true;
     buttons.forEach(function (item) {
       item.disabled = true;
@@ -348,6 +382,7 @@
   document.addEventListener('DOMContentLoaded', function () {
     statusNode = document.getElementById('checkout-status');
     buttons = Array.prototype.slice.call(document.querySelectorAll('[data-checkout-plan]'));
+    renderPromoSlots();
 
     buttons.forEach(function (node) {
       var eventName = node.tagName === 'FORM' ? 'submit' : 'click';
