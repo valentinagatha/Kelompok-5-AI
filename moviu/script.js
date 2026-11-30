@@ -49,6 +49,27 @@
     }, 3200);
   }
 
+  function renderProductAccess() {
+    const badge = $('#plan-access-badge');
+    if (!badge) return;
+
+    let access = null;
+    try {
+      access = JSON.parse(localStorage.getItem('moviu_product_access') || 'null');
+    } catch (error) {
+      access = null;
+    }
+
+    if (!access || !access.orderId) {
+      badge.hidden = true;
+      return;
+    }
+
+    const label = $('#plan-access-label');
+    if (label) label.textContent = (access.planName || 'Paket Moviu') + ' Aktif';
+    badge.hidden = false;
+  }
+
   function formatBytes(bytes) {
     const value = Number(bytes) || 0;
     if (value < 1024) return `${value} B`;
@@ -162,7 +183,7 @@
     if (!core || typeof core.createSampleFiles !== 'function') return;
     const samples = core.createSampleFiles();
     addFiles(samples);
-    showToast('✨ 5 file contoh (kontak, kalender, csv, catatan, foto) dimuat!');
+    showToast('5 file contoh (kontak, kalender, csv, catatan, foto) dimuat!');
   }
 
   function renderReview() {
@@ -727,7 +748,8 @@
           password,
           phone,
           agreedToTerms: true,
-          agreedAt: new Date().toISOString()
+          agreedAt: new Date().toISOString(),
+          registeredAt: new Date().toISOString()
         };
 
         users.push(newUser);
@@ -811,6 +833,7 @@
   function init() {
     setupAuthHandlers();
     checkAuthState();
+    renderProductAccess();
 
     if (!core) {
       if ($('#file-selection-status')) {

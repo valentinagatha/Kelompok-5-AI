@@ -131,3 +131,8 @@
   .auth-gate-card{padding:26px 20px}
   .auth-gate-head h2{font-size:21px}
 }
+
+.checkout-status{margin-top:16px;padding:12px 16px;border-radius:12px;background:var(--purple-soft);color:var(--purple-dark);font-size:12px;font-weight:600;line-height:1.6}
+.checkout-status.error{background:#fff1f0;color:#cf1322}
+.legal-highlight-box.error{background:#fff1f0;border-left-color:#cf1322;color:#cf1322}
+
