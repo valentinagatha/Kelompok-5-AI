@@ -135,4 +135,16 @@
 .checkout-status{margin-top:16px;padding:12px 16px;border-radius:12px;background:var(--purple-soft);color:var(--purple-dark);font-size:12px;font-weight:600;line-height:1.6}
 .checkout-status.error{background:#fff1f0;color:#cf1322}
 .legal-highlight-box.error{background:#fff1f0;border-left-color:#cf1322;color:#cf1322}
+.checkout-modal{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px}
+.checkout-modal[hidden]{display:none}
+.checkout-modal-open{overflow:hidden}
+.checkout-modal-backdrop{position:absolute;inset:0;background:rgba(20,25,45,.55);backdrop-filter:blur(3px)}
+.checkout-modal-card{position:relative;width:min(440px,100%);padding:28px;border-radius:20px;background:#fff;box-shadow:0 24px 70px rgba(20,25,45,.24);text-align:center}
+.checkout-modal-close{position:absolute;top:12px;right:14px;border:0;background:transparent;color:#8b93a5;font-size:24px;line-height:1;cursor:pointer}
+.checkout-modal-icon{width:46px;height:46px;margin:0 auto 14px;border-radius:14px;background:var(--purple-soft);color:var(--purple);display:grid;place-items:center;font-weight:800;font-size:22px}
+.checkout-modal-card h3{margin:0 0 8px;font:800 21px/1.25 Manrope,sans-serif;letter-spacing:-.03em}
+.checkout-modal-card p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
+.checkout-modal-detail{margin-top:16px;padding:14px;border-radius:12px;background:#f8f9fc;color:#4b556c;font-size:12px;line-height:1.7;text-align:left;white-space:pre-line}
+.checkout-modal-actions{margin-top:20px;display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+
 

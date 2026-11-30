@@ -4,7 +4,11 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
-const ENV_PATH = path.resolve(__dirname, '..', '.env');
+const ENV_PATHS = [
+  path.resolve(__dirname, '..', '.env'),
+  path.resolve(__dirname, '..', '.env.local'),
+  path.resolve(process.cwd(), '.env')
+];
 
 const PLANS = {
   pro: { id: 'pro', name: 'Paket Lengkap (Pro)', amount: 49000 },
@@ -20,23 +24,25 @@ class PublicError extends Error {
 }
 
 function loadEnv() {
-  if (process.env.SUMOPOD_API_KEY) return;
-  if (!fs.existsSync(ENV_PATH)) return;
+  ENV_PATHS.forEach((envPath) => {
+    if (!fs.existsSync(envPath)) return;
 
-  const content = fs.readFileSync(ENV_PATH, 'utf8');
-  content.split(/\r?\n/).forEach((line) => {
-    const trimmed = line.trim();
-    if (!trimmed || trimmed.startsWith('#')) return;
+    const content = fs.readFileSync(envPath, 'utf8');
+    content.split(/\r?\n/).forEach((line) => {
+      let trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith('#')) return;
+      if (trimmed.startsWith('export ')) trimmed = trimmed.slice(7).trim();
 
-    const separator = trimmed.indexOf('=');
-    if (separator === -1) return;
+      const separator = trimmed.indexOf('=');
+      if (separator === -1) return;
 
-    const key = trimmed.slice(0, separator).trim();
-    let value = trimmed.slice(separator + 1).trim();
-    const quoted = (value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"));
-    if (quoted) value = value.slice(1, -1);
+      const key = trimmed.slice(0, separator).trim();
+      let value = trimmed.slice(separator + 1).trim();
+      const quoted = (value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"));
+      if (quoted) value = value.slice(1, -1);
 
-    if (!process.env[key]) process.env[key] = value;
+      if (!process.env[key]) process.env[key] = value;
+    });
   });
 }
 
@@ -44,7 +50,7 @@ function getConfig() {
   loadEnv();
 
   const apiKey = process.env.SUMOPOD_API_KEY;
-  if (!apiKey) throw new PublicError(500, 'Konfigurasi pembayaran belum tersedia.');
+  if (!apiKey) throw new PublicError(503, 'API Key Sandbox Sumopod belum tersedia. Tambahkan SUMOPOD_API_KEY di environment server atau Vercel.');
 
   const baseUrl = (process.env.SUMOPOD_BASE_URL || 'https://api-pay-sandbox.sumopod.com/api/v1').replace(/\/+$/, '');
   if (!baseUrl.startsWith('https://')) throw new PublicError(500, 'Konfigurasi base URL pembayaran tidak aman.');
@@ -107,7 +113,7 @@ async function sumopodRequest(apiPath, options) {
     }
 
     if (!response.ok) {
-      throw new PublicError(response.status >= 500 ? 502 : 400, 'Sumopod menolak permintaan pembayaran.');
+      throw new PublicError(response.status >= 500 ? 502 : 400, 'Sumopod menolak permintaan pembayaran (HTTP ' + response.status + '). Periksa API Key dan mode Sandbox.');
     }
 
     return payload;
