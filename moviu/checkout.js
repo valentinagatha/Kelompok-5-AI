@@ -6,7 +6,11 @@
   var buttons = [];
   var busy = false;
   var modal = null;
+  var buyerModal = null;
+  var buyerSubmit = null;
   var redirectTimer = null;
+  var currentOrder = null;
+  var currentBuyer = null;
 
   var PLANS = {
     pro: { name: 'Paket Lengkap (Pro)', amount: 49000 },
@@ -15,6 +19,10 @@
 
   var PROMO_SLOTS_KEY = 'moviu_launch_promo_slots';
   var PROMO_TOTAL_SLOTS = 100;
+
+  function ordersApi() {
+    return window.MOVIU_ORDERS || null;
+  }
 
   function formatRupiah(value) {
     return 'Rp' + Number(value || 0).toLocaleString('id-ID');
@@ -110,10 +118,11 @@
     });
   }
 
-  function requestCheckout(planId) {
+  function requestCheckout(planId, orderId, buyer) {
     var lastMessage = 'Endpoint checkout belum bisa dihubungi.';
     var lastCode = 'ENDPOINT_UNAVAILABLE';
     var chain = Promise.resolve(null);
+    var body = { planId: planId, orderId: orderId, buyer: buyer };
 
     apiBases().forEach(function (base) {
       chain = chain.then(function (result) {
@@ -122,7 +131,7 @@
         return fetch(base + '/checkout', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ planId: planId })
+          body: JSON.stringify(body)
         })
           .then(readResponse)
           .then(function (parsed) {
@@ -157,19 +166,22 @@
     });
   }
 
-  function storeTransaction(result, mode) {
+  function storeTransaction(result, mode, buyer, orderId) {
     var user = getStored('moviu_auth_user', null);
     var transaction = {
-      id: result.orderId,
-      orderId: result.orderId,
+      id: orderId || result.orderId,
+      orderId: orderId || result.orderId,
       paymentId: result.paymentId || '',
-      userEmail: user && user.email ? user.email : '',
+      userEmail: (buyer && buyer.email) || (user && user.email) || '',
+      buyerName: (buyer && buyer.name) || (user && user.name) || '',
+      buyerEmail: (buyer && buyer.email) || (user && user.email) || '',
+      buyerPhone: (buyer && buyer.phone) || (user && user.phone) || '',
       packageName: result.packageName,
       amount: result.amount,
       createdAt: Date.now(),
-      status: mode === 'local' ? 'sandbox-simulated' : 'pending',
+      status: 'PENDING',
       gateway: mode === 'local' ? 'sumopod-sandbox-local' : 'sumopod-sandbox',
-      mode: mode === 'local' ? 'local-sandbox' : 'sandbox',
+      mode: mode === 'local' ? 'sandbox' : 'sandbox',
       planId: result.planId,
       paymentLinkUrl: result.paymentLinkUrl || ''
     };
@@ -177,26 +189,34 @@
     var transactions = getStored('moviu_transactions', []);
     if (!Array.isArray(transactions)) transactions = [];
     transactions.unshift(transaction);
-    setStored('moviu_transactions', transactions);
+    setStored('moviu_transactions', transactions.slice(0, 300));
+
+    var api = ordersApi();
+    if (api) {
+      api.saveLocal(Object.assign({}, transaction, {
+        createdAt: new Date(transaction.createdAt).toISOString(),
+        source: mode === 'local' ? 'local-sandbox' : 'checkout'
+      }));
+    }
   }
 
   function successUrl(result) {
     return './payment-success.html?order_id=' + encodeURIComponent(result.orderId) + '&payment_id=' + encodeURIComponent(result.paymentId || '') + '&mode=' + (result.paymentLinkUrl ? 'sandbox' : 'sandbox-direct');
   }
 
-  function localCheckout(planId) {
+  function localCheckout(planId, order, buyer) {
     var plan = PLANS[planId] || PLANS.pro;
     var result = {
-      orderId: makeId('MOVIU-SANDBOX'),
+      orderId: (order && order.orderId) || makeId('MOVIU-SANDBOX'),
       paymentId: makeId('SANDBOXPAY'),
       packageName: plan.name,
       amount: plan.amount,
       planId: planId,
       paymentLinkUrl: '',
-      status: 'sandbox-simulated'
+      status: 'PENDING'
     };
 
-    storeTransaction(result, 'local');
+    storeTransaction(result, 'local', buyer, result.orderId);
     window.location.assign('./payment-success.html?order_id=' + encodeURIComponent(result.orderId) + '&payment_id=' + encodeURIComponent(result.paymentId) + '&mode=local-sandbox');
   }
 
@@ -226,6 +246,90 @@
 
     modal = wrap;
     return wrap;
+  }
+
+  function ensureBuyerModal() {
+    if (buyerModal) return buyerModal;
+
+    var api = ordersApi();
+    var contact = api ? api.getContact() : { name: '', email: '', phone: '' };
+    var wrap = document.createElement('div');
+    wrap.className = 'checkout-modal';
+    wrap.hidden = true;
+    wrap.innerHTML =
+      '<div class="checkout-modal-backdrop" data-buyer-close></div>' +
+      '<div class="checkout-modal-card" role="dialog" aria-modal="true" aria-labelledby="buyer-modal-title">' +
+      '<button type="button" class="checkout-modal-close" data-buyer-close aria-label="Tutup">×</button>' +
+      '<div class="checkout-modal-icon" id="buyer-modal-icon">✉</div>' +
+      '<h3 id="buyer-modal-title">Data pembeli</h3>' +
+      '<p id="buyer-modal-message">Isi data singkat ini agar order dan bukti pembayaran bisa dilacak.</p>' +
+      '<div class="checkout-modal-detail" id="buyer-modal-detail"></div>' +
+      '<form class="buyer-form" id="buyer-form">' +
+      '<label class="buyer-field"><span>Nama lengkap</span><input type="text" id="buyer-name" name="name" autocomplete="name" required maxlength="120" placeholder="Nama kamu"></label>' +
+      '<label class="buyer-field"><span>Email</span><input type="email" id="buyer-email" name="email" autocomplete="email" required maxlength="160" placeholder="nama@email.com"></label>' +
+      '<label class="buyer-field"><span>WhatsApp (opsional)</span><input type="tel" id="buyer-phone" name="phone" autocomplete="tel" maxlength="40" placeholder="08xxxxxxxxxx"></label>' +
+      '<div class="buyer-form-error" id="buyer-form-error" hidden></div>' +
+      '<button type="submit" class="button button-primary" id="buyer-submit">Lanjut ke Pembayaran →</button>' +
+      '</form>' +
+      '</div>';
+
+    document.body.appendChild(wrap);
+
+    var nameInput = wrap.querySelector('#buyer-name');
+    var emailInput = wrap.querySelector('#buyer-email');
+    var phoneInput = wrap.querySelector('#buyer-phone');
+    var errorNode = wrap.querySelector('#buyer-form-error');
+
+    if (nameInput) nameInput.value = contact.name || '';
+    if (emailInput) emailInput.value = contact.email || '';
+    if (phoneInput) phoneInput.value = contact.phone || '';
+
+    wrap.addEventListener('click', function (event) {
+      if (event.target && event.target.hasAttribute && event.target.hasAttribute('data-buyer-close')) {
+        closeBuyerModal();
+      }
+    });
+
+    wrap.querySelector('#buyer-form').addEventListener('submit', function (event) {
+      event.preventDefault();
+      var name = String(nameInput.value || '').trim();
+      var email = String(emailInput.value || '').trim();
+      var phone = String(phoneInput.value || '').trim();
+
+      if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        errorNode.hidden = false;
+        errorNode.textContent = 'Nama dan email yang valid diperlukan untuk mencatat order.';
+        return;
+      }
+
+      var buyer = { name: name, email: email.toLowerCase(), phone: phone };
+      if (api) api.saveContact(buyer);
+      errorNode.hidden = true;
+      closeBuyerModal();
+      if (typeof buyerSubmit === 'function') buyerSubmit(buyer);
+    });
+
+    buyerModal = wrap;
+    return wrap;
+  }
+
+  function showBuyerForm(planId, onSubmit) {
+    var node = ensureBuyerModal();
+    var plan = PLANS[planId] || PLANS.pro;
+    var detail = node.querySelector('#buyer-modal-detail');
+    var errorNode = node.querySelector('#buyer-form-error');
+
+    if (detail) detail.textContent = 'Paket: ' + plan.name + '\nNominal: ' + formatRupiah(plan.amount);
+    if (errorNode) errorNode.hidden = true;
+    buyerSubmit = onSubmit;
+    node.hidden = false;
+    document.body.classList.add('checkout-modal-open');
+  }
+
+  function closeBuyerModal() {
+    if (buyerModal) buyerModal.hidden = true;
+    document.body.classList.remove('checkout-modal-open');
+    buyerSubmit = null;
   }
 
   function clearActions(node) {
@@ -271,6 +375,7 @@
       detailNode.textContent = detail || '';
     }
 
+    document.body.classList.remove('checkout-modal-open');
     clearActions(node);
     node.hidden = false;
     document.body.classList.add('checkout-modal-open');
@@ -283,11 +388,12 @@
       redirectTimer = null;
     }
     if (modal) modal.hidden = true;
+    if (buyerModal) buyerModal.hidden = true;
     document.body.classList.remove('checkout-modal-open');
   }
 
   function showLoading() {
-    var node = openModal('Menyiapkan pembayaran…', 'Sedang menghubungi Sandbox. Jangan tutup halaman ini, ya.', null, false);
+    var node = openModal('Menyiapkan pembayaran…', 'Sedang mencatat order dan menghubungi Sandbox. Jangan tutup halaman ini, ya.', null, false);
     addAction(node, 'Tutup', 'button-quiet', closeModal);
     return node;
   }
@@ -296,7 +402,7 @@
     var detail = 'Paket: ' + result.packageName +
       '\nJumlah: ' + formatRupiah(result.amount) +
       '\nNo. pesanan: ' + result.orderId +
-      '\nStatus: ' + (result.status || 'pending') +
+      '\nStatus: ' + (result.status || 'PENDING') +
       (result.paymentCode ? '\nKode bayar: ' + result.paymentCode : '');
 
     if (result.paymentLinkUrl) {
@@ -323,21 +429,24 @@
     var code = error && error.code ? error.code : 'UNKNOWN';
 
     if (code === 'CONFIG_MISSING' || code === 'ENDPOINT_UNAVAILABLE' || code === 'NETWORK_ERROR') {
-      openModal('Simulasi Sandbox aktif', 'Backend pembayaran belum siap. Kamu akan diarahkan ke konfirmasi Sandbox lokal.', message + '\nUntuk pembayaran sungguhan, set SUMOPOD_API_KEY di environment Vercel.', false);
+      openModal('Simulasi Sandbox aktif', 'Backend pembayaran belum siap. Order tetap tercatat dan kamu akan diarahkan ke konfirmasi Sandbox lokal.', message + '\nUntuk pembayaran sungguhan, set SUMOPOD_API_KEY di environment Vercel.', false);
       addAction(node, 'Lanjut ke Simulasi', 'button-primary', function () {
-        localCheckout(planId);
+        localCheckout(planId, currentOrder, currentBuyer);
       });
       addAction(node, 'Batal', 'button-quiet', closeModal);
       setStatus('Backend belum siap. Sedang membuka simulasi Sandbox lokal…', false);
       redirectTimer = window.setTimeout(function () {
-        localCheckout(planId);
+        localCheckout(planId, currentOrder, currentBuyer);
       }, 1500);
       return;
     }
 
+    var api = ordersApi();
+    if (api && currentOrder) api.updateLocal(currentOrder.orderId, { status: 'FAILED' });
+
     openModal('Checkout belum tersambung', message, 'Pastikan endpoint /api/checkout aktif dan SUMOPOD_API_KEY tersedia di environment server.', true);
     addAction(node, 'Gunakan Simulasi Sandbox', 'button-primary', function () {
-      localCheckout(planId);
+      localCheckout(planId, currentOrder, currentBuyer);
     });
     addAction(node, 'Tutup', 'button-quiet', closeModal);
     setStatus(message, true);
@@ -346,37 +455,84 @@
   function startCheckout(planId, button) {
     if (busy) return;
 
-    claimPromoSlot(planId);
-    busy = true;
-    buttons.forEach(function (item) {
-      item.disabled = true;
-    });
-
-    var originalLabel = button && button.tagName === 'BUTTON' ? button.textContent : '';
-    if (button && button.tagName === 'BUTTON') {
-      button.textContent = 'Menyiapkan checkout…';
-    }
-
-    setStatus('Sedang membuat checkout Sandbox Sumopod…', false);
-    var modalNode = showLoading();
-
-    requestCheckout(planId)
-      .then(function (result) {
-        storeTransaction(result, 'api');
-        showSuccess(modalNode, result);
-      })
-      .catch(function (error) {
-        showError(modalNode, error, planId);
-      })
-      .then(function () {
-        busy = false;
-        buttons.forEach(function (item) {
-          item.disabled = false;
-        });
-        if (button && button.tagName === 'BUTTON') {
-          button.textContent = originalLabel;
-        }
+    showBuyerForm(planId, function (buyer) {
+      currentBuyer = buyer;
+      currentOrder = null;
+      claimPromoSlot(planId);
+      busy = true;
+      buttons.forEach(function (item) {
+        item.disabled = true;
       });
+
+      var originalLabel = button && button.tagName === 'BUTTON' ? button.textContent : '';
+      if (button && button.tagName === 'BUTTON') {
+        button.textContent = 'Mencatat order…';
+      }
+
+      setStatus('Order sedang dicatat. Menyiapkan checkout Sandbox Sumopod…', false);
+      var modalNode = showLoading();
+      var api = ordersApi();
+      var plan = PLANS[planId] || PLANS.pro;
+      var orderPromise = api
+        ? api.createOrder({
+          planId: planId,
+          packageName: plan.name,
+          amount: plan.amount,
+          buyer: buyer,
+          mode: 'sandbox',
+          source: 'checkout'
+        })
+        : Promise.resolve({
+          order: {
+            orderId: makeId('MOVIU-SANDBOX'),
+            createdAt: new Date().toISOString(),
+            buyerName: buyer.name,
+            buyerEmail: buyer.email,
+            buyerPhone: buyer.phone,
+            packageName: plan.name,
+            planId: planId,
+            amount: plan.amount,
+            mode: 'sandbox',
+            status: 'PENDING'
+          },
+          persisted: false
+        });
+
+      orderPromise
+        .then(function (logged) {
+          currentOrder = logged.order;
+          return requestCheckout(planId, currentOrder.orderId, buyer).then(function (result) {
+            return { result: result, persisted: logged.persisted };
+          });
+        })
+        .then(function (payload) {
+          var result = payload.result;
+          storeTransaction(result, payload.persisted ? 'api' : 'local', buyer, currentOrder.orderId);
+          var apiClient = ordersApi();
+          if (apiClient) {
+            apiClient.saveLocal(Object.assign({}, currentOrder, {
+              status: 'PENDING',
+              paymentId: result.paymentId || currentOrder.paymentId || '',
+              paymentLinkUrl: result.paymentLinkUrl || '',
+              packageName: result.packageName,
+              amount: result.amount
+            }));
+          }
+          showSuccess(modalNode, result);
+        })
+        .catch(function (error) {
+          showError(modalNode, error, planId);
+        })
+        .then(function () {
+          busy = false;
+          buttons.forEach(function (item) {
+            item.disabled = false;
+          });
+          if (button && button.tagName === 'BUTTON') {
+            button.textContent = originalLabel;
+          }
+        });
+    });
   }
 
   document.addEventListener('DOMContentLoaded', function () {

@@ -51,7 +51,8 @@ moviu/
 ├── admin.html                  # Halaman administrasi
 ├── payment-success.html        # Halaman hasil pembayaran
 ├── payment-success.js          # Logika pengecekan status pembayaran
-├── checkout.js                 # Logika checkout Sumopod dari halaman publik
+├── checkout.js                 # Logika checkout Sumopod + input data pembeli + pencatatan order
+├── orders-client.js            # Helper localStorage/fallback & sinkronisasi order di browser
 ├── style.css                   # Gaya modern, responsif, komponen legal, dan ramah aksesibilitas
 ├── script.js                   # Logika interaktif antarmuka wizard, stepper, drag-drop, dan recovery
 ├── transfer-core.js            # Engine kemas ZIP lokal (CRC32, binary header, state machine)
@@ -61,10 +62,15 @@ moviu/
 ├── vercel.json                 # Konfigurasi deployment Vercel (Root Directory = moviu)
 ├── netlify.toml                # Konfigurasi deployment Netlify (publish = ".")
 ├── api/
-│   ├── checkout.js             # Endpoint /api/checkout
-│   └── payment-status.js       # Endpoint /api/payment-status
+│   ├── checkout.js             # Endpoint /api/checkout (mencatat order PENDING)
+│   ├── payment-status.js       # Endpoint /api/payment-status (update PAID terverifikasi)
+│   ├── orders.js               # Endpoint /api/orders (GET/POST/PATCH + sinkronisasi lokal)
+│   ├── admin-login.js          # Endpoint /api/admin-login (verifikasi password admin)
+│   └── webhook.js              # Endpoint /api/webhook (callback status Sumopod)
 ├── lib/
-│   └── sumopod.js              # Integrasi API Sumopod dan env
+│   ├── sumopod.js              # Integrasi API Sumopod dan env
+│   ├── orders.js               # Penyimpanan order (Supabase / memory) + token admin
+│   └── http.js                 # Helper request body, auth token, dan respons JSON
 ├── tests/
 │   ├── transfer-core.test.cjs  # Pengujian unit klasifikasi, ringkasan, dan integritas ZIP
 │   ├── simulation.test.cjs     # Pengujian mesin status simulasi & pemulihan 60%
@@ -121,6 +127,63 @@ Karena Moviu menggunakan path aset relatif (`./style.css`, `./script.js`, dll.),
 2. **Vercel / Netlify / Cloudflare Pages:**
    - Di Vercel, set **Root Directory** ke `moviu`. Seluruh aset, halaman, dan fungsi diakses dari akar domain: `/`, `/layanan`, `/app`, `/api/checkout`, dan `/api/payment-status`.
    - Di Netlify, gunakan `moviu/netlify.toml` sebagai konfigurasi situs dengan **Base directory** `moviu` dan `publish = "."`.
+
+---
+
+## 🔐 Admin Dashboard & Order Logger
+
+Halaman admin tersedia di `/admin.html` dan **sengaja tidak ditautkan** di navbar/footer publik.
+
+### Login admin
+
+- Password diverifikasi server melalui `POST /api/admin-login` memakai `process.env.ADMIN_PASSWORD`.
+- Fallback sementara jika env belum diset: `moviu-admin-2026`.
+- Token admin berlaku 12 jam dan disimpan di `sessionStorage` browser.
+
+**Cara set `ADMIN_PASSWORD` di Vercel:**
+
+1. Buka project Moviu di dashboard Vercel.
+2. Masuk ke **Settings → Environment Variables**.
+3. Tambahkan variable baru dengan nama `ADMIN_PASSWORD` dan isi password kuat.
+4. Centang environment yang dipakai (**Production**, **Preview**, **Development**), lalu simpan.
+5. Lakukan **Redeploy** agar fungsi `/api/*` membaca nilai terbaru.
+
+### Penyimpanan order
+
+- Setiap klik tombol pembelian (Pro Rp49.000 / Toko Rp199.000) meminta nama, email, dan WhatsApp opsional, lalu membuat order `PENDING` sebelum checkout Sumopod.
+- Jika `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` tersedia, order disimpan ke tabel `SUPABASE_ORDERS_TABLE` (default: `orders`). Bentuk tabel minimal:
+
+  ```sql
+  create table orders (
+    order_id text primary key,
+    created_at timestamptz not null default now(),
+    buyer_name text,
+    buyer_email text,
+    buyer_phone text,
+    plan_id text,
+    package_name text,
+    amount numeric default 0,
+    mode text default 'sandbox',
+    status text default 'PENDING',
+    payment_id text,
+    payment_link_url text,
+    paid_at timestamptz,
+    source text,
+    updated_at timestamptz default now()
+  );
+  ```
+
+- Tanpa Supabase, endpoint memakai penyimpanan memory serverless (untuk pengujian). Jika endpoint tidak aktif, browser menyimpan order di `localStorage` (`moviu_orders`) lalu admin mensinkronkan data lokal tersebut ke server saat dibuka.
+
+### Webhook / callback pembayaran
+
+- Endpoint: `POST /api/webhook`.
+- Sumopod dapat mengirim payload dengan `order_id`/`payment_id` dan `status`; status `paid/success/completed` otomatis menjadi `PAID`, status gagal menjadi `FAILED`.
+- Jika payload tidak memuat status, endpoint akan memverifikasi ke `/api/payment-status` Sumopod.
+- Set `WEBHOOK_SECRET` untuk membatasi akses. Mode `live` menolak webhook tanpa secret.
+- Halaman konfirmasi pembayaran juga memanggil webhook saat simulasi sandbox dikonfirmasi atau saat status gateway terverifikasi.
+
+Fitur dashboard: KPI pendapatan `PAID`, total order, order sukses, order `PENDING`, pencarian ID/email/nama, filter status, tombol **Tandai Lunas** untuk approval manual, dan **Export CSV**.
 
 ---
 

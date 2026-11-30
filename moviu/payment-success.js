@@ -52,12 +52,32 @@
     }) || null;
   }
 
+  function markOrderPaid(paidAt) {
+    var api = window.MOVIU_ORDERS;
+    if (!api || !state.orderId) return;
+
+    var timestamp = new Date(paidAt || Date.now());
+    var iso = isNaN(timestamp.getTime()) ? new Date().toISOString() : timestamp.toISOString();
+    api.updateLocal(state.orderId, {
+      status: 'PAID',
+      paidAt: iso,
+      paymentId: state.paymentId || ''
+    });
+    api.notifyPaid({
+      order_id: state.orderId,
+      payment_id: state.paymentId,
+      status: 'paid',
+      paid_at: iso
+    });
+  }
+
   function grantAccess(paidAt) {
     var transaction = state.transaction;
     if (!transaction) return;
 
     var current = getStored('moviu_product_access', null);
     if (current && current.orderId === transaction.orderId) {
+      markOrderPaid(current.paidAt || paidAt);
       fillDetail(current);
       setStatus('Pembayaran simulasi berhasil. Akses sudah aktif.', false);
       show(byId('payment-pending'), false);
@@ -89,7 +109,7 @@
     if (Array.isArray(transactions)) {
       transactions.forEach(function (item) {
         if (item && item.orderId === transaction.orderId) {
-          item.status = 'success';
+          item.status = 'PAID';
           item.paidAt = access.paidAt;
           item.accessCode = access.accessCode;
         }
@@ -97,6 +117,7 @@
       setStored('moviu_transactions', transactions);
     }
 
+    markOrderPaid(access.paidAt);
     fillDetail(access);
     setStatus('Pembayaran simulasi berhasil. Akses Moviu sudah aktif.', false);
     show(byId('payment-pending'), false);
