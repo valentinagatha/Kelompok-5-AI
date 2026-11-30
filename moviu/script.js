@@ -24,7 +24,7 @@
 
   const REFERRAL_BONUS_RUNS = 2;
   const REFERRAL_URL = 'https://moviu-app.vercel.app?ref=share';
-  const REFERRAL_SHARE_TEXT = 'Pindah data ganti HP tanpa drama pakai Moviu — diproses 100% di perangkat sendiri, tanpa upload ke server. Coba gratis 3 proses/hari di ' + REFERRAL_URL;
+  const REFERRAL_SHARE_TEXT = 'Pindah data ganti HP tanpa drama pakai Moviu. Diproses 100% di perangkat sendiri, tanpa upload ke server. Coba gratis 3 proses/hari di ' + REFERRAL_URL;
   const FREE_WATERMARK = 'Diproses dengan Moviu (moviu-app.vercel.app)';
 
   const SIMULATION_DATA = [
@@ -140,19 +140,19 @@
     const usage = readFreeUsage();
     const allowance = dailyRunAllowance(usage);
     if (usage.runs >= allowance) {
-      return `Kuota gratis habis (${allowance} proses/hari). Pro Rp49.000 dibayar sekali, lanjut tanpa tunggu.`;
+      return `Kuota gratis habis (${allowance} proses per hari). Paket Pro Rp49.000 dibayar sekali dan memberi proses tanpa batas.`;
     }
     if (files.length > FREE_LIMITS.maxFilesPerRun) {
-      return `Gratis cuma ${FREE_LIMITS.maxFilesPerRun} file per proses. Pro bisa kemas banyak file sekaligus.`;
+      return `Paket gratis hanya mendukung ${FREE_LIMITS.maxFilesPerRun} berkas per proses. Paket Pro mendukung banyak berkas sekaligus.`;
     }
     for (const file of files) {
       if ((Number(file.size) || 0) > FREE_LIMITS.maxFileBytes) {
-        return `Gratis maks ${formatBytes(FREE_LIMITS.maxFileBytes)} per file. Pro menampung file besar.`;
+        return `Paket gratis hanya mendukung berkas hingga ${formatBytes(FREE_LIMITS.maxFileBytes)}. Paket Pro mendukung berkas berukuran besar.`;
       }
     }
     const totalBytes = files.reduce((sum, file) => sum + (Number(file.size) || 0), 0);
     if (totalBytes > FREE_LIMITS.maxTotalBytes) {
-      return `Gratis maks ${formatBytes(FREE_LIMITS.maxTotalBytes)} total per proses. Pro bisa ekspor lebih besar.`;
+      return `Paket gratis hanya mendukung total ${formatBytes(FREE_LIMITS.maxTotalBytes)} per proses. Paket Pro mendukung ekspor lebih besar.`;
     }
     return null;
   }
@@ -184,16 +184,16 @@
     $$('[data-share-referral]').forEach((button) => { button.hidden = isPro; });
     $$('[data-referral-status]').forEach((node) => {
       node.textContent = usage.referralClaimed
-        ? `✓ Bonus +${REFERRAL_BONUS_RUNS} kuota masuk hari ini. Boleh bagikan lagi buat bantu teman.`
-        : `Bagikan sekali sehari buat +${REFERRAL_BONUS_RUNS} kuota ekstra.`;
+        ? `✓ Bonus +${REFERRAL_BONUS_RUNS} kuota sudah masuk hari ini. Anda boleh bagikan lagi untuk membantu teman.`
+        : `Bagikan sekali sehari untuk +${REFERRAL_BONUS_RUNS} kuota ekstra.`;
     });
     if (!text) return;
     if (isPro) {
-      text.textContent = 'Pro aktif · bebas kuota harian.';
+      text.textContent = 'Paket Pro aktif · proses tanpa batas harian.';
       return;
     }
     const remaining = Math.max(0, allowance - usage.runs);
-    text.textContent = `Kuota gratis: ${remaining}/${allowance} proses · maks ${FREE_LIMITS.maxFilesPerRun} file · total ${formatBytes(FREE_LIMITS.maxTotalBytes)}`;
+    text.textContent = `Kuota gratis Anda: ${remaining}/${allowance} proses · maksimal ${FREE_LIMITS.maxFilesPerRun} berkas · total ${formatBytes(FREE_LIMITS.maxTotalBytes)}`;
   }
 
   function buildReferralShareLinks() {
@@ -223,14 +223,14 @@
     if (hasProAccess()) return;
     const usage = readFreeUsage();
     if (usage.referralClaimed) {
-      showToast(`Bonus +${REFERRAL_BONUS_RUNS} kuota sudah masuk. Makasih sudah bagikan Moviu!`);
+      showToast(`Bonus +${REFERRAL_BONUS_RUNS} kuota sudah masuk. Terima kasih telah membagikan Moviu!`);
       return;
     }
     usage.referralClaimed = true;
     usage.bonusRuns = REFERRAL_BONUS_RUNS;
     writeFreeUsage(usage);
     renderUsageIndicator();
-    showToast(`+${REFERRAL_BONUS_RUNS} kuota gratis ditambahkan. Makasih sudah bagikan Moviu!`);
+    showToast(`+${REFERRAL_BONUS_RUNS} kuota gratis ditambahkan. Terima kasih telah membagikan Moviu!`);
   }
 
   function freeWatermarkOptions() {
@@ -241,7 +241,7 @@
     const modal = $('#upgrade-modal');
     if (!modal) return;
     const text = $('#upgrade-reason');
-    if (text) text.textContent = reason || 'Fitur ini bagian dari Pro. Ambil Pro Rp49.000 buat lanjut.';
+    if (text) text.textContent = reason || 'Fitur ini tersedia di Paket Pro. Ambil Pro Rp49.000 untuk melanjutkan.';
     modal.hidden = false;
     document.body.classList.add('upgrade-modal-open');
   }
@@ -270,7 +270,7 @@
 
   function setMode(mode) {
     if (mode === 'sim' && !hasProAccess()) {
-      showUpgradeModal('Simulasi banyak HP ada di Pro. Ambil Pro Rp49.000 buat coba.');
+      showUpgradeModal('Simulasi banyak HP tersedia di Paket Pro. Ambil Pro Rp49.000 untuk mencoba.');
       return;
     }
     currentMode = mode;
@@ -318,14 +318,14 @@
     const category = core.classifyFile(file);
     row.append(makeElement('span', 'file-row-icon', CATEGORY_ICONS[category] || '⋯'));
     const copy = makeElement('span', 'file-row-copy');
-    copy.append(makeElement('strong', '', file.name || 'File tanpa nama'));
+    copy.append(makeElement('strong', '', file.name || 'Berkas tanpa nama'));
     copy.append(makeElement('small', '', `${core.CATEGORY_LABELS[category] || 'Lainnya'} · ${file.type || 'format berkas'}`));
     row.append(copy, makeElement('span', 'file-row-size', formatBytes(file.size)));
 
     if (removable) {
       const remove = makeElement('button', 'remove-file', '×');
       remove.type = 'button';
-      remove.setAttribute('aria-label', `Hapus ${file.name || 'file'} dari pilihan`);
+      remove.setAttribute('aria-label', `Hapus ${file.name || 'berkas'} dari pilihan`);
       remove.dataset.removeFile = String(index);
       row.append(remove);
     }
@@ -342,8 +342,8 @@
     }
     const totalBytes = selectedFiles.reduce((total, file) => total + (Number(file.size) || 0), 0);
     $('#file-selection-status').textContent = selectedFiles.length
-      ? `${selectedFiles.length.toLocaleString('id-ID')} file dipilih · ${formatBytes(totalBytes)}`
-      : 'Belum ada file dipilih.';
+      ? `${selectedFiles.length.toLocaleString('id-ID')} berkas dipilih · ${formatBytes(totalBytes)}`
+      : 'Belum ada berkas dipilih.';
   }
 
   function addFiles(fileList) {
@@ -368,14 +368,14 @@
     selectedFiles = nextFiles;
     renderPickedFiles();
     $('#file-input').value = '';
-    showToast(`${additions.length} file masuk daftar.`);
+    showToast(`${additions.length} berkas masuk daftar.`);
   }
 
   function loadSampleData() {
     if (!core || typeof core.createSampleFiles !== 'function') return;
     const samples = core.createSampleFiles();
     addFiles(samples);
-    showToast('5 file contoh (kontak, kalender, CSV, catatan, foto) siap dipakai!');
+    showToast('5 berkas contoh (kontak, kalender, CSV, catatan, foto) siap digunakan!');
   }
 
   function renderReview() {
@@ -409,7 +409,7 @@
       const simNotice = makeElement('div', 'review-file-row');
       simNotice.append(
         makeElement('span', 'file-row-icon', '✦'),
-        makeElement('span', 'file-row-copy', makeElement('strong', '', 'Data contoh cloud Google/iCloud sudah terhubung.'))
+        makeElement('span', 'file-row-copy', makeElement('strong', '', 'Data contoh dari cloud Google/iCloud sudah terhubung.'))
       );
       list.append(simNotice);
     }
@@ -423,7 +423,7 @@
     if (currentMode === 'files') {
       const files = selectedFileSet();
       const total = files.reduce((sum, file) => sum + (Number(file.size) || 0), 0);
-      $('#selected-size').textContent = `${formatBytes(total)} · ${files.length.toLocaleString('id-ID')} file dipilih`;
+      $('#selected-size').textContent = `${formatBytes(total)} · ${files.length.toLocaleString('id-ID')} berkas dipilih`;
       $('#prepare-transfer').disabled = files.length === 0 || packageBusy;
     } else {
       const active = SIMULATION_DATA.filter((d) => simSelectedCategories.has(d.id));
@@ -461,7 +461,7 @@
         const copy = makeElement('span', 'selection-name');
         copy.append(
           makeElement('strong', '', core.CATEGORY_LABELS[id]),
-          makeElement('small', '', `${item.count.toLocaleString('id-ID')} file · ${formatBytes(item.bytes)}`)
+          makeElement('small', '', `${item.count.toLocaleString('id-ID')} berkas · ${formatBytes(item.bytes)}`)
         );
         label.append(checkbox, icon, copy, makeElement('span', 'selection-count', formatBytes(item.bytes)));
         list.append(label);
@@ -497,7 +497,7 @@
 
   function handleStep4Enter() {
     if (currentMode === 'sim' && !hasProAccess()) {
-      showUpgradeModal('Simulasi banyak HP ada di Pro. Ambil Pro Rp49.000 buat coba.');
+      showUpgradeModal('Simulasi banyak HP tersedia di Paket Pro. Ambil Pro Rp49.000 untuk mencoba.');
       goToStep(3);
       return;
     }
@@ -526,8 +526,8 @@
     $('#progress-number').textContent = `${percent}%`;
     $('#overall-bar').style.width = `${percent}%`;
     $('#package-current').textContent = complete
-      ? 'ZIP selesai dibuat dan dicek.'
-      : `Menyusun ${currentName || 'berkas…'} · ${formatBytes(loaded)} dari ${formatBytes(total)}`;
+      ? 'ZIP selesai disiapkan dan diperiksa.'
+      : `Menyiapkan ${currentName || 'berkas…'} · ${formatBytes(loaded)} dari ${formatBytes(total)}`;
   }
 
   function packageFilename() {
@@ -550,7 +550,7 @@
     $('#connection-lost').hidden = true;
 
     $('#transfer-heading').textContent = 'Menyiapkan ZIP';
-    $('#transfer-caption').textContent = `${packagedFiles.length.toLocaleString('id-ID')} file diproses di browsermu.`;
+    $('#transfer-caption').textContent = `${packagedFiles.length.toLocaleString('id-ID')} berkas diproses di perangkat Anda.`;
     $('#progress-number').textContent = '0%';
     $('#overall-bar').style.width = '0%';
     $('#package-current').textContent = 'Menyiapkan folder…';
@@ -560,13 +560,13 @@
         showRealProgress(progress.loaded, progress.total, progress.complete, progress.name);
       }, freeWatermarkOptions());
       $('#transfer-heading').textContent = 'ZIP siap!';
-      $('#transfer-caption').textContent = `${packagedFiles.length.toLocaleString('id-ID')} file masuk ZIP standar Moviu.`;
+      $('#transfer-caption').textContent = `${packagedFiles.length.toLocaleString('id-ID')} berkas masuk ZIP standar Moviu.`;
       $('#to-download').disabled = false;
       $('#back-selection').disabled = false;
-      showToast('✓ ZIP selesai!');
+      showToast('✓ ZIP selesai dibuat!');
     } catch (error) {
       $('#transfer-heading').textContent = 'Gagal mengemas';
-      $('#package-error').textContent = error && error.message ? error.message : 'Ada kendala saat memproses. Coba lagi, ya.';
+      $('#package-error').textContent = error && error.message ? error.message : 'Ada kendala saat memproses. Coba lagi.';
       $('#package-error').hidden = false;
       $('#back-selection').disabled = false;
     } finally {
@@ -579,8 +579,8 @@
     $('#progress-number').textContent = `${progress}%`;
     $('#overall-bar').style.width = `${progress}%`;
     $('#package-current').textContent = simTransferState.resumed
-      ? `Lanjut simulasi (${progress}%)…`
-      : `Menyalin data (${progress}%)…`;
+      ? `Melanjutkan simulasi (${progress}%)…`
+      : `Menyalin berkas (${progress}%)…`;
 
     const categoryBox = $('#category-progress');
     if (categoryBox) {
@@ -599,7 +599,7 @@
     clearInterval(simTimer);
     simTransferState = core.disconnectTransfer(simTransferState);
     $('#transfer-heading').textContent = 'Koneksi putus di 60% (simulasi)';
-    $('#transfer-caption').textContent = 'Ini bagian dari simulasi. Progresmu aman di 60%.';
+    $('#transfer-caption').textContent = 'Ini bagian dari simulasi. Progres Anda aman di 60%.';
     $('#connection-lost').hidden = false;
     $('#to-download').disabled = true;
     $('#back-selection').disabled = false;
@@ -614,7 +614,7 @@
     $('#back-selection').disabled = true;
 
     $('#transfer-heading').textContent = 'Memindahkan data';
-    $('#transfer-caption').textContent = 'Simulasi jalan, tunggu sebentar.';
+    $('#transfer-caption').textContent = 'Simulasi berjalan. Tunggu sebentar.';
 
     simTimer = setInterval(() => {
       const next = Math.min(100, simTransferState.progress + 5);
@@ -627,7 +627,7 @@
       } else if (simTransferState.progress >= 100) {
         clearInterval(simTimer);
         $('#transfer-heading').textContent = 'Simulasi selesai!';
-        $('#transfer-caption').textContent = 'Data contoh berhasil disalin ke HP tujuan.';
+        $('#transfer-caption').textContent = 'Berkas contoh berhasil disalin ke HP tujuan.';
         $('#to-download').disabled = false;
         $('#back-selection').disabled = false;
         showToast('✓ Simulasi selesai 100%!');
@@ -648,10 +648,10 @@
       const totalBytes = packagedFiles.reduce((sum, file) => sum + (Number(file.size) || 0), 0);
       const rows = [
         ['HP asal → tujuan', `${src} ➔ ${tgt}`],
-        ['Jumlah file', `${packagedFiles.length.toLocaleString('id-ID')} file`],
+        ['Jumlah berkas', `${packagedFiles.length.toLocaleString('id-ID')} berkas`],
         ['Ukuran data', formatBytes(totalBytes)],
         ['Ukuran ZIP', transferZip ? formatBytes(transferZip.size) : 'Dihitung saat unduh'],
-        ['Nama file', packageFilename()]
+        ['Nama berkas', packageFilename()]
       ];
 
       for (const [label, value] of rows) {
@@ -667,7 +667,7 @@
 
       const headerRow = makeElement('div', 'result-row');
       headerRow.append(
-        makeElement('div', '', makeElement('strong', '', 'Cek format file')),
+        makeElement('div', '', makeElement('strong', '', 'Periksa format berkas')),
         makeElement('span', 'result-status success', 'Semua siap')
       );
       resultList.append(headerRow);
@@ -678,7 +678,7 @@
         const row = makeElement('div', 'result-row');
         const desc = makeElement('div');
         desc.append(
-          makeElement('strong', '', `${core.CATEGORY_LABELS[id]} (${item.count.toLocaleString('id-ID')} file)`),
+          makeElement('strong', '', `${core.CATEGORY_LABELS[id]} (${item.count.toLocaleString('id-ID')} berkas)`),
           makeElement('small', '', `Masuk folder Moviu/${core.CATEGORY_LABELS[id]}/`)
         );
         row.append(desc, makeElement('span', 'result-status success', `${item.count} masuk`));
@@ -696,7 +696,7 @@
         ['Jumlah item simulasi', `${totalCount.toLocaleString('id-ID')} item`],
         ['Estimasi ukuran', formatBytes(totalSize)],
         ['Status', totalFailed ? `${(totalCount - totalFailed).toLocaleString('id-ID')} berhasil, ${totalFailed} perlu konversi` : '100% berhasil'],
-        ['Format paket', 'ZIP rapi + PETUNJUK.txt']
+        ['Format paket', 'ZIP teratur + PETUNJUK.txt']
       ];
 
       for (const [label, value] of rows) {
@@ -732,12 +732,12 @@
 
     if (!zipToDownload) {
       // If in simulation mode or zip not yet compiled, build sample package zip on the fly
-      $('#download-status').textContent = 'Membuat ZIP contoh…';
+      $('#download-status').textContent = 'Menyiapkan ZIP contoh…';
       try {
         const samples = core.createSampleFiles();
         zipToDownload = await core.createTransferZip(samples, null, freeWatermarkOptions());
       } catch (err) {
-        $('#download-status').textContent = 'Gagal membuat file ZIP: ' + (err.message || err);
+        $('#download-status').textContent = 'Gagal menyiapkan berkas ZIP: ' + (err.message || err);
         return;
       }
     }
@@ -753,7 +753,7 @@
     anchor.click();
     anchor.remove();
 
-    $('#download-status').textContent = '✓ Unduhan jalan! Cek folder Unduhan/File di perangkatmu.';
+    $('#download-status').textContent = '✓ Unduhan dimulai! Periksa folder Unduhan/Berkas di perangkat Anda.';
     showToast('✓ ZIP Moviu terunduh!');
 
     window.setTimeout(() => {
@@ -792,12 +792,12 @@
     setMode('files');
     renderUsageIndicator();
     goToStep(1);
-    showToast('Formulir dikosongkan.');
+    showToast('Formulir berhasil dikosongkan.');
   }
 
   function startFlow(demoMode) {
     if (demoMode && !hasProAccess()) {
-      showUpgradeModal('Demo Pro satu klik tersedia setelah ambil Pro Rp49.000.');
+      showUpgradeModal('Demo Pro sekali klik tersedia setelah mengambil Paket Pro Rp49.000.');
       return;
     }
     $('#flow').hidden = false;
@@ -933,7 +933,7 @@
         const termsCheck = $('#auth-terms-agree');
 
         if (!termsCheck || !termsCheck.checked) {
-          showError('Setujui dulu Syarat & Ketentuan serta Privasi sesuai UU PDP No. 27/2022.');
+          showError('Setujui Syarat & Ketentuan serta Kebijakan Privasi sesuai UU PDP No. 27/2022 terlebih dahulu.');
           return;
         }
 
@@ -943,7 +943,7 @@
         const phone = phoneInput ? phoneInput.value.trim() : '';
 
         if (!name || !email || !password) {
-          showError('Isi nama, email, dan kata sandi, ya.');
+          showError('Isi nama, email, dan kata sandi.');
           return;
         }
 
@@ -954,7 +954,7 @@
 
         const users = getRegisteredUsers();
         if (users.some((u) => u.email === email)) {
-          showError('Email ini sudah terdaftar. Pindah ke tab "Sudah punya akun? Masuk".');
+          showError('Email ini sudah terdaftar. Buka tab "Sudah punya akun? Masuk".');
           return;
         }
 
@@ -981,12 +981,12 @@
           agreedAt: newUser.agreedAt
         });
 
-        showSuccess('Akun dibuat! Membuka aplikasi…');
-        showToast('Daftar berhasil!');
+        showSuccess('Akun berhasil dibuat. Membuka aplikasi…');
+        showToast('Pendaftaran berhasil!');
 
         setTimeout(() => {
           checkAuthState();
-          showToast(`Halo, ${newUser.name}!`);
+          showToast(`Selamat datang, ${newUser.name}!`);
         }, 500);
       });
     }
@@ -1001,7 +1001,7 @@
         const termsCheck = $('#auth-login-terms-agree');
 
         if (!termsCheck || !termsCheck.checked) {
-          showError('Centang dulu Syarat & Ketentuan serta Kebijakan Privasi.');
+          showError('Centang Syarat dan Ketentuan serta Kebijakan Privasi terlebih dahulu.');
           return;
         }
 
@@ -1013,7 +1013,7 @@
 
         if (!found || found.password !== password) {
           if (users.length === 0) {
-            showError('Belum ada akun. Daftar dulu di tab "Daftar".');
+            showError('Akun belum tersedia. Daftar terlebih dahulu di tab "Daftar".');
           } else {
             showError('Email atau kata sandi tidak cocok.');
           }
@@ -1028,8 +1028,8 @@
           agreedAt: new Date().toISOString()
         });
 
-        showSuccess('Masuk berhasil! Membuka aplikasi…');
-        showToast(`Halo lagi, ${found.name}!`);
+        showSuccess('Masuk berhasil. Membuka aplikasi…');
+        showToast(`Selamat datang kembali, ${found.name}!`);
 
         setTimeout(() => {
           checkAuthState();
@@ -1041,7 +1041,7 @@
       btnLogout.addEventListener('click', () => {
         clearStoredUser();
         checkAuthState();
-        showToast('Kamu sudah keluar dari akun Moviu.');
+        showToast('Anda sudah keluar dari akun Moviu.');
       });
     }
   }
@@ -1060,12 +1060,12 @@
       claimReferralBonus();
     }));
     if ($('#quota-upgrade')) {
-      $('#quota-upgrade').addEventListener('click', () => showUpgradeModal('Pro Rp49.000 sekali bayar: kuota tanpa batas, file besar, dan simulasi batch.'));
+      $('#quota-upgrade').addEventListener('click', () => showUpgradeModal('Paket Pro Rp49.000 dibayar sekali, tanpa langganan bulanan, proses tanpa batas harian, kontak duplikat digabung otomatis, dan foto HEIC dari iPhone diubah ke JPG otomatis.'));
     }
 
     if (!core) {
       if ($('#file-selection-status')) {
-        $('#file-selection-status').textContent = 'Modul transfer belum termuat. Muat ulang halaman, ya.';
+        $('#file-selection-status').textContent = 'Modul transfer belum dimuat. Muat ulang halaman ini.';
       }
       return;
     }
@@ -1144,7 +1144,7 @@
         const index = Number(button.dataset.removeFile);
         selectedFiles.splice(index, 1);
         renderPickedFiles();
-        showToast('File dihapus dari daftar.');
+        showToast('Berkas dihapus dari daftar.');
       });
     }
 
@@ -1152,7 +1152,7 @@
       $('#clear-files').addEventListener('click', () => {
         selectedFiles = [];
         renderPickedFiles();
-        showToast('Semua file dihapus.');
+        showToast('Semua berkas dihapus.');
       });
     }
 
@@ -1169,7 +1169,7 @@
         if ($('#to-review')) {
           $('#to-review').disabled = false;
         }
-        showToast('Cloud simulasi terhubung!');
+        showToast('Cloud simulasi berhasil terhubung!');
       });
     }
 
@@ -1200,7 +1200,7 @@
     if ($('#resume-transfer')) {
       $('#resume-transfer').addEventListener('click', () => {
         simTransferState = core.resumeTransfer(simTransferState);
-        showToast('Lanjut dari 60%…');
+        showToast('Lanjut dari progres 60%.');
         executeSimulatedTransfer();
       });
     }
@@ -1224,7 +1224,7 @@
       const modeParam = urlParams.get('mode');
       if (modeParam === 'demo') {
         if (!hasProAccess()) {
-          showUpgradeModal('Demo Pro satu klik tersedia setelah ambil Pro Rp49.000.');
+          showUpgradeModal('Demo Pro sekali klik tersedia setelah mengambil Paket Pro Rp49.000.');
         } else {
           setTimeout(() => loadSampleData(), 200);
         }
