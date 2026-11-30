@@ -6,6 +6,7 @@
 
 DocuMind is a web-based document organizer designed to help users manage and find their digital files more easily. This project was developed based on the problem of disorganized digital documents, which makes it difficult for users to locate specific files.
 
+**Live Website:** [DocuMind](https://kelompok-5-mii3jrv7f-pastibisa1.vercel.app/)
 ---
 
 # 1. Problem Identification
