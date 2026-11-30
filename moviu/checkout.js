@@ -111,7 +111,7 @@
   }
 
   function requestCheckout(planId) {
-    var lastMessage = 'Endpoint checkout tidak dapat dihubungi.';
+    var lastMessage = 'Endpoint checkout belum bisa dihubungi.';
     var lastCode = 'ENDPOINT_UNAVAILABLE';
     var chain = Promise.resolve(null);
 
@@ -131,19 +131,19 @@
             var message = parsed.data && parsed.data.message ? parsed.data.message : '';
             if (/api key|sumopod_api_key|belum tersedia/i.test(message) || parsed.status === 503) {
               lastCode = 'CONFIG_MISSING';
-              lastMessage = message || 'API Key Sandbox Sumopod belum tersedia.';
+              lastMessage = message || 'API Key Sandbox Sumopod belum diisi.';
             } else if (parsed.status === 404 || parsed.status === 405) {
               lastCode = 'ENDPOINT_UNAVAILABLE';
-              lastMessage = 'Endpoint API checkout tidak tersedia di host ini.';
+              lastMessage = 'Endpoint API checkout belum aktif di host ini.';
             } else {
               lastCode = 'UNKNOWN';
-              lastMessage = message || 'Server pembayaran mengembalikan respons tidak dikenal (HTTP ' + parsed.status + ').';
+              lastMessage = message || 'Server pembayaran mengirim respons yang belum dikenal (HTTP ' + parsed.status + ').';
             }
             return null;
           })
           .catch(function () {
             lastCode = 'NETWORK_ERROR';
-            lastMessage = 'Koneksi ke server pembayaran gagal.';
+            lastMessage = 'Gagal terhubung ke server pembayaran.';
             return null;
           });
       });
@@ -211,8 +211,8 @@
       '<div class="checkout-modal-card" role="dialog" aria-modal="true" aria-labelledby="checkout-modal-title">' +
       '<button type="button" class="checkout-modal-close" data-checkout-close aria-label="Tutup">×</button>' +
       '<div class="checkout-modal-icon" id="checkout-modal-icon">✓</div>' +
-      '<h3 id="checkout-modal-title">Menyiapkan pembayaran</h3>' +
-      '<p id="checkout-modal-message">Menghubungi Sumopod Managed Payment Sandbox.</p>' +
+      '<h3 id="checkout-modal-title">Menyiapkan checkout</h3>' +
+      '<p id="checkout-modal-message">Sedang menghubungi Sandbox. Jangan tutup halaman ini, ya.</p>' +
       '<div class="checkout-modal-detail" id="checkout-modal-detail" hidden></div>' +
       '<div class="checkout-modal-actions" id="checkout-modal-actions"></div>' +
       '</div>';
@@ -287,48 +287,48 @@
   }
 
   function showLoading() {
-    var node = openModal('Menyiapkan pembayaran Sumopod…', 'Menghubungi Managed Payment Sandbox. Jangan tutup halaman ini.', null, false);
+    var node = openModal('Menyiapkan pembayaran…', 'Sedang menghubungi Sandbox. Jangan tutup halaman ini, ya.', null, false);
     addAction(node, 'Tutup', 'button-quiet', closeModal);
     return node;
   }
 
   function showSuccess(node, result) {
     var detail = 'Paket: ' + result.packageName +
-      '\nNominal: ' + formatRupiah(result.amount) +
-      '\nNomor pesanan: ' + result.orderId +
+      '\nJumlah: ' + formatRupiah(result.amount) +
+      '\nNo. pesanan: ' + result.orderId +
       '\nStatus: ' + (result.status || 'pending') +
-      (result.paymentCode ? '\nKode pembayaran: ' + result.paymentCode : '');
+      (result.paymentCode ? '\nKode bayar: ' + result.paymentCode : '');
 
     if (result.paymentLinkUrl) {
-      openModal('Pembayaran Sandbox siap', 'Anda akan diarahkan ke halaman pembayaran Sumopod Sandbox.', detail, false);
-      addAction(node, 'Buka Pembayaran', 'button-primary', null, result.paymentLinkUrl);
+      openModal('Halaman pembayaran siap', 'Kamu akan diarahkan ke halaman pembayaran Sumopod Sandbox.', detail, false);
+      addAction(node, 'Buka Halaman Bayar', 'button-primary', null, result.paymentLinkUrl);
       addAction(node, 'Tutup', 'button-quiet', closeModal);
-      setStatus('Checkout dibuat. Mengarahkan ke pembayaran Sumopod…', false);
+      setStatus('Checkout dibuat. Sedang membuka halaman pembayaran Sumopod…', false);
       redirectTimer = window.setTimeout(function () {
         window.location.assign(result.paymentLinkUrl);
       }, 900);
       return;
     }
 
-    openModal('Konfirmasi Sandbox', 'Sandbox mengembalikan respons tanpa tautan pembayaran. Lanjut ke halaman konfirmasi untuk mengaktifkan akses.', detail, false);
+    openModal('Konfirmasi Sandbox', 'Sandbox tidak mengirim tautan pembayaran. Lanjut ke halaman konfirmasi untuk mengaktifkan akses.', detail, false);
     addAction(node, 'Lihat Konfirmasi', 'button-primary', function () {
       window.location.assign(successUrl(result));
     });
     addAction(node, 'Tutup', 'button-quiet', closeModal);
-    setStatus('Checkout Sandbox dibuat. Kode pembayaran: ' + (result.paymentCode || '-'), false);
+    setStatus('Checkout Sandbox dibuat. Kode bayar: ' + (result.paymentCode || '-'), false);
   }
 
   function showError(node, error, planId) {
-    var message = error && error.message ? error.message : 'Checkout belum dapat diproses.';
+    var message = error && error.message ? error.message : 'Checkout belum bisa diproses.';
     var code = error && error.code ? error.code : 'UNKNOWN';
 
     if (code === 'CONFIG_MISSING' || code === 'ENDPOINT_UNAVAILABLE' || code === 'NETWORK_ERROR') {
-      openModal('Simulasi Sandbox aktif', 'Backend pembayaran belum siap. Anda akan diarahkan ke konfirmasi Sandbox lokal.', message + '\nUntuk pembayaran sungguhan, set SUMOPOD_API_KEY di environment Vercel.', false);
-      addAction(node, 'Lanjut Sekarang', 'button-primary', function () {
+      openModal('Simulasi Sandbox aktif', 'Backend pembayaran belum siap. Kamu akan diarahkan ke konfirmasi Sandbox lokal.', message + '\nUntuk pembayaran sungguhan, set SUMOPOD_API_KEY di environment Vercel.', false);
+      addAction(node, 'Lanjut ke Simulasi', 'button-primary', function () {
         localCheckout(planId);
       });
       addAction(node, 'Batal', 'button-quiet', closeModal);
-      setStatus('Backend belum siap. Membuka simulasi Sandbox lokal…', false);
+      setStatus('Backend belum siap. Sedang membuka simulasi Sandbox lokal…', false);
       redirectTimer = window.setTimeout(function () {
         localCheckout(planId);
       }, 1500);
@@ -357,7 +357,7 @@
       button.textContent = 'Menyiapkan checkout…';
     }
 
-    setStatus('Membuat pembayaran Sandbox Sumopod…', false);
+    setStatus('Sedang membuat checkout Sandbox Sumopod…', false);
     var modalNode = showLoading();
 
     requestCheckout(planId)

@@ -59,7 +59,7 @@
     var current = getStored('moviu_product_access', null);
     if (current && current.orderId === transaction.orderId) {
       fillDetail(current);
-      setStatus('Pembayaran simulasi berhasil. Akses produk sudah aktif.', false);
+      setStatus('Pembayaran simulasi berhasil. Akses sudah aktif.', false);
       show(byId('payment-pending'), false);
       show(byId('payment-success-actions'), true);
       return;
@@ -98,7 +98,7 @@
     }
 
     fillDetail(access);
-    setStatus('Pembayaran simulasi berhasil. Akses produk Moviu telah aktif.', false);
+    setStatus('Pembayaran simulasi berhasil. Akses Moviu sudah aktif.', false);
     show(byId('payment-pending'), false);
     show(byId('payment-success-actions'), true);
   }
@@ -116,11 +116,11 @@
   function checkStatus() {
     state.transaction = findTransaction(getStored('moviu_transactions', []));
     if (!state.orderId && !state.paymentId) {
-      setStatus('Tautan konfirmasi tidak lengkap. Kembali ke halaman harga untuk memulai checkout.', true);
+      setStatus('Tautan konfirmasi belum lengkap. Kembali ke halaman harga untuk mulai checkout.', true);
       return;
     }
     if (!state.transaction) {
-      setStatus('Data transaksi tidak ditemukan di perangkat ini. Silakan ulangi checkout dari halaman harga.', true);
+      setStatus('Transaksi tidak ditemukan di perangkat ini. Ulangi checkout dari halaman harga.', true);
       return;
     }
 
@@ -131,12 +131,12 @@
         orderId: state.transaction.orderId,
         paymentId: state.transaction.paymentId
       });
-      setStatus('Mode Sandbox simulasi aktif. Konfirmasi di bawah untuk mengaktifkan akses produk.', false);
+      setStatus('Sandbox simulasi aktif. Konfirmasi di bawah untuk mengaktifkan akses.', false);
       show(byId('payment-pending'), true);
       return;
     }
 
-    setStatus('Memeriksa status pembayaran ke Sumopod…', false);
+    setStatus('Memeriksa status ke Sandbox Sumopod…', false);
 
     var query = '?order_id=' + encodeURIComponent(state.orderId) + '&payment_id=' + encodeURIComponent(state.paymentId);
     fetch(API_BASE + '/payment-status' + query)
@@ -149,11 +149,11 @@
           return;
         }
 
-        setStatus('Status pembayaran belum terkonfirmasi otomatis. Mode Sandbox memerlukan konfirmasi simulasi.', false);
+        setStatus('Status Sandbox belum terkonfirmasi otomatis. Perlu konfirmasi simulasi.', false);
         show(byId('payment-pending'), true);
       })
       .catch(function () {
-        setStatus('Status pembayaran belum dapat diverifikasi otomatis. Gunakan konfirmasi simulasi Sandbox di bawah.', false);
+        setStatus('Status belum bisa diverifikasi otomatis. Gunakan konfirmasi simulasi Sandbox di bawah.', false);
         show(byId('payment-pending'), true);
       });
   }

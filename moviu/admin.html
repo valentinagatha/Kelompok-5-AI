@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Dashboard — Moviu</title>
+  <title>Dashboard Admin — Moviu</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='25' fill='%236255e7'/><text x='50%' y='68%' fill='%23ffffff' font-family='sans-serif' font-size='65' font-weight='800' text-anchor='middle'>m</text></svg>">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <style>
@@ -261,8 +261,8 @@
       <div class="brand-mark">m</div>
       <span>moviu.</span>
     </div>
-    <h1>Admin Dashboard</h1>
-    <p>Masuk dengan akun administrator untuk melihat data traffic, pengguna, dan transaksi.</p>
+    <h1>Dashboard Admin</h1>
+    <p>Masuk untuk melihat kunjungan, pengguna, dan transaksi.</p>
     <div class="login-error" id="login-error">Kata sandi salah. Coba lagi.</div>
     <div class="login-field">
       <label for="admin-password">Kata Sandi Admin</label>
@@ -293,7 +293,7 @@
       <h1>Dashboard</h1>
       <button class="refresh-btn" id="refresh-btn">
         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-        Refresh Data
+        Muat Ulang
       </button>
     </div>
 
@@ -341,7 +341,7 @@
       <div class="dash-card">
         <div class="dash-card-head">
           <h2>Registrasi Pengguna (7 Hari Terakhir)</h2>
-          <span id="chart-range">Memuat...</span>
+          <span id="chart-range">Memuat grafik...</span>
         </div>
         <div class="chart-wrap">
           <canvas id="reg-chart"></canvas>
@@ -529,7 +529,7 @@ function loadDashboard() {
   const txTbody = document.getElementById('tx-table-body');
   document.getElementById('tx-count-label').textContent = transactions.length + ' transaksi';
   if (transactions.length === 0) {
-    txTbody.innerHTML = '<tr><td colspan="6" class="empty-state">Belum ada transaksi. Data akan muncul otomatis saat pengguna melakukan pembelian paket.</td></tr>';
+    txTbody.innerHTML = '<tr><td colspan="6" class="empty-state">Belum ada transaksi. Data muncul otomatis setelah ada pembelian paket.</td></tr>';
   } else {
     txTbody.innerHTML = transactions.map(function(t, i) {
       const statusClass = t.status === 'success' ? 'badge-green' : t.status === 'pending' ? 'badge-amber' : 'badge-gray';
