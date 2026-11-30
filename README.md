@@ -6,6 +6,7 @@ Koleksi proyek prototipe dan solusi inovasi digital berbasis AI & web oleh Kelom
 - **[Moviu](moviu/)** — Layanan *local-first* untuk memindahkan data (foto, kontak `.vcf`, kalender `.ics`, dokumen) saat ganti HP lintas merek & sistem operasi (Android ↔ iPhone) tanpa cloud. 100% privat di peramban.
 - **[Rumahku](rumahku/)** — Studio webapp game desain ruangan 3D (gratis, tanpa koin atau paywall).
 - **[SortSnap](sortsnap-app/)** — Aplikasi web penyortir dan pengelompok foto pintar secara otomatis.
+- [**DedupeGuard**](https://github.com/lusiaauliad/dedupeguard) — Aplikasi web untuk mendeteksi file duplikat secara otomatis menggunakan algoritma SHA-256, menghitung potensi ruang penyimpanan yang dapat dihemat, menyimpan riwayat pemindaian secara lokal
 
 ---
 
