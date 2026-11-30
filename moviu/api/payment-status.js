@@ -1,6 +1,7 @@
 'use strict';
 
 const { readPaymentStatus } = require('../lib/sumopod');
+const orders = require('../lib/orders');
 
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -20,7 +21,22 @@ module.exports = async function handler(req, res) {
 
   try {
     const result = await readPaymentStatus(orderId, paymentId);
-    return res.status(200).json(Object.assign({ ok: true }, result));
+    let orderSync = true;
+
+    if (result.paid && orderId) {
+      try {
+        await orders.updateOrder(orderId, {
+          status: 'PAID',
+          paymentId: paymentId || '',
+          paidAt: result.paidAt || new Date().toISOString(),
+          source: 'payment-status'
+        });
+      } catch (error) {
+        orderSync = false;
+      }
+    }
+
+    return res.status(200).json(Object.assign({ ok: true, orderSync }, result));
   } catch (error) {
     return res.status(502).json({
       ok: false,

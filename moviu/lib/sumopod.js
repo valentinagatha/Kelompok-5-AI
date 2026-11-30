@@ -86,6 +86,21 @@ function buildOrderId() {
   return 'MOVIU-' + Date.now() + '-' + crypto.randomBytes(4).toString('hex').toUpperCase();
 }
 
+function getMode() {
+  loadEnv();
+  return String(process.env.SUMOPOD_MODE || 'sandbox').toLowerCase() === 'live' ? 'live' : 'sandbox';
+}
+
+function getPlan(planId) {
+  return PLANS[planId] || null;
+}
+
+function normalizeOrderId(value) {
+  if (typeof value !== 'string') return '';
+  const trimmed = value.trim();
+  return /^[A-Za-z0-9_-]{6,80}$/.test(trimmed) ? trimmed : '';
+}
+
 async function sumopodRequest(apiPath, options) {
   const { apiKey, baseUrl } = getConfig();
   const controller = new AbortController();
@@ -125,13 +140,13 @@ async function sumopodRequest(apiPath, options) {
   }
 }
 
-async function createCheckout(planId, req) {
+async function createCheckout(planId, req, options) {
   loadEnv();
 
   const plan = PLANS[planId];
   if (!plan) throw new PublicError(400, 'Paket pembayaran tidak ditemukan.');
 
-  const orderId = buildOrderId();
+  const orderId = normalizeOrderId(options && options.orderId) || buildOrderId();
   const origin = getOrigin(req);
   const successUrl = origin + '/payment-success.html?order_id=' + encodeURIComponent(orderId);
   const cancelUrl = origin + '/layanan.html#harga';
@@ -237,4 +252,15 @@ function isConfigured() {
   }
 }
 
-module.exports = { PLANS, PublicError, createCheckout, readPaymentStatus, isConfigured };
+module.exports = {
+  PLANS,
+  PublicError,
+  loadEnv,
+  getMode,
+  getPlan,
+  normalizeOrderId,
+  createCheckout,
+  readPaymentStatus,
+  isPaidStatus,
+  isConfigured
+};
