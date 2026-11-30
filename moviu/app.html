@@ -13,6 +13,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="style.css">
   <script src="transfer-core.js" defer></script>
+  <script src="./checkout.js" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body style="background: var(--bg);">
@@ -153,6 +154,10 @@
           <div class="eyebrow" style="justify-content: center;"><span class="eyebrow-line"></span> WIZARD PINDAH DATA MOVIU</div>
           <h2>Siapkan Paket Migrasimu</h2>
           <p>Ikuti 5 langkah mudah untuk merapikan data sebelum pindah ke HP baru.</p>
+        </div>
+        <div class="quota-banner" id="quota-banner" role="status">
+          <span id="quota-text">Kuota gratis hari ini: 3/3 proses</span>
+          <button type="button" class="button button-primary button-small" id="quota-upgrade">Upgrade Pro</button>
         </div>
 
         <div class="flow-card">
@@ -395,6 +400,23 @@
       </div>
     </section>
   </main>
+
+  <div class="upgrade-modal" id="upgrade-modal" hidden>
+    <div class="upgrade-modal-backdrop" data-upgrade-close></div>
+    <div class="upgrade-modal-card" role="dialog" aria-modal="true" aria-labelledby="upgrade-title">
+      <button type="button" class="upgrade-modal-close" data-upgrade-close aria-label="Tutup">×</button>
+      <span class="upgrade-modal-icon" aria-hidden="true">✦</span>
+      <h3 id="upgrade-title">Upgrade ke Paket Pro</h3>
+      <p id="upgrade-reason">Kuota gratis hari ini sudah habis. Upgrade untuk melanjutkan.</p>
+      <ul class="upgrade-modal-list">
+        <li>Proses tanpa batas kuota harian</li>
+        <li>Berkas besar &amp; ekspor tanpa batas</li>
+        <li>Mode simulasi batch multi-perangkat</li>
+      </ul>
+      <button type="button" class="button button-primary" data-checkout-plan="pro">Beli Paket Pro · Rp49.000 →</button>
+      <button type="button" class="button button-quiet upgrade-modal-later" data-upgrade-close>Nanti saja</button>
+    </div>
+  </div>
 
   <!-- TOAST FEEDBACK NOTIFICATION -->
   <div class="toast-msg" id="toast" role="status" aria-live="polite">
