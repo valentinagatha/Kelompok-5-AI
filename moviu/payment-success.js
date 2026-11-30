@@ -2,7 +2,7 @@
   'use strict';
 
   var API_BASE = window.MOVIU_CHECKOUT_API_BASE || '/api';
-  var state = { orderId: '', paymentId: '', transaction: null };
+  var state = { orderId: '', paymentId: '', mode: '', transaction: null };
 
   function getStored(key, fallback) {
     try {
@@ -124,6 +124,18 @@
       return;
     }
 
+    if (state.mode === 'local-sandbox' || state.mode === 'sandbox-direct') {
+      fillDetail({
+        planName: state.transaction.packageName,
+        amount: state.transaction.amount,
+        orderId: state.transaction.orderId,
+        paymentId: state.transaction.paymentId
+      });
+      setStatus('Mode Sandbox simulasi aktif. Konfirmasi di bawah untuk mengaktifkan akses produk.', false);
+      show(byId('payment-pending'), true);
+      return;
+    }
+
     setStatus('Memeriksa status pembayaran ke Sumopod…', false);
 
     var query = '?order_id=' + encodeURIComponent(state.orderId) + '&payment_id=' + encodeURIComponent(state.paymentId);
@@ -150,6 +162,7 @@
     var params = new URLSearchParams(window.location.search);
     state.orderId = params.get('order_id') || '';
     state.paymentId = params.get('payment_id') || '';
+    state.mode = params.get('mode') || '';
 
     var recheck = byId('recheck-payment');
     if (recheck) recheck.addEventListener('click', checkStatus);
