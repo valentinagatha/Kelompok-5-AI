@@ -2,6 +2,7 @@
   "version": 2,
   "cleanUrls": true,
   "rewrites": [
-    { "source": "/((?!api/).*)", "destination": "/$1" }
+    { "source": "/moviu", "destination": "/" },
+    { "source": "/moviu/:path*", "destination": "/:path*" }
   ]
 }
