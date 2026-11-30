@@ -46,16 +46,30 @@ moviu/
 ├── index.html                  # Landing Page utama yang menjelaskan Moviu secara umum
 ├── layanan.html                # Gabungan Cara Kerja, Panduan Ekspor (Android/iOS/WA), & Pilihan Harga
 ├── syarat-ketentuan.html       # Halaman Syarat & Ketentuan serta Kebijakan Privasi (Kepatuhan UU PDP 2022)
+├── legal.html                  # Halaman legal tambahan
 ├── app.html                    # Halaman aplikasi interaktif mandiri (Wizard 5 Langkah)
+├── admin.html                  # Halaman administrasi
+├── payment-success.html        # Halaman hasil pembayaran
+├── payment-success.js          # Logika pengecekan status pembayaran
+├── checkout.js                 # Logika checkout Sumopod dari halaman publik
 ├── style.css                   # Gaya modern, responsif, komponen legal, dan ramah aksesibilitas
 ├── script.js                   # Logika interaktif antarmuka wizard, stepper, drag-drop, dan recovery
 ├── transfer-core.js            # Engine kemas ZIP lokal (CRC32, binary header, state machine)
 ├── manifest.webmanifest        # Konfigurasi PWA untuk instalasi di layar utama HP
-├── vercel.json                 # Konfigurasi deployment Vercel
+├── og-image.png                # Gambar Open Graph
+├── prompt.txt                  # Prompt prototipe awal (arsip dokumen)
+├── vercel.json                 # Konfigurasi deployment Vercel (Root Directory = moviu)
+├── netlify.toml                # Konfigurasi deployment Netlify (publish = ".")
+├── api/
+│   ├── checkout.js             # Endpoint /api/checkout
+│   └── payment-status.js       # Endpoint /api/payment-status
+├── lib/
+│   └── sumopod.js              # Integrasi API Sumopod dan env
 ├── tests/
 │   ├── transfer-core.test.cjs  # Pengujian unit klasifikasi, ringkasan, dan integritas ZIP
 │   ├── simulation.test.cjs     # Pengujian mesin status simulasi & pemulihan 60%
 │   └── validate-dom.cjs        # Pengujian keberadaan halaman dan elemen DOM interaktif
+├── legacy/                     # Prototipe satu halaman sebelum struktur multi-halaman
 └── README.md                   # Dokumentasi lengkap proyek Moviu
 ```
 
@@ -67,11 +81,11 @@ Moviu dibuat murni menggunakan HTML5, CSS3, dan Vanilla JavaScript tanpa depende
 
 1. Buka folder `moviu/` di file explorer.
 2. Klik ganda file `index.html` untuk langsung membukanya di peramban favoritmu (Chrome, Safari, Edge, Firefox).
-3. Atau jalankan *local server* sederhana (opsional):
+3. Atau jalankan *local server* sederhana dari dalam folder `moviu/` (opsional):
    ```bash
-   # Menggunakan Python
+   cd moviu
    python -m http.server 8000
-   # Buka http://localhost:8000/moviu/ di browser
+   # Buka http://localhost:8000/ di browser
    ```
 
 ---
@@ -81,11 +95,14 @@ Moviu dibuat murni menggunakan HTML5, CSS3, dan Vanilla JavaScript tanpa depende
 Proyek dilengkapi dengan *test suite* otomatis berbasis *native Node.js test runner*:
 
 ```bash
+# Dari dalam folder moviu/
+cd moviu
+
 # Menjalankan seluruh pengujian unit
-node --test moviu/tests/transfer-core.test.cjs moviu/tests/simulation.test.cjs
+node --test tests/transfer-core.test.cjs tests/simulation.test.cjs
 
 # Menjalankan validasi elemen DOM
-node moviu/tests/validate-dom.cjs
+node tests/validate-dom.cjs
 ```
 
 Semua pengujian berjalan 100% sukses tanpa dependensi eksternal.
@@ -102,7 +119,8 @@ Karena Moviu menggunakan path aset relatif (`./style.css`, `./script.js`, dll.),
    - Akses publik langsung tersedia di:
      `https://<username>.github.io/Kelompok-5-AI/moviu/`
 2. **Vercel / Netlify / Cloudflare Pages:**
-   - Hubungkan repositori GitHub dan tentukan folder publik `moviu` atau root repositori.
+   - Di Vercel, set **Root Directory** ke `moviu`. Seluruh aset, halaman, dan fungsi diakses dari akar domain: `/`, `/layanan`, `/app`, `/api/checkout`, dan `/api/payment-status`.
+   - Di Netlify, gunakan `moviu/netlify.toml` sebagai konfigurasi situs dengan **Base directory** `moviu` dan `publish = "."`.
 
 ---
 
