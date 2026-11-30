@@ -1,7 +1,5 @@
 # Konsep Bisnis
 
-## Tabel konsep bisnis
-
 | No | Nama Layanan / Konsep Bisnis | Masalah Inti & Target Pengguna | Alur Penggunaan Singkat | Model Pendapatan | Keunggulan / Pembeda |
 | --- | --- | --- | --- | --- | --- |
 | 1 | **Layanan Pindah Data HP Lintas Sistem (Android ke iPhone / sebaliknya)** | Masalah inti (no 8): data tersebar di banyak tempat saat ganti HP beda OS dan berisiko ketinggalan/tertimpa.<br>Target: mahasiswa/pengguna umum yang ganti HP beda merek. | 1. Daftar dan hubungkan akun cloud lama<br>2. Sistem memindai dan menampilkan ringkasan foto/file/kontak<br>3. Pilih data yang mau dipindah<br>4. Transfer berjalan di latar belakang dan lanjut dari titik terakhir jika koneksi putus<br>5. Laporan akhir berisi hasil sukses, gagal, dan alasannya | Gratis untuk data kecil; berbayar untuk data besar | Netral lintas merek dan sistem operasi<br>Semua data dipindahkan dalam satu proses utuh |
