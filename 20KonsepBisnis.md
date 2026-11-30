@@ -1,8 +1,8 @@
 # 20 Konsep Bisnis
 
-Tabel utama berikut merangkum 13 konsep layanan tanpa duplikasi. Catatan industri yang sebelumnya ada di bagian awal dokumen tetap disimpan pada tabel kedua sebagai konteks (nomor 14–20).
+Tabel berikut merangkum 13 konsep layanan tanpa duplikasi, lengkap dengan masalah inti, target pengguna, alur singkat, model pendapatan, dan pembedanya.
 
-## Tabel utama: 13 konsep bisnis
+## Tabel konsep bisnis
 
 | No | Nama Layanan / Konsep Bisnis | Masalah Inti & Target Pengguna | Alur Penggunaan Singkat | Model Pendapatan | Keunggulan / Pembeda |
 | --- | --- | --- | --- | --- | --- |
@@ -19,17 +19,3 @@ Tabel utama berikut merangkum 13 konsep layanan tanpa duplikasi. Catatan industr
 | 11 | **Layanan Pemisah Dokumen Pribadi & Pekerjaan** | Masalah inti (no 23): file pribadi, tugas kuliah, organisasi, dan kantor tercampur di satu akun cloud hingga rawan salah kirim.<br>Target: mahasiswa, karyawan, freelancer, pekerja remote, UMKM. | 1. Hubungkan akun cloud<br>2. Pindai dokumen<br>3. Tentukan kategori (pribadi, akademik, pekerjaan, organisasi)<br>4. AI mengelompokkan berdasarkan nama dan isi file<br>5. Konfirmasi hasil pengelompokan<br>6. Tampilkan dokumen per kategori | Gratis untuk pengelompokan dasar; berbayar untuk kategorisasi otomatis dan multi-akun | Pemisahan berbasis konteks kebutuhan, bukan hanya jenis file<br>Peringatan keamanan sebelum berbagi file lintas kategori |
 | 12 | **Layanan Pemantau & Pemulihan File Terhapus** | Masalah inti (no 24): butuh waktu lama memulihkan file penting yang tidak sengaja terhapus sebelum batas waktu tempat sampah habis.<br>Target: mahasiswa, pekerja, freelancer, UMKM, pengguna umum. | 1. Hubungkan akun cloud<br>2. Pantau perubahan status file<br>3. Catat waktu penghapusan<br>4. Notifikasi file baru terhapus<br>5. Tampilkan daftar dan sisa batas waktu pemulihan<br>6. Pulihkan file terpilih | Gratis untuk pemantauan dan notifikasi dasar; berbayar untuk multi-akun dan pemulihan lanjutan | Notifikasi real-time saat file terhapus<br>Hitung mundur batas waktu pemulihan lintas cloud |
 | 13 | **Layanan Penyortir Folder Berantakan Hasil Auto-Backup** | Masalah inti: auto-backup mencampur foto kamera, screenshot, dokumen/KTP, dan struk ke dalam satu folder.<br>Target: mahasiswa, pekerja kantoran, freelancer, UMKM, admin operasional. | 1. Akses aplikasi dan pilih folder lokal atau cloud<br>2. Pindai kumpulan file<br>3. Analisis metadata EXIF, rasio layar, dan teks OCR<br>4. Kelompokkan otomatis (Dokumen & Struk, Screenshot, Foto Kamera, Lainnya)<br>5. Pratinjau dan koreksi manual<br>6. Unduh atau simpan struktur folder yang rapi | Gratis dengan batas jumlah file (freemium); berbayar untuk pemindaian massal tanpa batas dan aturan kustom | Pemrosesan lokal/client-side aman untuk KTP dan dokumen sensitif<br>Deteksi multi-kriteria: OCR + EXIF + dimensi layar<br>Koreksi kategori manual dalam satu klik |
-
-## Konteks industri (lanjutan nomor 14–20)
-
-Catatan berikut sebelumnya berada di bagian awal dokumen dan tetap dipertahankan sebagai konteks pendukung, bukan sebagai konsep layanan ganda.
-
-| No | Catatan Industri |
-| --- | --- |
-| 14 | seorang insinyur menggunakan claude untuk membuat versi gratis photoshop, word, figma, dan autocad dalam dua minggu, tetapi adobe berpotensi memperoleh keuntungan dari perkembangan AI |
-| 15 | remaja kanada yang rutin menggunakan ai untuk tugas sekolah tertinggal dua tahun dibandingkan yang tidak menggunakannya, sementara penelitian lain menunjukkan ai dapat meningkatkan pembelajaran hingga dua kali lipat |
-| 16 | OpenAI mengklaim berhasil menyelesaikan masalah matematika navier-stokes senilai satu juta dolar, tetapi muncul tuduhan bahwa penelitian tersebut menyalin karya pihak lain |
-| 17 | kebocoran kode PHP memicu peringatan global dan membuat pemerintah serta perusahaan besar menonaktifkan sejumlah situs web |
-| 18 | pusat data AI mengkonsumsi listrik dalam jumlah besar sehingga meningkatkan kebutuhan energi dan biaya operasional |
-| 19 | saham teknologi dan obligasi AI mengalami penurunan tajam yang memicu kekhawatiran terhadap investasi AI |
-| 20 | gangguan google cloud menyebabkan puluhan situs web dan aplikasi mengalami masalah layanan |
