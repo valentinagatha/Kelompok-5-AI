@@ -1,8 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { getDocuments, removeDocument, saveDocument } from './lib/storage'
+import { getDocuments, getTransactions, removeDocument, saveDocument, saveTransaction } from './lib/storage'
+import { isSupabaseConfigured, supabase } from './lib/supabase'
+import AdminDashboard from './AdminDashboard'
 import './App.css'
 
 const CATEGORIES = ['Academic', 'Business', 'Finance', 'Personal', 'Work', 'Others']
+const STORAGE_PLANS = [
+  { id: 'free', name: 'Free', capacity: 5, price: 0 },
+  { id: 'starter', name: 'Premium Starter', capacity: 50, price: 9900 },
+  { id: 'plus', name: 'Premium Plus', capacity: 100, price: 17900 },
+  { id: 'pro', name: 'Premium Pro', capacity: 200, price: 29900 },
+]
+const QRIS_IMAGE_URL = '/images/qris-documind.jpeg'
 const CATEGORY_RULES = [
   ['Finance', /\b(invoice|receipt|tax|bank|budget|payment|financial|expense|statement)\b/i],
   ['Academic', /\b(academic|assignment|lecture|thesis|research|school|university|study|exam)\b/i],
@@ -14,9 +23,40 @@ const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', icon: 'grid' },
   { id: 'documents', label: 'My documents', icon: 'file' },
   { id: 'upload', label: 'Upload documents', icon: 'upload' },
-  { id: 'search', label: 'Smart search', icon: 'search' },
   { id: 'categories', label: 'Categories', icon: 'folder' },
 ]
+
+function getStoredPlanId() {
+  try {
+    const planId = sessionStorage.getItem('documind-selected-plan')
+    return STORAGE_PLANS.some((plan) => plan.id === planId) ? planId : null
+  } catch {
+    return null
+  }
+}
+
+function isPasswordRecoveryRedirect() {
+  const url = new URL(window.location.href)
+  return url.searchParams.get('auth') === 'recovery'
+    || url.searchParams.get('type') === 'recovery'
+    || new URLSearchParams(url.hash.slice(1)).get('type') === 'recovery'
+}
+
+function clearPasswordRecoveryRedirect() {
+  const url = new URL(window.location.href)
+  url.searchParams.delete('auth')
+  url.searchParams.delete('type')
+  url.searchParams.delete('code')
+  url.searchParams.delete('error')
+  url.searchParams.delete('error_description')
+  url.hash = ''
+  window.history.replaceState(window.history.state, '', url)
+}
+
+function getAuthenticatedPage() {
+  const selectedPlanId = getStoredPlanId()
+  return selectedPlanId && selectedPlanId !== 'free' ? 'checkout' : 'dashboard'
+}
 
 function Icon({ name, size = 20, strokeWidth = 1.8 }) {
   const shared = {
@@ -79,7 +119,34 @@ function fileType(name) {
 }
 
 function formatDate(value) {
+  if (!value) return '—'
   return new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(value))
+}
+
+function formatCurrency(value) {
+  return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(value)
+}
+
+function mapSupabaseTransaction(transaction) {
+  const plan = STORAGE_PLANS.find((item) => item.id === transaction.plan_id)
+  const status = transaction.status.charAt(0).toUpperCase() + transaction.status.slice(1)
+  const proofName = transaction.payment_proof?.split('/').pop() || null
+  return {
+    id: transaction.id,
+    userId: transaction.user_id,
+    planId: transaction.plan_id,
+    planName: plan?.name || transaction.plan_id,
+    capacity: plan?.capacity || 0,
+    amount: transaction.amount,
+    status,
+    proof: null,
+    proofName,
+    paymentProof: transaction.payment_proof,
+    rejectionReason: transaction.rejection_reason,
+    createdAt: transaction.created_at,
+    proofSubmittedAt: transaction.payment_proof_uploaded_at,
+    isServerManaged: true,
+  }
 }
 
 function fileIcon(type) {
@@ -87,20 +154,35 @@ function fileIcon(type) {
 }
 
 function App() {
+  const [currentUser, setCurrentUser] = useState(null)
+  const [profile, setProfile] = useState(null)
+  const [profileLoading, setProfileLoading] = useState(false)
+  const [profileError, setProfileError] = useState('')
+  const [authReady, setAuthReady] = useState(() => !isSupabaseConfigured || !supabase)
   const [documents, setDocuments] = useState([])
-  const [page, setPage] = useState('dashboard')
+  const [transactions, setTransactions] = useState([])
+  const [page, setPage] = useState('landing')
   const [activeCategory, setActiveCategory] = useState('All')
   const [selectedDocument, setSelectedDocument] = useState(null)
+  const [selectedPlanId, setSelectedPlanId] = useState(getStoredPlanId)
+  const [activeTransactionId, setActiveTransactionId] = useState(null)
+  const [authMode, setAuthMode] = useState('register')
+  const [authNotice, setAuthNotice] = useState('')
   const [query, setQuery] = useState('')
   const [toast, setToast] = useState(null)
   const [busy, setBusy] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
+  const [isTransactionsLoading, setIsTransactionsLoading] = useState(true)
+  const [isCreatingTransaction, setIsCreatingTransaction] = useState(false)
   const [currentTime, setCurrentTime] = useState(0)
   const [storageQuota, setStorageQuota] = useState(null)
   const [menuOpen, setMenuOpen] = useState(false)
   const [preferences, setPreferences] = useState(() => {
     try {
-      return { name: localStorage.getItem('documind-name') || 'My Library', compact: localStorage.getItem('documind-compact') === 'true' }
+      return {
+        name: localStorage.getItem('documind-name') || 'My Library',
+        compact: localStorage.getItem('documind-compact') === 'true',
+      }
     } catch {
       return { name: 'My Library', compact: false }
     }
@@ -108,10 +190,180 @@ function App() {
   const inputRef = useRef(null)
   const searchInputRef = useRef(null)
   const dragDepth = useRef(0)
+  const recoveryRedirect = useRef(isPasswordRecoveryRedirect())
+  const recoverySignOut = useRef(false)
   const [dragging, setDragging] = useState(false)
+  const currentUserId = currentUser?.id
+
+  useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) return undefined
+
+    let active = true
+    let authEventHandled = false
+
+    function applyAuthSession(event, session) {
+      const user = session?.user || null
+      setCurrentUser(user)
+      if (event === 'INITIAL_SESSION' || event === 'SIGNED_IN') {
+        setProfileLoading(Boolean(user))
+        setProfileError('')
+      } else if (!user) {
+        setProfileLoading(false)
+        setProfileError('')
+      }
+      setAuthReady(true)
+
+      if (user) {
+        if (event === 'PASSWORD_RECOVERY' || (event === 'INITIAL_SESSION' && recoveryRedirect.current)) {
+          recoveryRedirect.current = false
+          clearPasswordRecoveryRedirect()
+          setPage('reset-password')
+        } else if (event === 'INITIAL_SESSION' || event === 'SIGNED_IN') {
+          setProfile(null)
+          setDocuments([])
+          setTransactions([])
+          setIsLoading(true)
+          setIsTransactionsLoading(true)
+          setPage(getAuthenticatedPage())
+        }
+        return
+      }
+
+      setProfile(null)
+      setProfileLoading(false)
+      if (event === 'PASSWORD_RECOVERY' || (event === 'INITIAL_SESSION' && recoveryRedirect.current)) {
+        recoveryRedirect.current = false
+        clearPasswordRecoveryRedirect()
+        setPage('reset-password')
+      } else if (event === 'INITIAL_SESSION') {
+        setPage('landing')
+      }
+      if (event === 'SIGNED_OUT') {
+        setDocuments([])
+        setTransactions([])
+        setSelectedPlanId(null)
+        setSelectedDocument(null)
+        setActiveTransactionId(null)
+        setPreferences({ name: 'My Library', compact: false })
+        if (recoverySignOut.current) {
+          recoverySignOut.current = false
+          setAuthMode('login')
+          setAuthNotice('Your password has been updated. Sign in with your new password.')
+          setPage('auth')
+        } else {
+          setPage('landing')
+        }
+        try {
+          sessionStorage.removeItem('documind-selected-plan')
+        } catch (error) {
+          console.error('Could not clear the selected plan after sign-out:', error)
+          setToast({ type: 'error', text: 'The selected plan could not be cleared from this browser.' })
+        }
+      }
+    }
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      authEventHandled = true
+      if (active) applyAuthSession(event, session)
+    })
+
+    supabase.auth.getSession()
+      .then(({ data, error }) => {
+        if (error) throw error
+        if (active && !authEventHandled) applyAuthSession('INITIAL_SESSION', data.session)
+      })
+      .catch((error) => {
+        console.error('Could not restore the Supabase session:', error)
+        if (active && !authEventHandled) {
+          setCurrentUser(null)
+          setProfile(null)
+          setPage('landing')
+          setAuthReady(true)
+          setToast({ type: 'error', text: 'Could not restore your sign-in session. Please log in again.' })
+        }
+      })
+
+    return () => {
+      active = false
+      subscription.unsubscribe()
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!currentUserId || !supabase) return undefined
+    let active = true
+
+    supabase.from('profiles')
+      .select('id, full_name, email, role, active_plan, storage_limit_bytes, subscription_started_at, subscription_expires_at, created_at')
+      .eq('id', currentUserId)
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (error) throw error
+        if (!data) throw new Error('Your profile was not found. Check the Supabase signup trigger and profile RLS policy.')
+        if (!active) return
+
+        setProfile(data)
+        setProfileError('')
+        setPage(data.role === 'admin' ? 'admin' : getAuthenticatedPage())
+        let savedName = null
+        let savedCompact = null
+        try {
+          savedName = localStorage.getItem(`documind-name-${currentUserId}`)
+          savedCompact = localStorage.getItem(`documind-compact-${currentUserId}`)
+        } catch (storageError) {
+          console.error('Could not load local display preferences:', storageError)
+          setToast({ type: 'error', text: 'Local display preferences could not be loaded.' })
+        }
+        setPreferences((current) => ({
+          ...current,
+          name: savedName || data.full_name || current.name,
+          compact: savedCompact === null ? current.compact : savedCompact === 'true',
+        }))
+      })
+      .catch((error) => {
+        console.error('Could not load the Supabase profile:', error)
+        if (active) {
+          setProfile(null)
+          setProfileError(error.message || 'Could not load your Supabase profile.')
+          setToast({ type: 'error', text: error.message || 'Could not load your Supabase profile.' })
+        }
+      })
+      .finally(() => {
+        if (active) setProfileLoading(false)
+      })
+
+    return () => { active = false }
+  }, [currentUserId])
+
+  useEffect(() => {
+    if (!currentUserId || !supabase) return undefined
+    let active = true
+
+    async function refreshProfile() {
+      try {
+        const { data, error } = await supabase.from('profiles')
+          .select('id, full_name, email, role, active_plan, storage_limit_bytes, subscription_started_at, subscription_expires_at, created_at')
+          .eq('id', currentUserId)
+          .maybeSingle()
+        if (error) throw error
+        if (!data) throw new Error('Your profile was not found.')
+        if (active) setProfile(data)
+      } catch (error) {
+        console.error('Could not refresh the Supabase profile:', error)
+        if (active) setToast({ type: 'error', text: error.message || 'Could not refresh your Supabase profile.' })
+      }
+    }
+
+    window.addEventListener('focus', refreshProfile)
+    return () => {
+      active = false
+      window.removeEventListener('focus', refreshProfile)
+    }
+  }, [currentUserId])
 
   useEffect(() => {
     let active = true
+    if (!currentUserId) return undefined
     if (!navigator.storage?.estimate) return undefined
 
     navigator.storage.estimate()
@@ -121,11 +373,12 @@ function App() {
       .catch((error) => console.error('Could not estimate browser storage:', error))
 
     return () => { active = false }
-  }, [documents.length])
+  }, [currentUserId, documents.length])
 
   useEffect(() => {
+    if (!currentUserId) return undefined
     let active = true
-    getDocuments()
+    getDocuments(currentUserId)
       .then((items) => {
         if (active) {
           setCurrentTime(Date.now())
@@ -138,7 +391,40 @@ function App() {
       })
       .finally(() => active && setIsLoading(false))
     return () => { active = false }
-  }, [])
+  }, [currentUserId])
+
+  useEffect(() => {
+    if (!currentUserId) return undefined
+    let active = true
+    const loadTransactions = supabase
+      ? Promise.all([
+        supabase.from('transactions')
+        .select('id,user_id,plan_id,amount,status,payment_proof,payment_proof_uploaded_at,rejection_reason,created_at')
+        .eq('user_id', currentUserId)
+        .order('created_at', { ascending: false })
+        .then(({ data, error }) => {
+          if (error) throw error
+          return (data || []).map(mapSupabaseTransaction)
+        }),
+        getTransactions(currentUserId),
+      ]).then(([serverTransactions, localTransactions]) => [
+        ...serverTransactions,
+        ...localTransactions
+          .filter((local) => !serverTransactions.some((server) => server.id === local.id))
+          .map((local) => ({ ...local, isServerManaged: false })),
+      ])
+      : getTransactions(currentUserId)
+    loadTransactions
+      .then((items) => {
+        if (active) setTransactions(items.sort((a, b) => b.createdAt.localeCompare(a.createdAt)))
+      })
+      .catch((error) => {
+        console.error('Could not load transaction history:', error)
+        if (active) setToast({ type: 'error', text: error.message || 'Could not load transaction history.' })
+      })
+      .finally(() => active && setIsTransactionsLoading(false))
+    return () => { active = false }
+  }, [currentUserId])
 
   useEffect(() => {
     if (!toast) return undefined
@@ -183,6 +469,110 @@ function App() {
   const totalSize = documents.reduce((total, item) => total + item.size, 0)
   const storagePercent = storageQuota ? Math.min(100, totalSize / storageQuota * 100) : null
   const maxCategoryCount = Math.max(1, ...categoryCounts.map((item) => item.count))
+  const selectedPlan = STORAGE_PLANS.find((plan) => plan.id === selectedPlanId)
+  const activeTransaction = transactions.find((item) => item.id === activeTransactionId)
+  const activePlan = STORAGE_PLANS.find((plan) => plan.id === profile?.active_plan) || STORAGE_PLANS[0]
+  const accountName = profile?.full_name || currentUser?.user_metadata?.full_name || currentUser?.email?.split('@')[0] || preferences.name
+  const accountEmail = profile?.email || currentUser?.email || ''
+
+  function persistSelectedPlan(planId) {
+    setSelectedPlanId(planId)
+    try {
+      if (planId) sessionStorage.setItem('documind-selected-plan', planId)
+      else sessionStorage.removeItem('documind-selected-plan')
+    } catch (error) {
+      console.error('Could not preserve the selected plan for this session:', error)
+      setToast({ type: 'error', text: 'Your plan selection could not be saved for a page refresh.' })
+    }
+  }
+
+  function openAuth(mode) {
+    if (!selectedPlanId) persistSelectedPlan('free')
+    setAuthMode(mode)
+    setPage('auth')
+  }
+
+  function choosePublicPlan(plan) {
+    persistSelectedPlan(plan.id)
+    if (currentUser) {
+      setPage(plan.id === 'free' ? 'dashboard' : 'checkout')
+      return
+    }
+    setAuthMode('register')
+    setPage('auth')
+  }
+
+  async function signOut() {
+    if (!supabase) {
+      setToast({ type: 'error', text: 'Supabase is not configured, so sign-out is unavailable.' })
+      return
+    }
+
+    const { error } = await supabase.auth.signOut()
+    if (error) {
+      console.error('Could not sign out from Supabase:', error)
+      setToast({ type: 'error', text: error.message || 'Could not sign out. Please try again.' })
+      return
+    }
+
+    try {
+      sessionStorage.removeItem('documind-selected-plan')
+    } catch (error) {
+      console.error('Could not clear the selected plan after sign-out:', error)
+      setToast({ type: 'error', text: 'The selected plan could not be cleared from this browser.' })
+    }
+  }
+
+  async function returnToLoginFromRecovery() {
+    clearPasswordRecoveryRedirect()
+    setAuthMode('login')
+    if (currentUser && supabase) {
+      try {
+        const { error } = await supabase.auth.signOut()
+        if (error) throw error
+      } catch (error) {
+        console.error('Could not leave the password recovery session:', error)
+        setToast({ type: 'error', text: 'Could not leave the recovery session. Please try again.' })
+        return
+      }
+    }
+    setPage('auth')
+  }
+
+  async function updatePassword(password) {
+    if (!supabase) {
+      return { success: false, message: 'Password reset is unavailable because Supabase is not configured.' }
+    }
+
+    const { error } = await supabase.auth.updateUser({ password })
+    if (error) {
+      console.error('Could not update the password:', error)
+      const message = error.message?.toLowerCase() || ''
+      return {
+        success: false,
+        message: message.includes('weak password') || message.includes('password should be at least')
+          ? 'Choose a stronger password that meets the Supabase password requirements.'
+          : 'The password could not be updated. The reset link may have expired; request a new one and try again.',
+      }
+    }
+
+    recoverySignOut.current = true
+    try {
+      const { error: signOutError } = await supabase.auth.signOut()
+      if (signOutError) throw signOutError
+    } catch (signOutError) {
+      recoverySignOut.current = false
+      console.error('Password updated but sign-out failed:', signOutError)
+      setPage('settings')
+      setToast({ type: 'error', text: 'Your password was updated. Sign out from Settings, then log in with your new password.' })
+      return {
+        success: false,
+        message: 'Your password was updated, but automatic sign-out failed. Use Settings to sign out, then log in with your new password.',
+      }
+    }
+
+    return { success: true }
+  }
 
   function navigate(target) {
     setPage(target)
@@ -194,11 +584,18 @@ function App() {
 
   async function addFiles(fileList) {
     const files = Array.from(fileList || [])
-    if (!files.length) return
+    if (!files.length || busy) return
     const supported = files.filter((file) => /\.(pdf|docx|txt)$/i.test(file.name))
     const unsupportedCount = files.length - supported.length
     if (!supported.length) {
       setToast({ type: 'error', text: 'Choose a PDF, DOCX, or TXT file to upload.' })
+      return
+    }
+    const storageLimit = Number(profile?.storage_limit_bytes) || 5 * 1024 ** 3
+    const selectedSize = supported.reduce((total, file) => total + file.size, 0)
+    if (totalSize + selectedSize > storageLimit) {
+      setToast({ type: 'error', text: `These files exceed your ${activePlan.capacity} GB storage quota. Free up space or upgrade your plan before uploading.` })
+      if (inputRef.current) inputRef.current.value = ''
       return
     }
 
@@ -220,7 +617,7 @@ function App() {
           content,
           file,
         }
-        await saveDocument(document)
+        await saveDocument(document, currentUser.id)
         newDocuments.push(document)
         added += 1
       } catch (error) {
@@ -243,7 +640,7 @@ function App() {
 
   async function deleteDocument(document) {
     try {
-      await removeDocument(document.id)
+      await removeDocument(document.id, currentUser.id)
       setDocuments((current) => current.filter((item) => item.id !== document.id))
       if (selectedDocument?.id === document.id) setSelectedDocument(null)
       setToast({ type: 'success', text: 'Document deleted from this device.' })
@@ -270,7 +667,8 @@ function App() {
     const next = { ...preferences, [key]: value }
     setPreferences(next)
     try {
-      localStorage.setItem(key === 'name' ? 'documind-name' : 'documind-compact', String(value))
+      const storageKey = currentUser ? `documind-${key}-${currentUser.id}` : `documind-${key}`
+      localStorage.setItem(storageKey, String(value))
     } catch (error) {
       console.error('Could not save the display preference:', error)
       setToast({ type: 'error', text: 'Your preference could not be saved in this browser.' })
@@ -291,6 +689,128 @@ function App() {
     setSelectedDocument(null)
   }
 
+  function choosePlan(plan) {
+    if (plan.id === 'free') return
+    persistSelectedPlan(plan.id)
+    setPage('checkout')
+    setSelectedDocument(null)
+  }
+
+  async function createPaymentTransaction(plan) {
+    if (!currentUser || !plan || plan.id === 'free' || isCreatingTransaction) return
+    setIsCreatingTransaction(true)
+    try {
+      let transaction
+      if (supabase) {
+        const { data, error } = await supabase.from('transactions')
+          .insert({ user_id: currentUser.id, plan_id: plan.id, amount: plan.price })
+          .select('id,user_id,plan_id,amount,status,payment_proof,payment_proof_uploaded_at,rejection_reason,created_at')
+          .single()
+        if (error) throw error
+        transaction = mapSupabaseTransaction(data)
+      } else {
+        transaction = {
+          id: window.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+          planId: plan.id,
+          planName: plan.name,
+          capacity: plan.capacity,
+          amount: plan.price,
+          status: 'Pending',
+          userId: currentUser.id,
+          createdAt: new Date().toISOString(),
+          proof: null,
+          proofName: null,
+          proofSubmittedAt: null,
+          isServerManaged: false,
+        }
+        await saveTransaction(transaction)
+      }
+      setTransactions((current) => [transaction, ...current])
+      setActiveTransactionId(transaction.id)
+      persistSelectedPlan(null)
+      setPage('payment')
+    } catch (error) {
+      console.error('Could not create the payment transaction:', error)
+      setToast({ type: 'error', text: error.message || 'The order could not be created. Please try again.' })
+    } finally {
+      setIsCreatingTransaction(false)
+    }
+  }
+
+  async function confirmCheckout() {
+    if (!currentUser) {
+      openAuth('register')
+      return
+    }
+    await createPaymentTransaction(selectedPlan)
+  }
+
+  async function retryTransaction(transaction) {
+    const plan = STORAGE_PLANS.find((item) => item.id === transaction.planId)
+    if (!plan) {
+      setToast({ type: 'error', text: 'This plan is no longer available. Choose another plan to continue.' })
+      return
+    }
+    await createPaymentTransaction(plan)
+  }
+
+  async function submitPaymentProof(file) {
+    if (!activeTransaction || activeTransaction.status !== 'Pending' || !file) return false
+
+    const updatedTransaction = {
+      ...activeTransaction,
+      proof: file,
+      proofName: file.name,
+      proofSubmittedAt: new Date().toISOString(),
+    }
+
+    try {
+      if (supabase) {
+        const safeFileName = file.name.replace(/[^\w.-]+/g, '_').slice(-100) || 'payment-proof'
+        const proofId = window.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`
+        const proofPath = `${currentUser.id}/${activeTransaction.id}/${proofId}-${safeFileName}`
+        const { error: uploadError } = await supabase.storage
+          .from('payment-proofs')
+          .upload(proofPath, file, { contentType: file.type, upsert: false })
+        if (uploadError) throw uploadError
+
+        const { data, error: updateError } = await supabase.from('transactions')
+          .update({ payment_proof: proofPath })
+          .eq('id', activeTransaction.id)
+          .eq('user_id', currentUser.id)
+          .eq('status', 'pending')
+          .select('id,user_id,plan_id,amount,status,payment_proof,payment_proof_uploaded_at,rejection_reason,created_at')
+          .maybeSingle()
+        if (updateError || !data) {
+          const { error: removeError } = await supabase.storage.from('payment-proofs').remove([proofPath])
+          if (removeError) console.error('Could not remove the unused payment proof:', removeError)
+          if (updateError) throw updateError
+          throw new Error('This transaction is no longer pending. Refresh your transaction history.')
+        }
+        const savedTransaction = mapSupabaseTransaction(data)
+        setTransactions((current) => current.map((item) => item.id === savedTransaction.id ? savedTransaction : item))
+        setToast({ type: 'success', text: 'Payment proof submitted. The transaction remains Pending until Admin verification.' })
+        return true
+      }
+
+      await saveTransaction(updatedTransaction)
+      setTransactions((current) => current.map((item) => item.id === updatedTransaction.id ? updatedTransaction : item))
+      setToast({ type: 'success', text: 'Proof saved in this browser. The transaction remains Pending until admin verification.' })
+      return true
+    } catch (error) {
+      console.error('Could not submit the payment proof:', error)
+      setToast({ type: 'error', text: error.message || 'The proof could not be submitted. Please try again.' })
+      return false
+    }
+  }
+
+  function viewTransaction(transaction) {
+    if (transaction.status === 'Pending' && transaction.isServerManaged) {
+      setActiveTransactionId(transaction.id)
+      setPage('payment')
+    }
+  }
+
   const titleMap = {
     dashboard: ['Good morning,', 'Your workspace'],
     documents: ['Your library', 'My documents'],
@@ -298,6 +818,64 @@ function App() {
     search: ['Find what you need', 'Smart search'],
     categories: ['A place for everything', 'Categories'],
     settings: ['Make it yours', 'Settings'],
+    premium: ['Choose your storage', 'Premium Storage'],
+    checkout: ['Review your order', 'Checkout'],
+    payment: ['Complete your payment', 'QRIS payment'],
+    transactions: ['Your orders', 'Transactions'],
+  }
+
+  const publicProps = {
+    onChoosePlan: choosePublicPlan,
+    onOpenAuth: openAuth,
+    onViewPlans: () => setPage('plans'),
+    onReturnHome: () => setPage('landing'),
+  }
+
+  if (!authReady) {
+    return <main className="auth-loading" role="status">Checking your Supabase session…</main>
+  }
+
+  if (page === 'reset-password') {
+    return <ResetPasswordPage
+      hasSession={Boolean(currentUser)}
+      onUpdatePassword={updatePassword}
+      onBackToLogin={returnToLoginFromRecovery}
+    />
+  }
+
+  if (currentUser && profileLoading) {
+    return <main className="auth-loading" role="status">Loading your secure account profile…</main>
+  }
+
+  if (currentUser && profileError) {
+    return <main className="auth-loading" role="alert">
+      <p>Your account profile could not be verified: {profileError}</p>
+      <button className="button button-secondary" type="button" onClick={signOut}>Sign out</button>
+    </main>
+  }
+
+  if (currentUser && profile?.role === 'admin') {
+    return <AdminDashboard supabase={supabase} profile={profile} email={currentUser.email} onLogout={signOut} />
+  }
+
+  if (!currentUser) {
+    if (page === 'auth') {
+      return <AuthPage
+        mode={authMode}
+        selectedPlan={selectedPlan}
+        notice={authNotice}
+        onClearNotice={() => setAuthNotice('')}
+        onModeChange={(mode) => {
+          setAuthNotice('')
+          setAuthMode(mode)
+        }}
+        onForgotPassword={() => setPage('forgot-password')}
+        onBack={() => setPage('plans')}
+      />
+    }
+    if (page === 'forgot-password') return <ForgotPasswordPage onBackToLogin={() => setPage('auth')} />
+    if (page === 'plans') return <PlansPage {...publicProps} />
+    return <LandingPage {...publicProps} />
   }
 
   return (
@@ -316,10 +894,14 @@ function App() {
           <span className="brand-name">docu<span>mind</span></span>
         </button>
         <div className="workspace-switcher">
-          <span className="workspace-avatar">A</span>
-          <span className="workspace-copy"><strong>Local library</strong><small>Saved on this device</small></span>
+          <span className="workspace-avatar">{accountName.trim().charAt(0).toUpperCase() || 'U'}</span>
+          <span className="workspace-copy"><strong>{accountName}</strong><small>{accountEmail || 'Supabase account'}</small></span>
         </div>
         <p className="sidebar-label">WORKSPACE</p>
+        <label className="sidebar-search">
+          <Icon name="search" size={18} />
+          <input ref={searchInputRef} type="search" value={page === 'search' ? query : ''} onChange={(event) => openSearch(event.target.value)} onFocus={() => { if (page !== 'search') openSearch('') }} placeholder="Search your documents..." aria-label="Search your documents" />
+        </label>
         <nav className="main-nav" aria-label="Main navigation">
           {NAV_ITEMS.map((item) => (
             <button type="button" key={item.id} className={`nav-item${page === item.id || (page === 'detail' && item.id === 'documents') ? ' active' : ''}`} onClick={() => item.id === 'upload' ? (navigate('upload'), inputRef.current?.click()) : navigate(item.id)}>
@@ -328,18 +910,16 @@ function App() {
             </button>
           ))}
         </nav>
-        <div className="sidebar-category-heading"><p className="sidebar-label">YOUR CATEGORIES</p><button type="button" aria-label="View all categories" onClick={() => navigate('categories')}><Icon name="plus" size={16} /></button></div>
-        <div className="sidebar-categories">
-          {categoryCounts.map(({ name, count }) => <button key={name} type="button" className={`category-link${activeCategory === name && page === 'documents' ? ' selected' : ''}`} onClick={() => showDocuments(name)}><span className={`category-dot ${name.toLowerCase()}`} /><span>{name}</span><small>{count}</small></button>)}
-        </div>
-        <div className="sidebar-spacer" />
         <div className="storage-card">
-          <div className="storage-heading"><Icon name="cloud" size={17} /><span>Local storage</span>          <span className="storage-percent">{storagePercent === null ? '—' : `${Math.round(storagePercent)}%`}</span></div>
+          <div className="storage-heading"><Icon name="cloud" size={17} /><span>Local storage</span><span className="storage-percent">{storagePercent === null ? '—' : `${Math.round(storagePercent)}%`}</span></div>
           <div className="storage-track"><span style={{ width: `${storagePercent === null ? 0 : Math.min(100, Math.max(totalSize ? 0.5 : 0, storagePercent))}%` }} /></div>
           <p>{formatBytes(totalSize)} used <span>· stored on this device</span></p>
         </div>
+        <p className="sidebar-label account-label">ACCOUNT / PREFERENCES</p>
+        <button className={`nav-item${page === 'premium' || page === 'transactions' ? ' active' : ''}`} type="button" onClick={() => navigate('premium')}><Icon name="cloud" size={19} /><span>Premium Storage</span></button>
         <button className={`nav-item settings-link${page === 'settings' ? ' active' : ''}`} type="button" onClick={() => navigate('settings')}><Icon name="settings" size={19} /><span>Settings</span></button>
-        <button className="profile-button" type="button" onClick={() => navigate('settings')}><span className="profile-avatar">{preferences.name.trim().charAt(0).toUpperCase() || 'A'}</span>        <span className="profile-copy"><strong>{preferences.name}</strong><small>Local workspace</small></span></button>
+        <div className="sidebar-spacer" />
+        <button className="profile-button" type="button" onClick={() => navigate('settings')}><span className="profile-avatar">{accountName.trim().charAt(0).toUpperCase() || 'U'}</span><span className="profile-copy"><strong>{accountName}</strong><small>{accountEmail || 'Supabase account'}</small></span></button>
       </aside>
 
       <main className="main-area">
@@ -347,15 +927,14 @@ function App() {
           <button type="button" className="mobile-menu icon-button" aria-label="Open navigation menu" onClick={() => setMenuOpen((open) => !open)}><Icon name="menu" /></button>
           <div className="breadcrumbs"><span>Workspace</span><Icon name="chevron" size={15} /><strong>{page === 'detail' ? 'Document details' : titleMap[page]?.[1] || 'Dashboard'}</strong></div>
           <div className="topbar-actions">
-            <label className="top-search"><Icon name="search" size={17} /><input ref={searchInputRef} aria-label="Search your documents" placeholder="Search anything..." value={page === 'search' ? query : ''} onChange={(event) => openSearch(event.target.value)} onFocus={() => { if (page !== 'search') openSearch() }} /><kbd>⌘ K</kbd></label>
-            <button type="button" className="icon-button notification-button" aria-label="Notifications" onClick={() => setToast({ type: 'success', text: 'You’re all caught up — there are no new notifications.' })}><Icon name="bell" size={19} /></button>
-            <button type="button" className="top-avatar" onClick={() => navigate('settings')} aria-label="Open account settings">{preferences.name.trim().charAt(0).toUpperCase() || 'A'}</button>
+            <button type="button" className="icon-button notification-button" aria-label="Notifications" onClick={() => setToast({ type: 'success', text: 'Server notifications are not connected in this browser demo.' })}><Icon name="bell" size={19} /></button>
+            <button type="button" className="top-avatar" onClick={() => navigate('settings')} aria-label="Open account settings">{preferences.name.trim().charAt(0).toUpperCase() || 'U'}</button>
           </div>
         </header>
 
         <div className="page-content">
           <div className="page-heading">
-            <div><p className="eyebrow">{titleMap[page]?.[1] || 'Document details'}</p><h1>{page === 'dashboard' ? <>{titleMap.dashboard[0]} <span>{preferences.name === 'My Library' ? 'there' : preferences.name.split(' ')[0]} <span className="wave">✦</span></span></> : page === 'detail' ? 'Document details' : titleMap[page]?.[0]}</h1>
+            <div><p className="eyebrow">{titleMap[page]?.[1] || 'Document details'}</p><h1>{page === 'dashboard' ? <>{titleMap.dashboard[0]} <span>{accountName === 'My Library' ? 'there' : accountName.split(' ')[0]} <span className="wave">✦</span></span></> : page === 'detail' ? 'Document details' : titleMap[page]?.[0]}</h1>
               {page === 'dashboard' && <p className="page-subtitle">Your documents, organized intelligently.</p>}
               {page === 'documents' && <p className="page-subtitle">Everything you’ve uploaded, all in one place.</p>}
               {page === 'upload' && <p className="page-subtitle">Add files to your personal, on-device library.</p>}
@@ -363,7 +942,7 @@ function App() {
               {page === 'categories' && <p className="page-subtitle">Your files are sorted into helpful groups automatically.</p>}
               {page === 'settings' && <p className="page-subtitle">A few small things to make this space feel like yours.</p>}
             </div>
-            {page !== 'upload' && page !== 'settings' && <button className="button button-primary heading-action" type="button" onClick={() => { navigate('upload'); inputRef.current?.click() }}><Icon name="plus" size={17} /> Upload documents</button>}
+            {!['upload', 'settings', 'premium', 'checkout', 'payment', 'transactions'].includes(page) && <button className="button button-primary heading-action" type="button" onClick={() => { navigate('upload'); inputRef.current?.click() }}><Icon name="plus" size={17} /> Upload documents</button>}
           </div>
 
           {page === 'dashboard' && <Dashboard documents={documents} totalSize={totalSize} categoryCounts={categoryCounts} maxCategoryCount={maxCategoryCount} currentTime={currentTime} isLoading={isLoading} onUpload={() => { navigate('upload'); inputRef.current?.click() }} onShowDocuments={() => showDocuments()} onOpen={setSelectedDocument} />}
@@ -371,7 +950,11 @@ function App() {
           {page === 'upload' && <UploadView busy={busy} onChoose={() => inputRef.current?.click()} />}
           {page === 'search' && <SearchView query={query} setQuery={setQuery} documents={filteredDocuments} isLoading={isLoading} onOpen={setSelectedDocument} onDownload={downloadDocument} onDelete={deleteDocument} />}
           {page === 'categories' && <CategoriesView categoryCounts={categoryCounts} maxCount={maxCategoryCount} onSelect={showDocuments} />}
-          {page === 'settings' && <SettingsView preferences={preferences} onChange={updatePreference} />}
+          {page === 'settings' && <SettingsView preferences={preferences} profile={profile} accountName={accountName} accountEmail={accountEmail} onChange={updatePreference} onSignOut={signOut} />}
+          {page === 'premium' && <PremiumStorageView plans={STORAGE_PLANS} activePlan={activePlan} profile={profile} onChoosePlan={choosePlan} onViewTransactions={() => navigate('transactions')} />}
+          {page === 'checkout' && (selectedPlan ? <CheckoutView plan={selectedPlan} busy={isCreatingTransaction} configured={isSupabaseConfigured} onBack={() => setPage('premium')} onConfirm={confirmCheckout} /> : <EmptyState icon="cloud" title="Choose a storage plan" description="Select a Premium Storage plan before checking out." action="View plans" onAction={() => setPage('premium')} />)}
+          {page === 'payment' && (activeTransaction ? <PaymentView key={activeTransaction.id} transaction={activeTransaction} qrisImageUrl={QRIS_IMAGE_URL} configured={isSupabaseConfigured} onSubmitProof={submitPaymentProof} onViewTransactions={() => setPage('transactions')} /> : <EmptyState icon="file" title="Transaction not found" description="Choose a transaction from your history to view its payment details." action="View transactions" onAction={() => setPage('transactions')} />)}
+          {page === 'transactions' && <TransactionsView transactions={transactions} loading={isTransactionsLoading} onViewTransaction={viewTransaction} onResubmit={retryTransaction} onBack={() => navigate('premium')} />}
           {selectedDocument && <DocumentDetails document={selectedDocument} onClose={() => setSelectedDocument(null)} onDownload={downloadDocument} onDelete={deleteDocument} />}
           {page === 'detail' && !selectedDocument && <EmptyState icon="file" title="No document selected" description="Choose a document from your library to see its details." action="Browse documents" onAction={() => showDocuments()} />}
         </div>
@@ -381,6 +964,314 @@ function App() {
       {toast && <div role="status" className={`toast toast-${toast.type}`}><span className="toast-icon"><Icon name={toast.type === 'success' ? 'check' : 'close'} size={17} /></span><span>{toast.text}</span><button type="button" aria-label="Dismiss notification" onClick={() => setToast(null)}><Icon name="close" size={16} /></button></div>}
     </div>
   )
+}
+
+function PublicHeader({ onOpenAuth, onViewPlans, onReturnHome, showNav = true }) {
+  return <header className="public-header">
+    <button className="brand public-brand" type="button" onClick={onReturnHome} aria-label="DocuMind home">
+      <span className="brand-mark"><Icon name="fileText" size={21} strokeWidth={2} /></span>
+      <span className="brand-name">docu<span>mind</span></span>
+    </button>
+    {showNav && <nav className="public-nav" aria-label="Main navigation">
+      <a href="#features">Features</a>
+      <button type="button" onClick={onViewPlans}>Pricing</button>
+    </nav>}
+    <div className="public-header-actions">
+      <button className="public-login-link" type="button" onClick={() => onOpenAuth('login')}>Log in</button>
+      <button className="button button-primary" type="button" onClick={() => onOpenAuth('register')}>Get started</button>
+    </div>
+  </header>
+}
+
+function PublicFooter({ onReturnHome, onViewPlans }) {
+  return <footer className="public-footer">
+    <button className="brand public-brand" type="button" onClick={onReturnHome}>
+      <span className="brand-mark"><Icon name="fileText" size={19} strokeWidth={2} /></span>
+      <span className="brand-name">docu<span>mind</span></span>
+    </button>
+    <span>Thoughtful organization for your documents.</span>
+    <button type="button" onClick={onViewPlans}>View plans</button>
+  </footer>
+}
+
+function LandingPage({ onChoosePlan, onOpenAuth, onViewPlans, onReturnHome }) {
+  return <div className="public-page">
+    <PublicHeader onOpenAuth={onOpenAuth} onViewPlans={onViewPlans} onReturnHome={onReturnHome} showNav={false} />
+    <main>
+      <section className="landing-hero">
+        <div className="landing-hero-copy">
+          <span className="public-eyebrow"><Icon name="spark" size={15} /> A calmer way to manage files</span>
+          <h1>Your Documents,<br /><span>Organized Intelligently.</span></h1>
+          <p>DocuMind is an AI-Powered Cloud File Organizer concept that helps you find, sort, and manage important documents in one thoughtful workspace.</p>
+          <div className="landing-actions">
+            <button className="button button-primary" type="button" onClick={() => onChoosePlan(STORAGE_PLANS[0])}>Get started <Icon name="chevron" size={16} /></button>
+            <button className="button button-secondary" type="button" onClick={onViewPlans}>View plans</button>
+          </div>
+          <div className="landing-hero-note"><Icon name="shield" size={15} /> Browser demo · files stay on this device</div>
+        </div>
+        <div className="landing-hero-art" aria-hidden="true">
+          <div className="landing-art-glow" />
+          <div className="landing-art-card"><span className="landing-art-icon blue"><Icon name="pdf" size={24} /></span><span><strong>Research notes.pdf</strong><small>Academic · 2.4 MB</small></span><Icon name="check" size={18} /></div>
+          <div className="landing-art-card second"><span className="landing-art-icon purple"><Icon name="word" size={24} /></span><span><strong>Project brief.docx</strong><small>Work · 840 KB</small></span><Icon name="check" size={18} /></div>
+          <div className="landing-art-search"><Icon name="search" size={17} /><span>Find a document...</span><kbd>⌘ K</kbd></div>
+          <span className="landing-art-spark"><Icon name="spark" size={22} /></span>
+        </div>
+      </section>
+
+      <section className="public-section problem-section">
+        <div className="section-heading"><span className="public-eyebrow">LESS CHAOS, MORE CLARITY</span><h2>Your files deserve<br />a better home.</h2><p>Important documents get buried across folders and devices. DocuMind brings a little order to the everyday.</p></div>
+        <div className="problem-points"><article><span>01</span><div><h3>Stop hunting for files</h3><p>Search your library by document name and supported text content.</p></div></article><article><span>02</span><div><h3>Make organization effortless</h3><p>Keep your documents grouped into familiar categories.</p></div></article><article><span>03</span><div><h3>Know what you’re using</h3><p>See your local file usage and compare storage plan capacities.</p></div></article></div>
+      </section>
+
+      <section className="public-section feature-section" id="features">
+        <div className="section-heading"><span className="public-eyebrow">A SPACE THAT WORKS FOR YOU</span><h2>Everything in its<br />right place.</h2><p>Simple tools to make a growing document library feel manageable.</p></div>
+        <div className="public-feature-grid">
+          <article><span className="public-feature-icon blue"><Icon name="folder" size={21} /></span><h3>Document Organizer</h3><p>Upload files, browse your library, and keep key document details close by.</p></article>
+          <article><span className="public-feature-icon purple"><Icon name="search" size={21} /></span><h3>Smart Search</h3><p>Find documents by filename, category, and text extracted from TXT files.</p></article>
+          <article><span className="public-feature-icon green"><Icon name="grid" size={21} /></span><h3>Categories</h3><p>Browse documents grouped into clear, useful categories.</p></article>
+          <article><span className="public-feature-icon orange"><Icon name="cloud" size={21} /></span><h3>Storage Management</h3><p>Track browser storage usage and compare plans by capacity.</p></article>
+        </div>
+        <p className="public-disclaimer"><Icon name="shield" size={15} /> Product capabilities shown here are a frontend demo. AI services and cloud storage are not connected.</p>
+      </section>
+
+      <section className="public-section advantage-section">
+        <div><span className="public-eyebrow">DESIGNED TO FEEL SIMPLE</span><h2>Less friction.<br /><span>More focus.</span></h2></div>
+        <div className="advantage-list"><p><Icon name="check" size={17} /> Clean, distraction-free workspace</p><p><Icon name="check" size={17} /> Plans differ by storage capacity only</p><p><Icon name="check" size={17} /> Your local files remain in your browser</p><p><Icon name="check" size={17} /> No automatic Premium activation</p></div>
+      </section>
+
+      <section className="public-section landing-pricing" id="pricing">
+        <div className="section-heading centered"><span className="public-eyebrow">PICK YOUR SPACE</span><h2>Room for every library.</h2><p>Every plan includes the same document management features. Only storage capacity changes.</p></div>
+        <PricingGrid onChoosePlan={onChoosePlan} />
+        <p className="public-disclaimer"><Icon name="shield" size={15} /> Checkout is a local demonstration; payment verification and cloud capacity require backend integration.</p>
+      </section>
+    </main>
+    <PublicFooter onReturnHome={onReturnHome} onViewPlans={onViewPlans} />
+  </div>
+}
+
+function PlansPage({ onChoosePlan, onOpenAuth, onViewPlans, onReturnHome }) {
+  return <div className="public-page public-plans-page">
+    <PublicHeader onOpenAuth={onOpenAuth} onViewPlans={onViewPlans} onReturnHome={onReturnHome} />
+    <main className="plans-main">
+      <div className="section-heading centered"><span className="public-eyebrow">DOCUMIND PLANS</span><h1>Choose the space you need.</h1><p>Every plan includes the same document management features. Choose a capacity that fits your library.</p></div>
+      <PricingGrid onChoosePlan={onChoosePlan} />
+      <p className="public-disclaimer"><Icon name="shield" size={15} /> Premium checkout is a local demonstration. Payment verification and cloud capacity are not connected.</p>
+    </main>
+    <PublicFooter onReturnHome={onReturnHome} onViewPlans={onViewPlans} />
+  </div>
+}
+
+function PricingGrid({ onChoosePlan }) {
+  return <div className="public-plan-grid">
+    {STORAGE_PLANS.map((plan) => <article className={`public-plan-card${plan.id === 'pro' ? ' recommended' : ''}`} key={plan.id}>
+      {plan.id === 'pro' && <span className="public-plan-tag">MOST SPACE</span>}
+      <p className="public-plan-name">{plan.name}</p>
+      <p className="public-plan-capacity">{plan.capacity}<span> GB</span></p>
+      <p className="public-plan-price">{plan.price ? <>{formatCurrency(plan.price)}<span> / month</span></> : 'Free'}</p>
+      <p className="public-plan-description">{plan.id === 'free' ? 'A simple place to get started.' : 'More room for your growing library.'}</p>
+      <div className="public-plan-feature"><Icon name="check" size={16} /> {plan.capacity} GB storage</div>
+      <div className="public-plan-feature"><Icon name="check" size={16} /> All document management features</div>
+      <button className={`button ${plan.id === 'pro' ? 'button-primary' : 'button-secondary'}`} type="button" onClick={() => onChoosePlan(plan)}>{plan.price ? 'Choose plan' : 'Choose Free'}</button>
+    </article>)}
+  </div>
+}
+
+function ForgotPasswordPage({ onBackToLogin }) {
+  const [email, setEmail] = useState('')
+  const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  async function submit(event) {
+    event.preventDefault()
+    if (busy) return
+    setBusy(true)
+    setError('')
+    setSuccess('')
+    try {
+      if (!supabase) throw new Error('Supabase is not configured.')
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: `${window.location.origin}/?auth=recovery`,
+      })
+      if (resetError) throw resetError
+      setSuccess('If an account exists for this email, you will receive a password reset link shortly.')
+    } catch (resetError) {
+      console.error('Could not request a password reset:', resetError)
+      setError('We could not process the reset request right now. Check your connection and try again.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return <div className="auth-page">
+    <header className="auth-header">
+      <span className="brand public-brand"><span className="brand-mark"><Icon name="fileText" size={21} strokeWidth={2} /></span><span className="brand-name">docu<span>mind</span></span></span>
+      <button type="button" className="public-login-link" onClick={onBackToLogin}>Back to login</button>
+    </header>
+    <main className="auth-main">
+      <section className="auth-card">
+        <span className="auth-card-icon"><Icon name="shield" size={22} /></span>
+        <p className="public-eyebrow">ACCOUNT RECOVERY</p>
+        <h1>Forgot your password?</h1>
+        <p className="auth-intro">Enter the email address associated with your account. We’ll send instructions if an account matches.</p>
+        <form className="auth-form recovery-form" onSubmit={submit}>
+          <label>Email address<input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" required /></label>
+          {error && <p className="auth-error" role="alert">{error}</p>}
+          {success && <p className="auth-success" role="status">{success}</p>}
+          <button className="button button-primary" type="submit" disabled={busy}>{busy ? 'Please wait…' : 'Send reset link'}</button>
+        </form>
+        <p className="auth-switch"><button type="button" onClick={onBackToLogin}>Return to login</button></p>
+      </section>
+    </main>
+  </div>
+}
+
+function ResetPasswordPage({ hasSession, onUpdatePassword, onBackToLogin }) {
+  const [password, setPassword] = useState('')
+  const [confirmation, setConfirmation] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  async function submit(event) {
+    event.preventDefault()
+    if (busy) return
+    setError('')
+
+    if (!hasSession) {
+      setError('This reset link is invalid or has expired. Request a new reset email and open its latest link.')
+      return
+    }
+    if (password !== confirmation) {
+      setError('The passwords do not match.')
+      return
+    }
+
+    setBusy(true)
+    try {
+      const result = await onUpdatePassword(password)
+      if (!result.success) setError(result.message)
+    } catch (resetError) {
+      console.error('Could not complete the password reset:', resetError)
+      setError('The password could not be updated. Request a new reset link and try again.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return <div className="auth-page">
+    <header className="auth-header">
+      <span className="brand public-brand"><span className="brand-mark"><Icon name="fileText" size={21} strokeWidth={2} /></span><span className="brand-name">docu<span>mind</span></span></span>
+      <button type="button" className="public-login-link" onClick={onBackToLogin}>Back to login</button>
+    </header>
+    <main className="auth-main">
+      <section className="auth-card">
+        <span className="auth-card-icon"><Icon name="shield" size={22} /></span>
+        <p className="public-eyebrow">SECURE YOUR ACCOUNT</p>
+        <h1>Set a new password</h1>
+        <p className="auth-intro">Choose a new password for your DocuMind account.</p>
+        <form className="auth-form recovery-form" onSubmit={submit}>
+          <label>New password<input type="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="At least 8 characters" minLength={8} required disabled={!hasSession} /></label>
+          <label>Confirm new password<input type="password" autoComplete="new-password" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} placeholder="Enter your new password again" minLength={8} required disabled={!hasSession} /></label>
+          {error && <p className="auth-error" role="alert">{error}</p>}
+          <button className="button button-primary" type="submit" disabled={busy || !hasSession}>{busy ? 'Updating…' : 'Update password'}</button>
+        </form>
+        {!hasSession && <p className="auth-error recovery-expired" role="status">Open the password reset link from your email to continue.</p>}
+      </section>
+    </main>
+  </div>
+}
+
+function AuthPage({ mode, selectedPlan, notice, onClearNotice, onModeChange, onForgotPassword, onBack }) {
+  const [name, setName] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
+  const [busy, setBusy] = useState(false)
+  const isRegister = mode === 'register'
+  const plan = selectedPlan || STORAGE_PLANS[0]
+
+  async function submit(event) {
+    event.preventDefault()
+    if (busy) return
+    setBusy(true)
+    setError('')
+    setSuccess('')
+    onClearNotice()
+    try {
+      if (!isSupabaseConfigured || !supabase) {
+        throw new Error('Supabase is not configured. Check VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in the project .env file.')
+      }
+
+      if (isRegister) {
+        const { data, error: signUpError } = await supabase.auth.signUp({
+          email: email.trim(),
+          password,
+          options: { data: { full_name: name.trim() } },
+        })
+        if (signUpError) throw signUpError
+
+        if (data.user?.identities?.length === 0) {
+          setError('An account with this email already exists. Log in instead.')
+          return
+        }
+
+        if (!data.session) {
+          setSuccess('Account created. Check your email for a confirmation link, then log in. Supabase creates the profile with the default user role and Free plan.')
+        }
+      } else {
+        const { error: signInError } = await supabase.auth.signInWithPassword({
+          email: email.trim(),
+          password,
+        })
+        if (signInError) throw signInError
+      }
+    } catch (submitError) {
+      console.error('Supabase authentication failed:', submitError)
+      const message = submitError.message?.toLowerCase() || ''
+      if (message.includes('invalid login credentials') || message.includes('invalid credentials')) {
+        setError('Email or password is incorrect. Check your details and try again.')
+      } else if (message.includes('user already registered')) {
+        setError('An account with this email already exists. Log in instead.')
+      } else if (message.includes('email not confirmed')) {
+        setError('Confirm your email address before logging in.')
+      } else if (message.includes('password should be at least') || message.includes('weak password')) {
+        setError('Choose a stronger password that meets the Supabase password requirements.')
+      } else {
+        setError(submitError.message || 'Could not continue. Please try again.')
+      }
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return <div className="auth-page">
+    <header className="auth-header">
+      <button className="brand public-brand" type="button" onClick={onBack} aria-label="Back to plans"><span className="brand-mark"><Icon name="fileText" size={21} strokeWidth={2} /></span><span className="brand-name">docu<span>mind</span></span></button>
+      <button type="button" className="public-login-link" onClick={onBack}>Back to plans</button>
+    </header>
+    <main className="auth-main">
+      <section className="auth-card">
+        <span className="auth-card-icon"><Icon name={isRegister ? 'spark' : 'file'} size={22} /></span>
+        <p className="public-eyebrow">{isRegister ? 'CREATE YOUR WORKSPACE' : 'WELCOME BACK'}</p>
+        <h1>{isRegister ? 'Create your account' : 'Log in to DocuMind'}</h1>
+        <p className="auth-intro">{isRegister ? 'Create an account with Supabase Authentication.' : 'Sign in with your DocuMind email and password.'}</p>
+        <div className="auth-selected-plan"><span>Your selected plan</span><strong>{plan.name} · {plan.capacity} GB</strong><small>{plan.price ? `${formatCurrency(plan.price)} / month · checkout follows sign-up` : 'Free · account starts with 5 GB'}</small></div>
+        <form className="auth-form" onSubmit={submit}>
+          {isRegister && <label>Full name<input autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} placeholder="Your name" minLength={2} maxLength={60} required /></label>}
+          <label>Email address<input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" required /></label>
+          <label>Password<input type="password" autoComplete={isRegister ? 'new-password' : 'current-password'} value={password} onChange={(event) => setPassword(event.target.value)} placeholder={isRegister ? 'At least 8 characters' : 'Your password'} minLength={isRegister ? 8 : undefined} required /></label>
+          {!isRegister && <div className="auth-form-utility"><button className="auth-text-button" type="button" onClick={onForgotPassword}>Forgot Password?</button></div>}
+          {error && <p className="auth-error" role="alert">{error}</p>}
+          {success && <p className="auth-success" role="status">{success}</p>}
+          {notice && <p className="auth-success" role="status">{notice}</p>}
+          <button className="button button-primary" type="submit" disabled={busy}>{busy ? 'Please wait…' : isRegister ? 'Create account' : 'Log in'}</button>
+        </form>
+        <p className="auth-switch">{isRegister ? 'Already have an account?' : 'New to DocuMind?'} <button type="button" onClick={() => { setError(''); setSuccess(''); onModeChange(isRegister ? 'login' : 'register') }}>{isRegister ? 'Log in' : 'Create account'}</button></p>
+        <p className="auth-local-note"><Icon name="shield" size={14} /> Supabase handles authentication and session persistence. New profiles receive the default user role.</p>
+      </section>
+    </main>
+  </div>
 }
 
 function Dashboard({ documents, totalSize, categoryCounts, maxCategoryCount, currentTime, isLoading, onUpload, onShowDocuments, onOpen }) {
@@ -435,8 +1326,143 @@ function CategoriesView({ categoryCounts, maxCount, onSelect }) {
   return <div className="category-cards">{categoryCounts.map(({ name, count }) => <button className="category-card" key={name} type="button" onClick={() => onSelect(name)}><span className={`category-card-icon ${name.toLowerCase()}`}><Icon name="folder" size={21} /></span><span className="category-card-title">{name}</span><span className="category-card-description">{descriptions[name]}</span><span className="category-card-footer"><strong>{count} {count === 1 ? 'document' : 'documents'}</strong><span className="category-card-progress"><i style={{ width: `${count ? Math.max(7, count / maxCount * 100) : 0}%` }} /></span><Icon name="chevron" size={16} /></span></button>)}</div>
 }
 
-function SettingsView({ preferences, onChange }) {
-  return <div className="settings-layout"><section className="panel settings-panel"><div className="settings-section-heading"><span className="settings-icon"><Icon name="file" size={19} /></span><div><h2>Profile</h2><p>Just a name for your personal workspace.</p></div></div><label className="settings-field"><span>Display name</span><input value={preferences.name} onChange={(event) => onChange('name', event.target.value)} placeholder="Your name" maxLength={40} /></label><div className="settings-divider" /><div className="settings-section-heading"><span className="settings-icon blue"><Icon name="grid" size={19} /></span><div><h2>Display</h2><p>Adjust how documents appear in your library.</p></div></div><label className="setting-toggle"><span><strong>Compact document list</strong><small>Show a denser list with less spacing.</small></span><input type="checkbox" checked={preferences.compact} onChange={(event) => onChange('compact', event.target.checked)} /><i /></label></section><aside className="panel privacy-panel"><span className="privacy-badge"><Icon name="shield" size={20} /></span><h3>Private by design</h3><p>DocuMind runs in your browser. Your files stay in local browser storage on this device — there’s no account, server, or cloud sync.</p><div className="privacy-detail"><Icon name="check" size={15} /> Saved to this device</div><div className="privacy-detail"><Icon name="check" size={15} /> No third-party AI processing</div></aside></div>
+function LocalDemoNotice() {
+  return <div className="local-demo-notice"><Icon name="shield" size={17} /><p>{isSupabaseConfigured
+    ? <><strong>Payment review is protected.</strong> Orders and payment proofs are stored in Supabase. Premium activates only after an authorized Admin approves the payment. Your document files remain on this device.</>
+    : <><strong>Checkout unavailable.</strong> Configure Supabase before submitting payment. A local demo record cannot be verified or activate Premium.</>}</p></div>
+}
+
+function PremiumStorageView({ plans, activePlan, profile, onChoosePlan, onViewTransactions }) {
+  return <div className="premium-page">
+    <LocalDemoNotice />
+    <div className="current-plan-banner"><span>Current plan</span><strong>{activePlan.name} · {activePlan.capacity} GB</strong><small>{activePlan.id === 'free' ? 'Premium activates only after Admin approval of a submitted payment.' : `Subscription expires ${formatDate(profile?.subscription_expires_at)}.`}</small><button className="text-button" type="button" onClick={onViewTransactions}>View transaction history <Icon name="chevron" size={15} /></button></div>
+    <div className="plan-grid">
+      {plans.map((plan) => <article className={`plan-card${plan.id === 'pro' ? ' plan-card-featured' : ''}`} key={plan.id}>
+        {plan.id === 'pro' && <span className="plan-featured-label">MORE STORAGE</span>}
+        <p className="plan-name">{plan.name}</p>
+        <p className="plan-capacity">{plan.capacity}<span> GB</span></p>
+        <p className="plan-price">{plan.price ? <>{formatCurrency(plan.price)}<span> / month</span></> : 'Free'}</p>
+        <div className="plan-divider" />
+        <p className="plan-inclusion"><Icon name="check" size={15} /> {plan.capacity} GB storage capacity</p>
+        {plan.id === activePlan.id
+          ? <button className="button button-secondary plan-action" type="button" disabled>Current plan</button>
+          : plan.price
+          ? <button className={`button ${plan.id === 'pro' ? 'button-primary' : 'button-secondary'} plan-action`} type="button" onClick={() => onChoosePlan(plan)}>Upgrade</button>
+          : <button className="button button-secondary plan-action" type="button" disabled>Free tier</button>}
+      </article>)}
+    </div>
+    <p className="plan-footnote">All paid plans differ only by storage capacity. There is no automatic renewal. Premium activation and expiry require trusted backend verification.</p>
+  </div>
+}
+
+function CheckoutView({ plan, busy, configured, onBack, onConfirm }) {
+  return <div className="checkout-layout">
+    <section className="panel checkout-panel">
+      <div className="panel-heading"><div><h2>Order summary</h2><p>Review your selected storage plan</p></div></div>
+      <div className="checkout-plan"><span className="checkout-plan-icon"><Icon name="cloud" size={21} /></span><div><strong>{plan.name}</strong><small>{plan.capacity} GB storage capacity</small></div></div>
+      <div className="checkout-line"><span>Plan price</span><strong>{formatCurrency(plan.price)} <small>/ month</small></strong></div>
+      <div className="checkout-line"><span>Additional fees</span><strong>{formatCurrency(0)}</strong></div>
+      <div className="checkout-total"><span>Total payment</span><strong>{formatCurrency(plan.price)}</strong></div>
+      <p className="checkout-renewal-note">No automatic renewal. Premium storage remains inactive until payment is verified by an admin.</p>
+      <div className="checkout-actions"><button className="button button-secondary" type="button" onClick={onBack}>Back to plans</button><button className="button button-primary" type="button" disabled={busy} onClick={onConfirm}>{busy ? 'Creating order…' : 'Confirm order'}</button></div>
+    </section>
+    <aside className="checkout-side"><LocalDemoNotice /><p>{configured ? 'Confirming creates a Pending transaction in Supabase and opens the payment instructions. No Premium access is granted until Admin approval.' : 'Supabase is required to create a transaction. No payment is charged from this screen.'}</p></aside>
+  </div>
+}
+
+function PaymentView({ transaction, qrisImageUrl, configured, onSubmitProof, onViewTransactions }) {
+  const [selectedProof, setSelectedProof] = useState(null)
+  const [isSaving, setIsSaving] = useState(false)
+  const [qrisLoadError, setQrisLoadError] = useState(false)
+  const [proofError, setProofError] = useState('')
+
+  async function submitProof(event) {
+    event.preventDefault()
+    if (!selectedProof || isSaving) return
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(selectedProof.type)) {
+      setProofError('Choose a PNG, JPG, or WebP image.')
+      return
+    }
+    if (selectedProof.size > 5 * 1024 * 1024) {
+      setProofError('The proof image must be 5 MB or smaller.')
+      return
+    }
+
+    setIsSaving(true)
+    setProofError('')
+    try {
+      const saved = await onSubmitProof(selectedProof)
+      if (saved) setSelectedProof(null)
+    } catch (error) {
+      console.error('Could not submit the local payment proof:', error)
+      setProofError('The proof could not be saved in this browser. Please try again.')
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
+  return <div className="payment-layout">
+    <section className="payment-main">
+      <LocalDemoNotice />
+      <div className="panel payment-panel">
+        <div className="payment-heading"><div><p className="eyebrow">TRANSACTION {transaction.id.slice(0, 8).toUpperCase()}</p><h2>Pay with QRIS</h2></div><StatusBadge status={transaction.status} /></div>
+        <div className="payment-amount"><span>Amount due</span><strong>{formatCurrency(transaction.amount)}</strong></div>
+        <div className="qris-frame">
+          {qrisImageUrl && !qrisLoadError
+            ? <img src={qrisImageUrl} alt="QRIS payment code" onError={() => setQrisLoadError(true)} />
+            : <div className="qris-placeholder"><span className="qris-placeholder-icon"><Icon name="cloud" size={25} /></span><strong>{qrisLoadError ? 'QRIS image could not be loaded' : 'QRIS not configured'}</strong><p>{qrisLoadError ? 'Check that public/images/qris-documind.jpeg is available in the DocuMind public folder.' : 'The owner has not added a QRIS image yet.'}</p></div>}
+        </div>
+        <div className="payment-instructions"><strong>Payment information</strong><ol><li>{qrisImageUrl && !qrisLoadError ? 'Scan the displayed QRIS code using your payment app.' : 'The owner has not configured a QRIS image yet, so payment cannot be made from this screen.'}</li><li>Pay exactly <b>{formatCurrency(transaction.amount)}</b>.</li><li>Upload the payment proof below. An admin must verify it before the status can change.</li></ol></div>
+        <form className="proof-form" onSubmit={submitProof}>
+          <label htmlFor="payment-proof">Payment proof <span>PNG, JPG, or WebP · max 5 MB</span></label>
+          <input id="payment-proof" type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => { setSelectedProof(event.target.files?.[0] || null); setProofError('') }} />
+          {selectedProof && <p className="proof-file-name">Selected: {selectedProof.name}</p>}
+          {transaction.proofName && <p className="proof-file-name">Previously submitted: {transaction.proofName}</p>}
+          {proofError && <p className="proof-error" role="alert">{proofError}</p>}
+          <button className="button button-primary" type="submit" disabled={!selectedProof || isSaving}>{isSaving ? 'Saving proof…' : transaction.proofName ? 'Submit new proof' : 'Submit payment proof'}</button>
+          <p className="proof-pending-note"><strong>Payment awaits Admin verification.</strong> {configured ? 'Submitting proof stores it in the private Supabase bucket; the transaction remains Pending and Premium is not activated.' : 'Configure Supabase before submitting payment proof.'}</p>
+        </form>
+      </div>
+    </section>
+    <aside className="panel payment-summary">
+      <h3>Order details</h3>
+      <div><span>Plan</span><strong>{transaction.planName}</strong></div>
+      <div><span>Capacity</span><strong>{transaction.capacity} GB</strong></div>
+      <div><span>Total</span><strong>{formatCurrency(transaction.amount)}</strong></div>
+      <div><span>Created</span><strong>{formatDate(transaction.createdAt)}</strong></div>
+      <div><span>Status</span><StatusBadge status={transaction.status} /></div>
+      <button className="button button-secondary" type="button" onClick={onViewTransactions}>View transaction history</button>
+    </aside>
+  </div>
+}
+
+function StatusBadge({ status }) {
+  return <span className={`transaction-status status-${status.toLowerCase().replace(/\s+/g, '-')}`}>{status}</span>
+}
+
+function TransactionsView({ transactions, loading, onViewTransaction, onResubmit, onBack }) {
+  return <section className="transactions-page">
+    <LocalDemoNotice />
+    <button className="text-button transactions-back" type="button" onClick={onBack}><Icon name="chevron" size={15} /> Premium Storage</button>
+    {loading
+      ? <div className="panel loading-state">Loading local transactions…</div>
+      : transactions.length
+        ? <div className="transaction-list">{transactions.map((transaction) => <article className="panel transaction-card" key={transaction.id}>
+          <div className="transaction-card-heading"><div><strong>{transaction.planName}</strong><small>{transaction.capacity} GB storage · {formatDate(transaction.createdAt)}</small></div><StatusBadge status={getTransactionDisplayStatus(transaction.status, transaction.isServerManaged)} /></div>
+          {transaction.status === 'Rejected' && transaction.rejectionReason && <p className="transaction-rejection-reason"><strong>Payment rejected:</strong> {transaction.rejectionReason}</p>}
+          {!transaction.isServerManaged && <p className="transaction-local-note">This order is stored only in this browser and cannot be reviewed or activate Premium. Start a new order to submit it to Admin.</p>}
+          <div className="transaction-card-footer"><span>{formatCurrency(transaction.amount)}</span>{transaction.proofName && <small>Proof submitted</small>}{transaction.status === 'Pending' && transaction.isServerManaged && <button className="button button-secondary" type="button" onClick={() => onViewTransaction(transaction)}>View payment</button>}{transaction.status === 'Rejected' && transaction.isServerManaged && <button className="button button-secondary" type="button" onClick={() => onResubmit(transaction)}>Submit new payment</button>}</div>
+        </article>)}</div>
+        : <div className="panel"><EmptyState icon="file" title="No transactions yet" description="Your confirmed checkout orders will appear here." /></div>}
+  </section>
+}
+
+function getTransactionDisplayStatus(status, isServerManaged = false) {
+  return isServerManaged ? status : 'Local only'
+}
+
+function SettingsView({ preferences, profile, accountName, accountEmail, onChange, onSignOut }) {
+  return <div className="settings-layout"><section className="panel settings-panel"><div className="settings-section-heading"><span className="settings-icon"><Icon name="file" size={19} /></span><div><h2>Workspace</h2><p>Your Supabase account profile.</p></div></div><div className="account-info"><div><span>Full name</span><strong>{profile?.full_name || accountName}</strong></div><div><span>Email</span><strong>{accountEmail || 'Not available'}</strong></div><div><span>Role</span><strong>{profile?.role || 'Profile unavailable'}</strong></div></div><div className="settings-divider" /><label className="settings-field"><span>Workspace display name</span><input value={preferences.name} onChange={(event) => onChange('name', event.target.value)} placeholder="Your name" maxLength={40} /></label><div className="settings-divider" /><div className="settings-section-heading"><span className="settings-icon blue"><Icon name="grid" size={19} /></span><div><h2>Display</h2><p>Adjust how documents appear in your library.</p></div></div><label className="setting-toggle"><span><strong>Compact document list</strong><small>Show a denser list with less spacing.</small></span><input type="checkbox" checked={preferences.compact} onChange={(event) => onChange('compact', event.target.checked)} /><i /></label><div className="settings-divider" /><button className="button button-secondary" type="button" onClick={onSignOut}>Sign out</button></section><aside className="panel privacy-panel"><span className="privacy-badge"><Icon name="shield" size={20} /></span><h3>Supabase authentication</h3><p>Your account and persistent session are managed by Supabase. Documents remain in this browser using IndexedDB; cloud file storage is not connected.</p><div className="privacy-detail"><Icon name="check" size={15} /> Authenticated account</div><div className="privacy-detail"><Icon name="check" size={15} /> Files stay on this device</div><div className="privacy-detail"><Icon name="check" size={15} /> No third-party AI processing</div></aside></div>
 }
 
 function EmptyState({ icon, title, description, action, onAction }) {
