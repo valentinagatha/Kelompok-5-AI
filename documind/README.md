@@ -202,7 +202,7 @@ Potential improvements for future versions include:
 
 ```bash
 git clone https://github.com/salsabilaivo-netizen/Kelompok-5-AI.git
-
+```
 ### 2. Open the DocuMind Directory
 
 Open the terminal and navigate to the DocuMind project directory:
