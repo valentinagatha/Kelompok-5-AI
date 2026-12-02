@@ -1,32 +1,30 @@
-
 # DocuMind
 ### AI-Powered Cloud File Organizer
 
 **Your documents, organized intelligently.**
 
-DocuMind is a web-based document organizer designed to help users manage and find their digital files more easily. This project was developed based on the problem of disorganized digital documents, which makes it difficult for users to locate specific files.
+DocuMind is a web-based document management platform designed to help users organize, manage, and find their digital documents more efficiently. It addresses the common problem of disorganized digital files through document management, categorization, and search functionality in a centralized interface.
 
-**Live Website:** [DocuMind](https://kelompok-5-mii3jrv7f-pastibisa1.vercel.app/)
+**Live Website:** [DocuMind](https://kelompok-5-2b4eyatft-pastibisa1.vercel.app/)
+
 ---
 
-# 1. Problem Identification
+## 1. Problem Identification
 
-Before deciding on the product concept, four problems related to cloud storage and document management were identified for further analysis.
-
-The four selected problems are:
+Before developing the product concept, four problems related to cloud storage and document management were identified:
 
 | No. | Problem | Description |
 |---|---|---|
-| 1 | Difficulty Finding Documents | Users often struggle to find specific files because too many documents are stored without clear organization. |
-| 2 | Unclear Storage Usage | Users do not know which files consume the most cloud storage space. |
-| 3 | Mixed Personal and Work Documents | Users find it difficult to separate personal and work-related documents in one cloud account. |
-| 4 | Difficult File Recovery | Users take a long time to recover important files that have been accidentally deleted. |
+| 1 | Difficulty Finding Documents | Users struggle to find specific files because too many documents are stored without clear organization. |
+| 2 | Unclear Storage Usage | Users have difficulty identifying which files consume the most cloud storage space. |
+| 3 | Mixed Personal and Work Documents | Personal and work-related documents are stored together, making them difficult to manage. |
+| 4 | Difficult File Recovery | Users may struggle to recover important documents after accidentally deleting them. |
 
 ---
 
-# 2. Problem Assessment
+## 2. Problem Assessment
 
-The four problems were evaluated using seven criteria to determine which issue has the strongest potential for product development.
+The four identified problems were evaluated using seven criteria to determine their potential for product development.
 
 ### Assessment Criteria
 
@@ -34,11 +32,11 @@ The four problems were evaluated using seven criteria to determine which issue h
 2. **Target Market Breadth:** How many potential users experience the problem.
 3. **Frequency:** How often users encounter the problem.
 4. **Solution Potential:** How effectively the problem can be addressed through a digital product.
-5. **Differentiation Opportunity:** The opportunity to offer a solution with unique value.
+5. **Differentiation Opportunity:** The opportunity to provide unique value.
 6. **Revenue Potential:** The potential to generate revenue through a business model.
-7. **Technical MVP Feasibility:** How realistic it is to develop an initial prototype.
+7. **Technical MVP Feasibility:** How realistic it is to develop an initial product.
 
-Each criterion uses a score from 1 to 5, where 1 represents the lowest score and 5 represents the highest score.
+Each criterion was scored from 1 to 5, where 1 represents the lowest score and 5 represents the highest score.
 
 ### Problem Scoring
 
@@ -67,14 +65,15 @@ Problem 1 received the highest score because it is frequently experienced by use
 
 ---
 
-# 3. Final Problem Selection
+## 3. Final Problem Selection
 
 Based on the assessment results, the selected problem is:
 
 **Users often have difficulty finding specific files because too many documents are stored without clear organization.**
 
 This problem was selected because:
-- It occurs frequently in everyday document management.
+
+- It frequently occurs in everyday document management.
 - It affects various user groups, including students, employees, and freelancers.
 - It creates a clear need for better document organization.
 - It has potential for digital solutions involving automated categorization and document search.
@@ -84,13 +83,13 @@ Although the other problems also have potential, document organization was consi
 
 ---
 
-# 4. Product Concept
+## 4. Product Concept
 
-## What is DocuMind?
+### What is DocuMind?
 
-DocuMind is an **AI-Powered Cloud File Organizer** concept designed to help users organize, manage, and find digital documents more easily.
+DocuMind is an **AI-Powered Cloud File Organizer** designed to help users organize, manage, and find digital documents through a centralized document management platform.
 
-The product aims to reduce the time users spend searching for files by providing document categorization, tagging, and search functionality.
+The product focuses on simplifying document management through file uploads, category suggestions, search functionality, and document administration.
 
 **Product Tagline:**
 
@@ -101,132 +100,155 @@ The product aims to reduce the time users spend searching for files by providing
 - Students managing academic documents and assignments.
 - Employees managing work-related files.
 - Freelancers managing client documents and project files.
-- General users who store many digital documents.
+- General users who store and manage large numbers of digital documents.
 
 ### Proposed Solution
 
 DocuMind aims to provide:
-- Automatic document categorization.
-- Document tagging and organization.
+
+- Document categorization and organization.
+- Document tagging and management.
 - Smart document search.
-- Document summaries and keyword identification.
-- A centralized document management interface.
+- Document information and details.
+- Centralized document management.
+- Separate interfaces for users and administrators.
 
 ---
 
-# 5. Main Features
+## 5. Main Features
 
-The current MVP focuses on demonstrating the basic document organization workflow.
+The current MVP includes document management functionality and separate interfaces for users and administrators.
 
 | Feature | Description |
 |---|---|
-| Dashboard | Displays an overview of uploaded documents and categories. |
-| Upload Documents | Supports PDF, DOCX, and TXT uploads. |
+| User Dashboard | Provides an overview of the user's documents and document management activities. |
+| Admin Dashboard | Provides an administrative interface for managing and monitoring the platform. |
+| Upload Documents | Allows users to upload supported document formats, including PDF, DOCX, and TXT. |
 | My Documents | Displays uploaded files in an organized list. |
-| Automatic Category Suggestions | Suggests categories based on filenames and available TXT keywords. |
-| Smart Search | Searches filenames, categories, and extracted TXT content. |
-| Category Filtering | Allows users to browse documents by category. |
+| Automatic Category Suggestions | Suggests document categories based on filenames and available text keywords. |
+| Smart Search | Helps users find documents using filenames, categories, and available text content. |
+| Category Filtering | Allows users to browse documents based on their categories. |
 | Document Details | Displays information about selected documents. |
-| Download & Delete | Allows users to download or delete uploaded files. |
-| Settings | Stores basic interface preferences. |
+| Download & Delete | Allows users to download or delete their documents. |
+| Settings | Provides basic account and interface preferences. |
 
 ---
+## 6. Technology Stack
 
-# 6. Technology Stack
+DocuMind is developed using the following technologies:
 
-The DocuMind MVP is developed using:
-
-- **React** — Frontend user interface.
+- **React 19** — Frontend user interface.
 - **Vite** — Development server and build tool.
 - **JavaScript** — Application functionality.
 - **CSS** — Interface styling.
-- **IndexedDB** — Stores uploaded files and document metadata in the browser.
-- **localStorage** — Stores basic user interface preferences.
+- **IndexedDB** — Browser-based storage for uploaded files and document metadata.
+- **localStorage** — Stores basic interface preferences.
+- **Supabase** — Backend service integration and configuration for further authentication and data management development.
+- **Vercel** — Website deployment and hosting.
 
 ---
 
-# 7. Current MVP Scope & Limitations
+## 7. Current MVP Scope & Limitations
 
-The current version is an initial prototype demonstrating the basic document organization workflow.
+The current version focuses on demonstrating the main document management workflow through its user and administrator interfaces.
 
 ### Available Features
-- Upload PDF, DOCX, and TXT files.
-- Store uploaded files in browser-based IndexedDB.
-- Display and organize uploaded documents.
-- Suggest categories using filename and TXT keyword matching.
-- Search filenames, categories, and TXT content.
+
+- User and Admin Dashboard interfaces.
+- Upload PDF, DOCX, and TXT documents.
+- Display and manage uploaded documents.
+- Suggest document categories using filenames and available text keywords.
+- Search filenames, categories, and available document text.
 - Browse documents by category.
+- View document details.
 - Download and delete documents.
+- Basic interface and account settings.
 
 ### Current Limitations
-- Files are stored locally in the browser, not in cloud storage.
-- User authentication and account synchronization are not available.
-- PDF and DOCX text extraction is not yet implemented.
-- Content-based search is currently available for TXT files.
-- Category suggestions use keyword matching, not an integrated AI model.
 
-These limitations define the current MVP scope and can be improved in future development.
+- AI-based categorization and summarization are not yet fully integrated with an AI model.
+- PDF and DOCX content extraction has limitations.
+- Content-based search depends on the availability of extracted text.
+- Full cloud-based file synchronization and persistent cross-device storage require further backend integration.
+- Some administrative and account management capabilities may require further backend development for production use.
+
+These limitations define the current MVP scope and provide direction for future development.
 
 ---
 
-# 8. Future Development
+## 8. Future Development
 
-Potential future improvements include:
+Potential improvements for future versions include:
 
 - AI-powered document classification.
 - Automatic document summarization.
-- Advanced content-based search.
-- Cloud storage integration.
-- User authentication and account synchronization.
+- Advanced content-based document search.
+- Full cloud storage integration.
+- Secure user authentication and account synchronization.
 - Improved document tagging and organization.
+- Enhanced administrative management.
+- Subscription and storage quota management.
 
 ---
 
-# 9. Installation & Setup
+## 9. Installation & Setup
+
+### Prerequisites
+
+- Node.js and npm.
+- Git.
 
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/valentinagatha/Kelompok-5-AI.git
-```
+git clone https://github.com/salsabilaivo-netizen/Kelompok-5-AI.git
 
-### 2. Open the DocuMind directory
+### 2. Open the DocuMind Directory
 
-```bash
-cd Kelompok-5-AI/documind
-```
+Open the terminal and navigate to the DocuMind project directory:
 
-### 3. Install dependencies
+    cd Kelompok-5-AI/documind
 
-```bash
-npm install
-```
+### 3. Install Dependencies
 
-### 4. Run the development server
+Install all required project dependencies by running:
 
-```bash
-npm run dev
-```
+    npm install
 
-### 5. Open the application
+### 4. Configure Environment Variables
 
-Open the local URL provided by Vite, usually:
+If using the Supabase integration, create a `.env` file inside the `documind` directory and configure the following variables:
 
-```text
-http://localhost:5173
-```
+    VITE_SUPABASE_URL=your_supabase_project_url
+    VITE_SUPABASE_ANON_KEY=your_supabase_publishable_key
 
----
+Do not commit the `.env` file or expose secret service-role keys in frontend code.
 
-# 10. Project Information
+### 5. Run the Development Server
 
-- **Product Name:** DocuMind
-- **Product Type:** Web-Based Document Organizer
-- **Category:** AI & Digital Productivity
-- **Development Stage:** MVP (Minimum Viable Product)
-- **Target Users:** Students, employees, freelancers, and general users.
+Start the local development server using:
+
+    npm run dev
+
+### 6. Open the Application
+
+Open the local URL provided by Vite in your browser. The default URL is usually:
+
+    http://localhost:5173
+
+## 10. Project Information
+
+| Category | Details |
+|---|---|
+| Product Name | DocuMind |
+| Product Type | Web-Based Document Organizer |
+| Category | AI & Digital Productivity |
+| Development Stage | Minimum Viable Product (MVP) |
+| Target Users | Students, employees, freelancers, and general users |
+| Frontend Framework | React |
+| Build Tool | Vite |
+| Deployment Platform | Vercel |
 
 ---
 
 **DocuMind — Your documents, organized intelligently.**
-
