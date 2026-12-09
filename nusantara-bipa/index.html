@@ -1,0 +1,1745 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NusantaraBIPA — Belajar Bahasa Indonesia, Terukur dengan Standar UKBI</title>
+<meta name="description" content="Platform cloud BIPA: latihan 5 seksi UKBI (mendengarkan, kaidah, membaca, menulis, berbicara), pemetaan 7 predikat resmi, dan sesi percakapan dengan penutur asli." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --navy:#0B2545;
+  --navy-2:#123356;
+  --blue:#15509B;
+  --blue-600:#1A5FB4;
+  --blue-50:#EAF1FA;
+  --ink:#16202E;
+  --muted:#5A6B80;
+  --line:#DCE4EF;
+  --surface:#F6F8FB;
+  --card:#FFFFFF;
+  --amber:#F0A93B;
+  --amber-ink:#6B4300;
+  --sand:#E8C39E;
+  --ok:#12805C;
+  --ok-bg:#E6F5EF;
+  --bad:#B42318;
+  --bad-bg:#FDECEA;
+  --r-sm:10px; --r-md:16px; --r-lg:24px;
+  --shadow:0 1px 2px rgba(11,37,69,.06), 0 8px 24px -12px rgba(11,37,69,.18);
+  --font:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;font-family:var(--font);color:var(--ink);background:var(--surface);
+  font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{margin:0;line-height:1.15;letter-spacing:-.02em;font-weight:800;color:var(--navy);text-wrap:balance}
+p{margin:0}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* ---------- buttons ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:44px;padding:11px 20px;border-radius:999px;border:1px solid transparent;
+  font-weight:700;font-size:14px;text-decoration:none;transition:transform .12s ease,background .15s ease,border-color .15s ease,color .15s ease;
+}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--blue);color:#fff;box-shadow:0 6px 16px -8px rgba(21,80,155,.8)}
+.btn-primary:hover{background:var(--navy-2)}
+.btn-ghost{background:#fff;color:var(--navy);border-color:var(--line)}
+.btn-ghost:hover{border-color:var(--blue);color:var(--blue)}
+.btn-light{background:#fff;color:var(--navy)}
+.btn-light:hover{background:var(--blue-50)}
+.btn-outline-light{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.45)}
+.btn-outline-light:hover{background:rgba(255,255,255,.18)}
+.btn-sm{min-height:38px;padding:8px 14px;font-size:13px}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+
+/* ---------- header ---------- */
+header{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:18px;height:68px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;flex-shrink:0}
+.brand-mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,var(--blue),var(--navy));display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px;letter-spacing:-.03em}
+.brand-name{font-weight:800;font-size:19px;letter-spacing:-.03em;color:var(--navy);line-height:1.1}
+.brand-name span{color:var(--blue)}
+.brand-sub{display:block;font-size:10.5px;font-weight:600;color:var(--muted);letter-spacing:.02em}
+.nav-links{display:none;gap:22px;margin-left:auto;font-size:13.5px;font-weight:600;color:#33465C}
+.nav-links a{text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
+.nav-links a:hover{color:var(--blue);border-bottom-color:var(--blue)}
+.nav-tools{display:flex;align-items:center;gap:8px;margin-left:auto}
+.nav-links + .nav-tools{margin-left:18px}
+select.cur{
+  appearance:none;min-height:38px;padding:8px 30px 8px 12px;border-radius:999px;border:1px solid var(--line);
+  background:#fff url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235A6B80' stroke-width='3'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 11px center;
+  font-size:12.5px;font-weight:700;color:#33465C;cursor:pointer
+}
+.tier-switch{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+.tier-switch button{border:0;background:transparent;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700;color:var(--muted)}
+.tier-switch button[aria-pressed="true"]{background:var(--blue);color:#fff}
+
+/* ---------- hero ---------- */
+.hero{position:relative;color:#fff;overflow:hidden;background:
+  linear-gradient(180deg,rgba(11,37,69,.92),rgba(18,51,86,.96)),
+  repeating-linear-gradient(0deg,rgba(255,255,255,.055) 0 1px,transparent 1px 30px),
+  repeating-linear-gradient(90deg,rgba(255,255,255,.055) 0 1px,transparent 1px 30px),
+  radial-gradient(900px 420px at 88% -10%,#1E6FC4 0%,transparent 62%),
+  linear-gradient(160deg,#0B2545,#123356 60%,#0E4272);
+  padding:44px 0 64px}
+.hero-grid{display:grid;gap:34px;align-items:start}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.26);font-size:11.5px;font-weight:700;letter-spacing:.01em}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 3px rgba(240,169,59,.25)}
+.hero h1{color:#fff;font-size:clamp(30px,5.2vw,54px);margin:16px 0 14px;max-width:19ch}
+.hero h1 em{font-style:normal;color:var(--sand)}
+.hero-lead{color:rgba(255,255,255,.88);font-size:clamp(14.5px,1.6vw,17px);max-width:54ch}
+.hero-cta{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 26px}
+.hero-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;border-top:1px solid rgba(255,255,255,.2);padding-top:18px;max-width:520px}
+.hero-facts b{display:block;font-size:clamp(16px,2.2vw,21px);font-weight:800;letter-spacing:-.02em}
+.hero-facts span{font-size:11.5px;color:rgba(255,255,255,.75)}
+
+.card-dash{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.24);border-radius:var(--r-lg);padding:20px;backdrop-filter:blur(6px);box-shadow:0 24px 48px -28px rgba(0,0,0,.7)}
+.dash-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
+.dash-eyebrow{font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--sand);font-weight:800}
+.dash-title{font-size:16px;color:#fff;font-weight:800;margin-top:2px}
+.badge-tier{font-size:10.5px;font-weight:800;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);color:#fff;white-space:nowrap}
+.badge-tier.pro{background:var(--amber);color:#3A2500;border-color:var(--amber)}
+.score-box{background:rgba(6,24,45,.62);border:1px solid rgba(255,255,255,.18);border-radius:var(--r-md);padding:16px}
+.score-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.score-label{font-size:11px;color:rgba(255,255,255,.68)}
+.score-num{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.score-num small{font-size:12px;font-weight:600;color:rgba(255,255,255,.6)}
+.pred-chip{background:var(--sand);color:#3A2500;border-radius:12px;padding:7px 11px;text-align:center;min-width:96px}
+.pred-chip span{display:block;font-size:9px;text-transform:uppercase;letter-spacing:.08em;font-weight:800;opacity:.75}
+.pred-chip b{font-size:13px;font-weight:800;display:block;line-height:1.25}
+.meter{height:8px;border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden;margin-top:12px}
+.meter i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--amber),var(--sand));transition:width .4s ease}
+.phrase{background:#fff;border-radius:var(--r-md);padding:14px;margin-top:14px;color:var(--ink)}
+.phrase-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.phrase-top span{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--blue)}
+.phrase p{font-size:14px;font-weight:700;color:var(--navy);line-height:1.4}
+.phrase small{display:block;font-size:11.5px;color:var(--muted);font-style:italic;margin-top:3px}
+
+/* ---------- sections ---------- */
+section{scroll-margin-top:80px}
+.sec{padding:56px 0}
+.sec-alt{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.sec-head{max-width:64ch;margin-bottom:26px}
+.eyebrow{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.sec-head h2{font-size:clamp(23px,3.4vw,34px);margin:8px 0 10px}
+.sec-head p{color:var(--muted);font-size:14.5px}
+
+/* ---------- learning hub ---------- */
+.hub-bar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:18px}
+.access-note{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 13px;font-size:12px;color:var(--muted);line-height:1.2}
+.access-note b{color:var(--blue)}
+.player .btn-outline-light{background:transparent;border-color:rgba(255,255,255,.28);color:rgba(255,255,255,.85)}
+.player .btn-outline-light:hover{background:rgba(255,255,255,.12);color:#fff}
+.level-set{display:flex;gap:6px;flex-wrap:wrap}
+.level-btn{display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-size:12.5px;font-weight:700;color:#33465C}
+.level-btn[aria-pressed="true"]{border-color:var(--blue);background:var(--blue-50);color:var(--blue)}
+.level-btn .lock{font-size:10px;font-weight:800;color:var(--amber-ink);background:#FFF1D6;border-radius:999px;padding:2px 6px}
+.tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:16px}
+.tab{display:flex;flex-direction:column;gap:3px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;transition:border-color .15s,background .15s}
+.tab:hover{border-color:#9DBBE0}
+.tab[aria-selected="true"]{border:2px solid var(--blue);background:#fff;box-shadow:var(--shadow);padding:11px 13px}
+.tab .t-k{font-size:9.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--blue)}
+.tab .t-n{font-size:14px;font-weight:800;color:var(--navy);line-height:1.2}
+.tab .t-d{font-size:11px;color:var(--muted)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);padding:20px;box-shadow:var(--shadow)}
+.panel[hidden]{display:none}
+.panel-grid{display:grid;gap:22px}
+.panel-tag{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--blue);background:var(--blue-50);border-radius:999px;padding:5px 10px}
+.panel h3{font-size:clamp(18px,2.2vw,22px);margin:10px 0 6px}
+.panel p.note{font-size:13.5px;color:var(--muted)}
+.player{background:linear-gradient(150deg,#0E4272,#0B2545);border-radius:var(--r-md);padding:16px;color:#fff;margin-top:14px}
+.player-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.rates{display:flex;gap:2px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:3px}
+.rates button{border:0;background:transparent;color:rgba(255,255,255,.8);font-size:11.5px;font-weight:800;border-radius:999px;padding:5px 9px}
+.rates button[aria-pressed="true"]{background:#fff;color:var(--navy)}
+.link-toggle{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.2);background:none;border-left:0;border-right:0;border-bottom:0;color:var(--sand);font-size:12px;font-weight:700;display:inline-flex;gap:6px;align-items:center;padding-left:0;padding-right:0}
+.transcript{margin-top:10px;background:rgba(6,24,45,.6);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:12px;font-size:12.5px;line-height:1.65;color:rgba(255,255,255,.92)}
+.transcript p + p{margin-top:6px}
+.transcript b{color:var(--sand)}
+.transcript .tr{display:block;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.62);font-style:italic}
+.quiz{display:grid;gap:14px}
+.q-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:14px}
+.q-card > p{font-size:13.5px;font-weight:700;color:var(--navy);margin-bottom:10px}
+.opts{display:grid;gap:7px}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;color:#33465C;transition:border-color .12s,background .12s}
+.opt:hover:not([disabled]){border-color:#9DBBE0;background:#FBFDFF}
+.opt .mark{font-weight:800}
+.opt.correct{border-color:var(--ok);background:var(--ok-bg);color:#0B4F3A}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg);color:#7A1A12}
+.opt[disabled]{cursor:default}
+.exp{margin-top:9px;font-size:12.5px;line-height:1.6;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:#33465C}
+.exp b.ok{color:var(--ok)}
+.exp b.no{color:var(--bad)}
+.passage{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:16px;font-size:14px;line-height:1.75;color:#2A3B4F}
+.passage p + p{margin-top:10px}
+.vocab{border-bottom:2px dashed var(--blue);cursor:pointer;font-weight:600;background:none;border-top:0;border-left:0;border-right:0;padding:0;color:inherit;font-size:inherit;font-family:inherit}
+.vocab:hover,.vocab[aria-expanded="true"]{background:var(--blue-50);color:var(--blue);border-radius:4px}
+.vocab-box{background:var(--blue-50);border:1px solid #C4D8F0;border-radius:12px;padding:11px 13px;font-size:12.5px;color:var(--navy);margin-bottom:12px;min-height:44px}
+.vocab-box b{color:var(--blue);font-size:14px}
+textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;font-family:inherit;font-size:14px;color:var(--ink);background:#fff;resize:vertical;line-height:1.6}
+textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(21,80,155,.15)}
+.task{background:#FBF6EC;border:1px solid #F0DDBB;border-radius:12px;padding:13px;font-size:13px;color:#5A4520}
+.task b{color:#3A2500}
+.counter{font-size:11.5px;color:var(--muted);text-align:right;margin-top:4px}
+.feedback{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:14px;font-size:13px}
+.feedback h4{font-size:13px;margin-bottom:8px}
+.fb-score{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}
+.fb-score b{font-size:26px;letter-spacing:-.03em;color:var(--navy)}
+.fb-list{display:grid;gap:7px;margin:0;padding:0;list-style:none}
+.fb-list li{display:flex;gap:8px;align-items:flex-start;line-height:1.5}
+.fb-list .ico{font-weight:800;flex-shrink:0}
+.fb-list .ok{color:var(--ok)}
+.fb-list .no{color:#B26A00}
+.pron-grid{display:grid;gap:10px;margin-top:12px}
+.pron{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:13px;transition:border-color .15s,background .15s}
+.pron:hover{border-color:#9DBBE0;background:#fff}
+.pron .p-tag{font-size:9.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);display:flex;justify-content:space-between}
+.pron .p-id{font-weight:800;color:var(--navy);font-size:13.5px;margin-top:4px;line-height:1.4}
+.pron .p-en{font-size:11.5px;color:var(--muted);margin-top:3px}
+
+/* ---------- tutor / pro ---------- */
+.pro-band{background:#0B2545;color:#fff;border-radius:var(--r-lg);padding:22px;display:grid;gap:18px;margin-top:26px;background-image:radial-gradient(600px 240px at 90% 0%,rgba(30,111,196,.55),transparent 60%)}
+.pro-band h3{color:#fff;font-size:clamp(19px,2.4vw,25px)}
+.pro-band p{color:rgba(255,255,255,.82);font-size:13.5px;margin-top:8px;max-width:52ch}
+.pro-note{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:12px;font-size:12px;color:rgba(255,255,255,.9);align-self:start}
+.pro-note b{color:var(--sand)}
+.tutors{display:grid;gap:12px;margin-top:18px}
+.tutor{background:#fff;border:1px solid var(--line);border-radius:var(--r-md);padding:15px;display:flex;flex-direction:column;gap:10px}
+.tutor-top{display:flex;gap:11px;align-items:center}
+.avatar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:#fff;flex-shrink:0;background:linear-gradient(145deg,var(--blue),var(--navy))}
+.avatar.g2{background:linear-gradient(145deg,#0E7C66,#0B2545)}
+.avatar.g3{background:linear-gradient(145deg,#B4762A,#6B4300)}
+.tutor h4{font-size:14px;display:flex;align-items:center;gap:6px}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#12B76A;flex-shrink:0}
+.tutor .meta{font-size:11.5px;color:var(--muted);line-height:1.4}
+.tutor .desc{font-size:12.5px;color:#33465C;line-height:1.55}
+.tutor .tags{display:flex;flex-wrap:wrap;gap:5px}
+.tag{font-size:10.5px;font-weight:700;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px 8px;color:#4A5B70}
+.tutor .btn{margin-top:auto}
+
+/* ---------- ukbi ---------- */
+.ukbi{background:linear-gradient(180deg,#0B2545,#123356 70%,#0E4272);color:#fff;padding:56px 0}
+.ukbi .sec-head p{color:rgba(255,255,255,.8)}
+.ukbi .eyebrow{color:var(--sand)}
+.ukbi-grid{display:grid;gap:22px;align-items:start}
+.sim{background:rgba(6,24,45,.55);border:1px solid rgba(255,255,255,.2);border-radius:var(--r-lg);padding:18px}
+.sim-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.7)}
+.rank-badge{background:var(--amber);color:#3A2500;border-radius:999px;padding:5px 10px;font-size:11px;letter-spacing:0;text-transform:none}
+.sim-score{text-align:center;padding:16px 0 12px}
+.sim-score b{display:block;font-size:clamp(42px,7vw,58px);font-weight:800;letter-spacing:-.04em;line-height:1}
+.sim-score .pred{color:var(--sand);font-weight:800;font-size:18px;margin-top:4px}
+input[type="range"]{width:100%;accent-color:var(--amber);height:26px;cursor:pointer}
+.sim-scale{display:flex;justify-content:space-between;font-size:10.5px;color:rgba(255,255,255,.6);font-weight:700}
+.sim-desc{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:12px;font-size:12.5px;line-height:1.6;color:rgba(255,255,255,.94);margin-top:12px}
+.sim-desc span{display:block;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--sand);margin-bottom:5px}
+.sim-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.16);font-size:11.5px;color:rgba(255,255,255,.72)}
+.sim-foot button{background:none;border:0;color:var(--sand);font-weight:800;font-size:11.5px;text-decoration:underline}
+.pred-list{display:grid;gap:8px}
+.pred{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:baseline;border:1px solid rgba(255,255,255,.18);background:rgba(6,24,45,.4);border-radius:14px;padding:12px 14px;transition:border-color .2s,background .2s}
+.pred .p-rank{font-size:9.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.6);white-space:nowrap}
+.pred h4{color:#fff;font-size:14.5px}
+.pred .p-range{font-size:11px;font-weight:800;color:var(--sand);white-space:nowrap}
+.pred p{grid-column:1 / -1;font-size:12px;color:rgba(255,255,255,.76);line-height:1.55}
+.pred.active{border-color:var(--amber);background:rgba(240,169,59,.14)}
+.pred.active .p-rank{color:var(--amber)}
+
+/* ---------- pricing ---------- */
+.pricing{background:#fff;border-top:1px solid var(--line)}
+.cycle{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px;gap:3px;margin-top:14px}
+.cycle button{border:0;background:transparent;border-radius:999px;padding:9px 16px;font-size:12.5px;font-weight:800;color:var(--muted)}
+.cycle button[aria-pressed="true"]{background:var(--blue);color:#fff}
+.plans{display:grid;gap:16px;margin-top:24px}
+.plan{border:1px solid var(--line);border-radius:var(--r-lg);padding:22px;background:var(--surface);display:flex;flex-direction:column}
+.plan.pro{background:linear-gradient(165deg,#0E4272,#0B2545);color:#fff;border-color:var(--blue);position:relative;box-shadow:0 24px 48px -30px rgba(11,37,69,.9)}
+.plan-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.plan-head h3{font-size:19px}
+.plan.pro .plan-head h3{color:#fff}
+.plan-badge{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 9px;color:var(--muted)}
+.plan.pro .plan-badge{background:var(--amber);border-color:var(--amber);color:#3A2500}
+.plan-sub{font-size:12.5px;color:var(--muted);margin-top:6px;min-height:38px}
+.plan.pro .plan-sub{color:rgba(255,255,255,.78)}
+.price{display:flex;align-items:baseline;gap:6px;margin:14px 0 4px}
+.price b{font-size:clamp(30px,4.4vw,38px);font-weight:800;letter-spacing:-.035em;line-height:1;color:var(--navy)}
+.plan.pro .price b{color:#fff}
+.price span{font-size:12.5px;color:var(--muted)}
+.plan.pro .price span{color:rgba(255,255,255,.72)}
+.price-note{font-size:11.5px;color:#8A6A2A;font-weight:700;min-height:36px;line-height:1.45}
+.plan .btn-ghost{background:var(--blue-50);border-color:#C4D8F0;color:var(--blue)}
+.plan .btn-ghost:hover{background:#fff;border-color:var(--blue)}
+.plan.pro .price-note{color:var(--sand)}
+.plan ul{list-style:none;margin:14px 0 18px;padding:0;display:grid;gap:9px;font-size:13px}
+.plan li{display:flex;gap:9px;align-items:flex-start;line-height:1.5}
+.plan li .ico{font-weight:800;color:var(--blue);flex-shrink:0}
+.plan.pro li .ico{color:var(--sand)}
+.plan li.off{color:#9AA8B8}
+.plan.pro li.off{color:rgba(255,255,255,.45)}
+.plan .btn{margin-top:auto;width:100%}
+.ppp{margin-top:18px;background:var(--blue-50);border:1px solid #C4D8F0;border-radius:14px;padding:14px;font-size:12.5px;color:#1F3F63;line-height:1.6}
+.ppp b{color:var(--blue)}
+
+/* ---------- infra ---------- */
+.infra{background:var(--surface)}
+.infra-grid{display:grid;gap:14px;margin-top:22px}
+.infra-card{background:#fff;border:1px solid var(--line);border-radius:var(--r-md);padding:16px}
+.infra-card h4{font-size:13px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.infra-card .k{font-size:9.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.infra-card p{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.6}
+.infra-card .val{font-size:19px;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin-top:8px}
+.infra-strip{margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:var(--r-md);padding:14px;display:flex;flex-wrap:wrap;gap:8px 20px;font-size:12px;color:var(--muted)}
+.infra-strip b{color:var(--navy)}
+
+/* ---------- footer ---------- */
+footer{background:#0B2545;color:rgba(255,255,255,.7);padding:32px 0;font-size:12px}
+.foot{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center}
+.foot .brand-name{color:#fff;font-size:16px}
+.foot .brand-name span{color:var(--sand)}
+.foot-links{display:flex;gap:16px;flex-wrap:wrap}
+.foot-links a{text-decoration:none}
+.foot-links a:hover{color:#fff}
+.disclaimer{margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.14);font-size:11px;line-height:1.6;color:rgba(255,255,255,.5);max-width:80ch}
+
+/* ---------- modals & toast ---------- */
+.modal{position:fixed;inset:0;z-index:60;display:none;place-items:center;padding:16px;background:rgba(6,24,45,.72);backdrop-filter:blur(3px)}
+.modal.open{display:grid}
+.sheet{background:#fff;border-radius:var(--r-lg);width:100%;max-width:520px;max-height:92vh;overflow:auto;box-shadow:0 40px 80px -30px rgba(0,0,0,.6)}
+.sheet-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:18px 20px;background:linear-gradient(150deg,#0E4272,#0B2545);color:#fff}
+.sheet-head h3{color:#fff;font-size:17px}
+.sheet-head p{font-size:11.5px;color:rgba(255,255,255,.75);margin-top:3px}
+.x{border:0;background:rgba(255,255,255,.15);color:#fff;width:34px;height:34px;border-radius:50%;font-size:16px;line-height:1;flex-shrink:0}
+.x:hover{background:rgba(255,255,255,.28)}
+.sheet-body{padding:18px 20px}
+.summary{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12.5px;display:grid;gap:6px;margin-bottom:14px}
+.summary div{display:flex;justify-content:space-between;gap:10px}
+.summary b{color:var(--navy)}
+.total{border-top:1px solid var(--line);padding-top:8px;margin-top:2px;font-size:14px}
+.total b{font-size:20px;color:var(--blue);letter-spacing:-.02em}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:11.5px;font-weight:800;color:#33465C;margin-bottom:5px}
+.field input{width:100%;border:1px solid var(--line);border-radius:999px;padding:10px 14px;font-family:inherit;font-size:13.5px}
+.field input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(21,80,155,.15)}
+.fine{font-size:11px;color:var(--muted);text-align:center;margin-top:10px;line-height:1.5}
+.room-video{display:grid;gap:10px;margin-bottom:12px}
+.feed{border-radius:12px;padding:12px;min-height:120px;display:flex;flex-direction:column;justify-content:space-between;font-size:11.5px}
+.feed.tutor{background:linear-gradient(150deg,#0E4272,#0B2545);color:#fff}
+.feed.you{background:var(--surface);border:1px solid var(--line);color:#33465C}
+.feed-top{display:flex;justify-content:space-between;gap:8px;font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;opacity:.85}
+.feed-mid{text-align:center;padding:8px 0;font-size:12px;line-height:1.5}
+.feed-mid .avatar{margin:0 auto 6px}
+.chat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px}
+.chat-log{height:130px;overflow-y:auto;display:grid;gap:6px;padding-right:2px}
+.msg{background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 9px;font-size:12px;line-height:1.5}
+.msg.me{background:var(--blue-50);border-color:#C4D8F0;text-align:right}
+.msg b{color:var(--blue)}
+.chat-input{display:flex;gap:6px;margin-top:8px}
+.chat-input input{flex:1;border:1px solid var(--line);border-radius:999px;padding:8px 12px;font-family:inherit;font-size:12px;min-width:0}
+.chat-input input:focus{outline:none;border-color:var(--blue)}
+#toasts{position:fixed;right:16px;bottom:16px;z-index:80;display:grid;gap:8px;max-width:min(360px,90vw);pointer-events:none}
+.toast{background:var(--navy);color:#fff;border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:11px 14px;font-size:12.5px;font-weight:600;box-shadow:0 12px 28px -12px rgba(0,0,0,.5);animation:in .18s ease}
+.toast.ok{background:#0B4F3A}
+.toast.warn{background:#6B4300}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+@media (max-width:560px){
+  .nav{flex-wrap:wrap;height:auto;padding:10px 0;gap:10px 12px}
+  .nav-tools{width:100%;margin-left:0;justify-content:space-between}
+  .brand-sub{display:none}
+  select.cur{max-width:118px;min-height:44px}
+  .tier-switch button{padding:9px 14px}
+}
+@media (max-width:360px){
+  .hero-cta .btn{width:100%}
+}
+@media (min-width:720px){
+  .tabs{grid-template-columns:repeat(5,1fr)}
+  .panel-grid{grid-template-columns:1fr 1fr}
+  .pron-grid{grid-template-columns:1fr 1fr}
+  .tutors{grid-template-columns:repeat(3,1fr)}
+  .plans{grid-template-columns:1fr 1fr;max-width:840px;margin-left:auto;margin-right:auto}
+  .infra-grid{grid-template-columns:repeat(4,1fr)}
+  .room-video{grid-template-columns:1fr 1fr}
+  .pro-band{grid-template-columns:1.6fr 1fr;align-items:start}
+}
+@media (min-width:960px){
+  .nav-links{display:flex}
+  .hero{padding:56px 0 76px}
+  .hero-grid{grid-template-columns:1.15fr .85fr;gap:48px}
+  .panel{padding:26px}
+  .panel-grid{grid-template-columns:1.05fr .95fr;gap:28px}
+  .ukbi-grid{grid-template-columns:.85fr 1.15fr;gap:28px}
+  .sim{position:sticky;top:88px}
+  .sec{padding:72px 0}
+  .ukbi{padding:72px 0}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<div id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="NusantaraBIPA beranda">
+      <span class="brand-mark" aria-hidden="true">NB</span>
+      <span>
+        <span class="brand-name">Nusantara<span>BIPA</span></span>
+        <span class="brand-sub">Kurikulum UKBI · cloud</span>
+      </span>
+    </a>
+    <nav class="nav-links" aria-label="Navigasi utama">
+      <a href="#kurikulum">Kurikulum 5 seksi</a>
+      <a href="#ukbi">Standar UKBI</a>
+      <a href="#tutor">Tutor native</a>
+      <a href="#harga">Harga</a>
+      <a href="#infrastruktur">Infrastruktur</a>
+    </nav>
+    <div class="nav-tools">
+      <label class="sr-only" for="currency">Mata uang</label>
+      <select id="currency" class="cur"></select>
+      <div class="tier-switch" role="group" aria-label="Mode akun">
+        <button type="button" id="tierFree" aria-pressed="true">Gratis</button>
+        <button type="button" id="tierPro" aria-pressed="false">Pro</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="pill"><span class="dot" aria-hidden="true"></span>Selaras 5 seksi &amp; 7 predikat resmi UKBI</span>
+        <h1>Belajar bahasa Indonesia, <em>terukur</em> sampai level Istimewa.</h1>
+        <p class="hero-lead">Platform BIPA berbasis cloud untuk penutur asing: latihan mendengarkan, kaidah, membaca, menulis, dan berbicara — dengan estimasi skor UKBI yang bergerak setiap kali kamu menjawab benar.</p>
+        <div class="hero-cta">
+          <a class="btn btn-light" href="#kurikulum">Mulai latihan gratis</a>
+          <a class="btn btn-outline-light" href="#harga">Lihat paket &amp; harga</a>
+        </div>
+        <div class="hero-facts">
+          <div><b>5 seksi</b><span>Mendengarkan · Kaidah · Membaca · Menulis · Berbicara</span></div>
+          <div><b>7 predikat</b><span>Terbatas (251) sampai Istimewa (800)</span></div>
+          <div><b>1-on-1</b><span>Sesi live dengan penutur asli (Pro)</span></div>
+        </div>
+      </div>
+
+      <aside class="card-dash" aria-label="Ringkasan progres">
+        <div class="dash-head">
+          <div>
+            <div class="dash-eyebrow">Estimasi kemahiran</div>
+            <div class="dash-title">Progres belajarmu</div>
+          </div>
+          <span class="badge-tier" id="heroTier">GRATIS</span>
+        </div>
+        <div class="score-box">
+          <div class="score-row">
+            <div>
+              <div class="score-label">Skor UKBI (estimasi)</div>
+              <div class="score-num"><span id="heroScore">251</span><small> / 800</small></div>
+            </div>
+            <div class="pred-chip">
+              <span>Predikat</span>
+              <b id="heroPred">Terbatas</b>
+            </div>
+          </div>
+          <div class="meter" role="img" aria-label="Posisi skor pada rentang 251 sampai 800"><i id="heroMeter" style="width:0%"></i></div>
+        </div>
+        <div class="phrase">
+          <div class="phrase-top">
+            <span>Frasa hari ini</span>
+            <button class="btn btn-primary btn-sm" type="button" data-speak="Selamat datang di Nusantara BIPA. Mari belajar bahasa Indonesia bersama.">Dengarkan</button>
+          </div>
+          <p>“Selamat datang di NusantaraBIPA. Mari belajar bahasa Indonesia bersama.”</p>
+          <small>Welcome to NusantaraBIPA. Let’s learn Indonesian together.</small>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- KURIKULUM -->
+  <section id="kurikulum" class="sec">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">Ruang latihan</div>
+        <h2>Lima seksi, satu skor yang konsisten</h2>
+        <p>Setiap jawaban benar menambah poin ke estimasi skor UKBI. Pilih jenjang: Dasar gratis, Madya dan Unggul termasuk Pro.</p>
+      </div>
+
+      <div class="hub-bar">
+        <div class="level-set" role="group" aria-label="Jenjang latihan">
+          <button class="level-btn" type="button" data-level="dasar" aria-pressed="true">Dasar · A1–A2</button>
+          <button class="level-btn" type="button" data-level="madya" aria-pressed="false">Madya · B1–B2 <span class="lock">PRO</span></button>
+          <button class="level-btn" type="button" data-level="unggul" aria-pressed="false">Unggul · C1 <span class="lock">PRO</span></button>
+        </div>
+        <div class="access-note">
+          Akses: <b id="hubAccess">Gratis (jenjang Dasar)</b>
+        </div>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Seksi latihan">
+        <button class="tab" role="tab" id="tab-mendengarkan" aria-controls="panel-mendengarkan" aria-selected="true" data-tab="mendengarkan">
+          <span class="t-k">Seksi I</span><span class="t-n">Mendengarkan</span><span class="t-d">Pemahaman lisan</span>
+        </button>
+        <button class="tab" role="tab" id="tab-kaidah" aria-controls="panel-kaidah" aria-selected="false" data-tab="kaidah" tabindex="-1">
+          <span class="t-k">Seksi II</span><span class="t-n">Merespons kaidah</span><span class="t-d">Tata bahasa &amp; EYD</span>
+        </button>
+        <button class="tab" role="tab" id="tab-membaca" aria-controls="panel-membaca" aria-selected="false" data-tab="membaca" tabindex="-1">
+          <span class="t-k">Seksi III</span><span class="t-n">Membaca</span><span class="t-d">Pemahaman teks</span>
+        </button>
+        <button class="tab" role="tab" id="tab-menulis" aria-controls="panel-menulis" aria-selected="false" data-tab="menulis" tabindex="-1">
+          <span class="t-k">Seksi IV</span><span class="t-n">Menulis</span><span class="t-d">Kaidah &amp; konteks</span>
+        </button>
+        <button class="tab" role="tab" id="tab-berbicara" aria-controls="panel-berbicara" aria-selected="false" data-tab="berbicara" tabindex="-1">
+          <span class="t-k">Seksi V</span><span class="t-n">Berbicara</span><span class="t-d">Lisan &amp; tutor</span>
+        </button>
+      </div>
+
+      <!-- Seksi I -->
+      <div class="panel" id="panel-mendengarkan" role="tabpanel" aria-labelledby="tab-mendengarkan" tabindex="0">
+        <div class="panel-grid">
+          <div>
+            <span class="panel-tag">Seksi I · pemahaman lisan</span>
+            <h3 id="listenTitle">Dialog: memesan di warung makan</h3>
+            <p class="note" id="listenNote">Dengarkan percakapan, lalu jawab pertanyaan di sebelah kanan.</p>
+            <div class="player">
+              <div class="player-row">
+                <button class="btn btn-light btn-sm" type="button" id="playDialogue">Putar audio</button>
+                <button class="btn btn-outline-light btn-sm" type="button" id="stopSpeech">Berhenti</button>
+                <div class="rates" role="group" aria-label="Kecepatan audio">
+                  <button type="button" data-rate="0.75" aria-pressed="false">0.75×</button>
+                  <button type="button" data-rate="1" aria-pressed="true">1×</button>
+                  <button type="button" data-rate="1.2" aria-pressed="false">1.2×</button>
+                </div>
+              </div>
+              <button class="link-toggle" type="button" id="toggleTranscript" aria-expanded="false" aria-controls="transcript">Tampilkan transkrip &amp; terjemahan</button>
+              <div class="transcript" id="transcript" hidden></div>
+            </div>
+            <p class="note" style="margin-top:12px;font-size:12px">Audio memakai suara bawaan perangkat (Web Speech API, id-ID). Untuk produksi, audio dirender sekali di build lalu disajikan dari object storage — hemat biaya, kualitas konsisten.</p>
+          </div>
+          <div>
+            <h3 style="font-size:16px">Uji pemahaman</h3>
+            <div class="quiz" id="quizListening"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Seksi II -->
+      <div class="panel" id="panel-kaidah" role="tabpanel" aria-labelledby="tab-kaidah" tabindex="0" hidden>
+        <div class="panel-grid">
+          <div>
+            <span class="panel-tag">Seksi II · tata bahasa &amp; EYD V</span>
+            <h3>Pilih bentuk yang paling tepat</h3>
+            <p class="note" id="kaidahNote">Fokus: imbuhan me-, kata depan, dan ragam resmi.</p>
+            <div class="task" style="margin-top:14px">
+              <b>Cara membaca soal:</b> satu jawaban benar per nomor. Penjelasan muncul setelah kamu memilih, jadi salah pun tetap jadi pelajaran.
+            </div>
+          </div>
+          <div class="quiz" id="quizKaidah"></div>
+        </div>
+      </div>
+
+      <!-- Seksi III -->
+      <div class="panel" id="panel-membaca" role="tabpanel" aria-labelledby="tab-membaca" tabindex="0" hidden>
+        <div class="panel-grid">
+          <div>
+            <span class="panel-tag">Seksi III · pemahaman bacaan</span>
+            <h3 id="readTitle">Budaya gotong royong</h3>
+            <div class="vocab-box" id="vocabBox">Klik kata bergaris putus-putus untuk melihat arti dan bentuk dasarnya.</div>
+            <article class="passage" id="passage"></article>
+          </div>
+          <div>
+            <h3 style="font-size:16px">Pertanyaan bacaan</h3>
+            <div class="quiz" id="quizMembaca"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Seksi IV -->
+      <div class="panel" id="panel-menulis" role="tabpanel" aria-labelledby="tab-menulis" tabindex="0" hidden>
+        <div class="panel-grid">
+          <div>
+            <span class="panel-tag">Seksi IV · menulis</span>
+            <h3>Latihan menulis terarah</h3>
+            <div class="task" id="writeTask"></div>
+            <label class="sr-only" for="writing">Jawaban tulisanmu</label>
+            <textarea id="writing" rows="6" placeholder="Tulis dalam bahasa Indonesia..." style="margin-top:12px"></textarea>
+            <div class="counter"><span id="wordCount">0</span> kata</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
+              <button class="btn btn-primary btn-sm" type="button" id="evalWriting">Nilai tulisan</button>
+              <button class="btn btn-ghost btn-sm" type="button" id="sampleWriting">Isi contoh</button>
+            </div>
+          </div>
+          <div>
+            <h3 style="font-size:16px">Umpan balik otomatis</h3>
+            <div class="feedback" id="writingFeedback">
+              <p style="font-size:12.5px;color:var(--muted)">Belum ada penilaian. Tulis 3–5 kalimat, lalu klik <b>Nilai tulisan</b>.</p>
+            </div>
+            <p class="note" style="margin-top:10px;font-size:11.5px">Penilaian di halaman ini memakai aturan heuristik (ragam, ejaan, struktur) yang berjalan di browser. Di paket Pro, tulisan dikoreksi pengajar BIPA bersertifikat dalam 24 jam.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Seksi V -->
+      <div class="panel" id="panel-berbicara" role="tabpanel" aria-labelledby="tab-berbicara" tabindex="0" hidden>
+        <span class="panel-tag">Seksi V · berbicara</span>
+        <h3>Kartu pelafalan — gratis</h3>
+        <p class="note">Klik kartu untuk mendengar pelafalan. Ulangi dengan kecepatan 0.75× kalau masih terasa cepat.</p>
+        <div class="pron-grid" id="pronCards"></div>
+
+        <div class="pro-band" id="tutor">
+          <div>
+            <div class="eyebrow" style="color:var(--sand)">Khusus Pro</div>
+            <h3>Ngobrol langsung dengan penutur asli</h3>
+            <p>Sesi 1-on-1 lewat WebRTC (audio/video), dijadwalkan per 30 menit. Tutor menilai kelancaran, pelafalan, dan kesantunan — hasilnya masuk ke rapor seksi berbicara.</p>
+          </div>
+          <div class="pro-note" id="proNote">
+            <b>Mode gratis:</b> kartu pelafalan terbuka, ruang tutor terkunci. Aktifkan Pro untuk membuka sesi live.
+          </div>
+        </div>
+
+        <div class="tutors">
+          <article class="tutor">
+            <div class="tutor-top">
+              <div class="avatar" aria-hidden="true">AR</div>
+              <div>
+                <h4>Anisa Rahmawati <span class="live-dot" aria-label="online"></span></h4>
+                <div class="meta">Yogyakarta · pengajar BIPA bersertifikat<br>4.98 dari 310 sesi</div>
+              </div>
+            </div>
+            <p class="desc">Percakapan sehari-hari, etika budaya, persiapan seksi berbicara UKBI.</p>
+            <div class="tags"><span class="tag">19:00 WIB</span><span class="tag">21:00 WIB</span><span class="tag">Pemula–Madya</span></div>
+            <button class="btn btn-primary btn-sm" type="button" data-tutor="Anisa Rahmawati|Yogyakarta|Percakapan sehari-hari">Mulai sesi</button>
+          </article>
+          <article class="tutor">
+            <div class="tutor-top">
+              <div class="avatar g2" aria-hidden="true">RP</div>
+              <div>
+                <h4>Rizky Pratama <span class="live-dot" aria-label="online"></span></h4>
+                <div class="meta">Jakarta · bahasa bisnis &amp; formal<br>4.95 dari 245 sesi</div>
+              </div>
+            </div>
+            <p class="desc">Ragam formal kantor, presentasi, negosiasi, dan surat resmi.</p>
+            <div class="tags"><span class="tag">18:30 WIB</span><span class="tag">20:30 WIB</span><span class="tag">Madya–Unggul</span></div>
+            <button class="btn btn-primary btn-sm" type="button" data-tutor="Rizky Pratama|Jakarta|Bahasa formal &amp; bisnis">Mulai sesi</button>
+          </article>
+          <article class="tutor">
+            <div class="tutor-top">
+              <div class="avatar g3" aria-hidden="true">ND</div>
+              <div>
+                <h4>Ni Made Dewi <span class="live-dot" aria-label="online"></span></h4>
+                <div class="meta">Denpasar · ramah pemula<br>4.99 dari 420 sesi</div>
+              </div>
+            </div>
+            <p class="desc">Pelafalan dasar, kosakata perjalanan, percaya diri bicara.</p>
+            <div class="tags"><span class="tag">17:00 WIB</span><span class="tag">20:00 WIB</span><span class="tag">Pemula</span></div>
+            <button class="btn btn-primary btn-sm" type="button" data-tutor="Ni Made Dewi|Denpasar|Dasar &amp; wisata">Mulai sesi</button>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UKBI -->
+  <section id="ukbi" class="ukbi">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">Skala resmi Badan Bahasa</div>
+        <h2 style="color:#fff">Tujuh predikat, rentang skor yang transparan</h2>
+        <p>Geser pengatur skor untuk melihat deskripsi kemahiran tiap predikat. Skor estimasimu di halaman ini juga mengikuti skala yang sama: 251 (Terbatas) sampai 800 (Istimewa).</p>
+      </div>
+      <div class="ukbi-grid">
+        <div class="sim">
+          <div class="sim-top"><span>Simulator skor</span><span class="rank-badge" id="simRank">Peringkat VII</span></div>
+          <div class="sim-score">
+            <b id="simScore">251</b>
+            <div class="pred" id="simPred">Terbatas</div>
+          </div>
+          <label class="sr-only" for="scoreSlider">Skor UKBI</label>
+          <input type="range" id="scoreSlider" min="251" max="800" step="1" value="251" />
+          <div class="sim-scale"><span>251</span><span>525</span><span>800</span></div>
+          <div class="sim-desc"><span>Deskripsi kemahiran</span><div id="simDesc"></div></div>
+          <div class="sim-foot">
+            <span>Poin kuis: <b id="pointsOut" style="color:#fff">0</b></span>
+            <button type="button" id="resetProgress">Atur ulang progres</button>
+          </div>
+        </div>
+        <div class="pred-list" id="predList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HARGA -->
+  <section id="harga" class="sec pricing">
+    <div class="wrap">
+      <div class="sec-head" style="text-align:center;margin-left:auto;margin-right:auto">
+        <div class="eyebrow">Harga</div>
+        <h2>Mulai gratis, naik ke Pro saat butuh tutor</h2>
+        <p>Harga dasar USD 5/bulan atau USD 50/tahun (hemat 17%). Tampilan harga mengikuti mata uang pilihanmu.</p>
+        <div class="cycle" role="group" aria-label="Siklus tagihan">
+          <button type="button" id="cycleMonthly" aria-pressed="true">Bulanan</button>
+          <button type="button" id="cycleYearly" aria-pressed="false">Tahunan · −17%</button>
+        </div>
+      </div>
+
+      <div class="plans">
+        <article class="plan">
+          <div class="plan-head"><h3>Gratis</h3><span class="plan-badge">Freemium</span></div>
+          <p class="plan-sub">Untuk mencoba seluruh format latihan di jenjang Dasar.</p>
+          <div class="price"><b id="priceFree">$0</b><span>/ selamanya</span></div>
+          <div class="price-note">Tanpa kartu kredit.</div>
+          <ul>
+            <li><span class="ico">✓</span><span>Seksi I–IV jenjang Dasar (A1–A2)</span></li>
+            <li><span class="ico">✓</span><span>Kuis interaktif + estimasi skor UKBI</span></li>
+            <li><span class="ico">✓</span><span>Kartu pelafalan seksi V</span></li>
+            <li class="off"><span class="ico">–</span><span>Jenjang Madya &amp; Unggul</span></li>
+            <li class="off"><span class="ico">–</span><span>Sesi live dengan penutur asli</span></li>
+            <li class="off"><span class="ico">–</span><span>Koreksi tulisan oleh pengajar</span></li>
+          </ul>
+          <button class="btn btn-ghost" type="button" id="pickFree">Pakai paket gratis</button>
+        </article>
+
+        <article class="plan pro">
+          <div class="plan-head"><h3>Pro</h3><span class="plan-badge">Paling dipakai</span></div>
+          <p class="plan-sub">Semua jenjang, simulasi ujian, koreksi manusia, dan sesi bicara.</p>
+          <div class="price"><b id="pricePro">$5.00</b><span id="priceProPeriod">/ bulan</span></div>
+          <div class="price-note" id="priceProNote">atau $50.00/tahun — hemat 17%</div>
+          <ul>
+            <li><span class="ico">✓</span><span>Jenjang Dasar, Madya, Unggul (5 seksi)</span></li>
+            <li><span class="ico">✓</span><span>Simulasi ujian UKBI Adaptif + riwayat skor</span></li>
+            <li><span class="ico">✓</span><span><b>Sesi live 1-on-1</b> dengan penutur asli (1×30 menit/bulan; sesi tambahan pakai kredit)</span></li>
+            <li><span class="ico">✓</span><span>Koreksi tulisan &amp; umpan balik audio dari pengajar</span></li>
+            <li><span class="ico">✓</span><span>Sertifikat capaian (bukan sertifikat UKBI resmi)</span></li>
+            <li><span class="ico">✓</span><span>Bisa berhenti kapan saja</span></li>
+          </ul>
+          <button class="btn btn-light" type="button" id="pickPro">Aktifkan Pro (demo)</button>
+        </article>
+      </div>
+
+      <div class="ppp">
+        <b>Catatan harga per negara:</b> tagihan diproses dalam mata uang lokal (Stripe Adaptive Pricing untuk 150+ negara; Midtrans/Xendit untuk Indonesia). Angka rupiah, yen, won, dan rupee di halaman ini adalah konversi indikatif dari harga USD, bukan tarif final — harga final dikunci saat checkout. Kuota sesi tutor 1×30 menit/bulan penting: tanpa kuota, biaya tutor manusia (Rp60–90 ribu/sesi) langsung memakan margin paket USD 5. Sesi tambahan dijual sebagai kredit terpisah, bukan dibundel.
+      </div>
+    </div>
+  </section>
+
+  <!-- INFRASTRUKTUR -->
+  <section id="infrastruktur" class="sec infra">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="eyebrow">Layanan cloud</div>
+        <h2>Dirancang untuk 50.000 pengunjung/bulan sejak hari pertama</h2>
+        <p>Arsitektur statis + serverless: halaman dan audio disajikan dari edge, bukan dari satu server. Yang dibayar hanya compute yang benar-benar dipakai.</p>
+      </div>
+      <div class="infra-grid">
+        <div class="infra-card"><h4>Region <span class="k">latency</span></h4><div class="val">SG + edge</div><p>Singapore sebagai origin utama (terdekat ke Jakarta), cache di edge global untuk Eropa, Asia Timur, dan Amerika.</p></div>
+        <div class="infra-card"><h4>Data pengguna <span class="k">residensi</span></h4><div class="val">ap-southeast</div><p>Postgres + auth di region Asia Tenggara, sesuai UU PDP: data pribadi tidak keluar dari yurisdiksi tanpa dasar.</p></div>
+        <div class="infra-card"><h4>Target uptime <span class="k">SLO</span></h4><div class="val">99,9%</div><p>Halaman statis + health check. Anggaran error ~43 menit/bulan; status page publik.</p></div>
+        <div class="infra-card"><h4>Biaya infrastruktur <span class="k">fase awal</span></h4><div class="val">±$0–30<span style="font-size:12px;color:var(--muted)">/bln</span></div><p>Free tier menutup MVP. Angka lengkap ada di dokumen rencana cloud (rincian per komponen + estimasi rupiah).</p></div>
+      </div>
+      <div class="infra-strip">
+        <span><b>Stack:</b> Next.js statis · Supabase (Postgres/Auth) · Cloudflare R2 (audio, egress gratis) · LiveKit (WebRTC tutor) · Stripe + Midtrans</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <div class="brand-name">Nusantara<span>BIPA</span></div>
+        <div>Platform pembelajaran BIPA berbasis cloud.</div>
+      </div>
+      <div class="foot-links">
+        <a href="#kurikulum">Kurikulum</a>
+        <a href="#ukbi">Standar UKBI</a>
+        <a href="#harga">Harga</a>
+        <a href="#infrastruktur">Infrastruktur</a>
+      </div>
+    </div>
+    <p class="disclaimer">Demo produk: pendaftaran, pembayaran, dan sesi video masih simulasi (belum terhubung gateway maupun server). Rentang skor dan deskripsi 7 predikat mengacu pada skala UKBI Badan Pengembangan dan Pembinaan Bahasa; platform ini bukan penyelenggara uji UKBI resmi dan tidak menerbitkan sertifikat UKBI.</p>
+  </div>
+</footer>
+
+<!-- MODAL: sesi tutor -->
+<div class="modal" id="roomModal" role="dialog" aria-modal="true" aria-labelledby="roomTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <div>
+        <h3 id="roomTitle">Sesi percakapan</h3>
+        <p id="roomSub">Topik: percakapan sehari-hari</p>
+      </div>
+      <button class="x" type="button" data-close="roomModal" aria-label="Tutup">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="room-video">
+        <div class="feed tutor">
+          <div class="feed-top"><span>Tutor · WebRTC</span><span>audio HD</span></div>
+          <div class="feed-mid"><div class="avatar" aria-hidden="true">ID</div><div id="roomCity">Yogyakarta</div></div>
+          <button class="btn btn-outline-light btn-sm" type="button" data-speak="Halo! Selamat datang di kelas percakapan. Apa kabar hari ini?">Dengarkan sapaan</button>
+        </div>
+        <div class="feed you">
+          <div class="feed-top"><span>Kamu</span><span style="color:var(--ok)">mikrofon siap</span></div>
+          <div class="feed-mid">Balas dalam bahasa Indonesia lewat kotak di bawah.</div>
+          <div style="font-size:10px;text-align:center;color:var(--muted)">Simulasi — bukan panggilan sungguhan</div>
+        </div>
+      </div>
+      <div class="chat">
+        <div class="chat-log" id="chatLog"></div>
+        <div class="chat-input">
+          <label class="sr-only" for="chatText">Pesan</label>
+          <input id="chatText" type="text" placeholder="Ketik balasan bahasa Indonesia..." autocomplete="off" />
+          <button class="btn btn-primary btn-sm" type="button" id="sendChat">Kirim</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: checkout -->
+<div class="modal" id="checkoutModal" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <div>
+        <h3 id="checkoutTitle">Aktifkan Pro</h3>
+        <p>Demo — tidak ada tagihan sungguhan.</p>
+      </div>
+      <button class="x" type="button" data-close="checkoutModal" aria-label="Tutup">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="summary">
+        <div><span>Paket</span><b id="coPlan">Pro bulanan</b></div>
+        <div><span>Mata uang</span><b id="coCur">USD</b></div>
+        <div class="total"><span>Total</span><b id="coTotal">$5.00</b></div>
+      </div>
+      <div class="field">
+        <label for="coEmail">Email akun</label>
+        <input id="coEmail" type="email" placeholder="nama@email.com" autocomplete="email" />
+      </div>
+      <button class="btn btn-primary" type="button" id="coConfirm" style="width:100%">Aktifkan (simulasi)</button>
+      <p class="fine">Di produksi, tombol ini membuka Stripe Checkout / Midtrans Snap. Status langganan disimpan di server, bukan di browser.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------------- data ---------------- */
+  var CURRENCIES = {
+    USD: { symbol: "$",  rate: 1,      dec: 2, label: "USD" },
+    IDR: { symbol: "Rp", rate: 18385,  dec: 0, label: "IDR" },
+    EUR: { symbol: "€",  rate: 0.92,   dec: 2, label: "EUR" },
+    GBP: { symbol: "£",  rate: 0.79,   dec: 2, label: "GBP" },
+    AUD: { symbol: "A$", rate: 1.54,   dec: 2, label: "AUD" },
+    SGD: { symbol: "S$", rate: 1.35,   dec: 2, label: "SGD" },
+    MYR: { symbol: "RM", rate: 4.40,   dec: 2, label: "MYR" },
+    JPY: { symbol: "¥",  rate: 152,    dec: 0, label: "JPY" },
+    KRW: { symbol: "₩",  rate: 1380,   dec: 0, label: "KRW" },
+    INR: { symbol: "₹",  rate: 88,     dec: 0, label: "INR" },
+    PHP: { symbol: "₱",  rate: 58,     dec: 0, label: "PHP" },
+    BRL: { symbol: "R$", rate: 5.60,   dec: 2, label: "BRL" }
+  };
+
+  var PREDIKAT = [
+    { rank: "Peringkat I", name: "Istimewa", min: 725, max: 800,
+      desc: "Kemahiran sempurna dalam berkomunikasi lisan maupun tulis. Tidak memiliki kendala untuk keperluan personal, sosial, keprofesian, dan keilmiahan." },
+    { rank: "Peringkat II", name: "Sangat Unggul", min: 641, max: 724,
+      desc: "Kemahiran sangat tinggi dalam komunikasi lisan dan tulis. Tidak terkendala dalam komunikasi sosial dan keprofesian, namun masih terdapat kendala untuk keperluan akademik yang kompleks." },
+    { rank: "Peringkat III", name: "Unggul", min: 578, max: 640,
+      desc: "Kemahiran sangat memadai dalam komunikasi lisan dan tulis. Tidak terkendala dalam komunikasi sintas, sosial, maupun keprofesian, baik sederhana maupun kompleks." },
+    { rank: "Peringkat IV", name: "Madya", min: 482, max: 577,
+      desc: "Kemahiran memadai. Mampu berkomunikasi untuk keperluan sintas dan kemasyarakatan, tetapi masih memiliki kendala dalam keprofesian yang kompleks." },
+    { rank: "Peringkat V", name: "Semenjana", min: 405, max: 481,
+      desc: "Kemahiran cukup memadai. Tidak terkendala dalam komunikasi keprofesian dan kemasyarakatan yang tidak kompleks, namun sangat terkendala dalam keilmiahan dan keprofesian kompleks." },
+    { rank: "Peringkat VI", name: "Marginal", min: 326, max: 404,
+      desc: "Kemahiran tidak memadai. Mampu berkomunikasi dalam situasi sosial yang sederhana, tetapi terkendala dalam situasi sosial kompleks dan belum siap untuk keprofesian atau keilmiahan." },
+    { rank: "Peringkat VII", name: "Terbatas", min: 251, max: 325,
+      desc: "Kemahiran sangat tidak memadai. Hanya mampu berkomunikasi untuk keperluan sintas, namun masih memiliki potensi besar untuk berkembang." }
+  ];
+
+  var CONTENT = {
+    dasar: {
+      label: "Dasar · A1–A2",
+      listen: {
+        title: "Dialog: memesan di warung makan",
+        note: "Budi memesan makanan, lalu mengubah pesanan minumannya. Dengarkan detail perubahannya.",
+        audio: "Permisi, Bu. Saya mau pesan nasi goreng spesial satu dan es teh manis satu, ya. Baik, Mas. Nasi gorengnya mau pedas atau tidak pedas? Sedang saja, Bu. Oh ya, minumannya es tehnya tidak usah pakai gula, jadi es teh tawar saja. Siap, Mas. Totalnya dua puluh lima ribu rupiah. Silakan duduk dulu.",
+        transcript: [
+          ["Budi", "Permisi, Bu. Saya mau pesan nasi goreng spesial satu dan es teh manis satu, ya."],
+          ["Ibu Sari", "Baik, Mas. Nasi gorengnya mau pedas atau tidak pedas?"],
+          ["Budi", "Sedang saja, Bu. Oh ya, minumannya es tehnya tidak usah pakai gula, jadi es teh tawar saja."],
+          ["Ibu Sari", "Siap, Mas. Totalnya dua puluh lima ribu rupiah. Silakan duduk dulu."]
+        ],
+        translation: "Budi orders one special fried rice, medium spicy, and switches his iced tea from sweet to unsweetened. Total: Rp25,000."
+      },
+      kaidahNote: "Fokus: imbuhan me-, kata depan “di”, dan ragam resmi.",
+      read: {
+        title: "Budaya gotong royong",
+        passage: [
+          "Dalam kehidupan sehari-hari di Indonesia, masyarakat menjunjung tinggi nilai <V>gotong royong</V>. Tradisi ini adalah kerja sama sukarela antarwarga untuk mencapai tujuan bersama tanpa mengharapkan <V>imbalan</V> materi.",
+          "Contohnya, warga membersihkan <V>lingkungan</V> desa menjelang hari kemerdekaan, membangun jembatan kecil, atau membantu tetangga yang mengadakan pernikahan. Melalui interaksi itu, rasa <V>kebersamaan</V> dan solidaritas sosial semakin erat."
+        ],
+        vocab: {
+          "gotong royong": ["mutual cooperation / communal work", "frasa nominal"],
+          "imbalan": ["reward, compensation", "imbal + -an"],
+          "lingkungan": ["neighbourhood, environment", "lingkung + -an"],
+          "kebersamaan": ["togetherness, solidarity", "sama → ke-ber-…-an"]
+        }
+      },
+      write: {
+        task: "<b>Tugas:</b> tulis 3–5 kalimat perkenalan diri (nama, negara asal) dan alasan belajar bahasa Indonesia.<br><b>Wajib:</b> sapaan pembuka, pronomina formal <i>saya</i>, dan tanda baca akhir.",
+        placeholder: "Contoh: Selamat pagi. Perkenalkan, nama saya Alex dan saya berasal dari Australia...",
+        sample: "Selamat pagi. Perkenalkan, nama saya Alex dan saya berasal dari Australia. Saya belajar bahasa Indonesia karena saya ingin bekerja di Jakarta. Saya juga ingin memahami budaya Nusantara.",
+        minWords: 25
+      },
+      quiz: {
+        listening: [
+          { id: "d-l1", q: "1. Minuman apa yang akhirnya dipesan Budi?", opts: ["Es teh manis", "Es teh tawar", "Kopi hitam", "Jus jeruk"], correct: 1,
+            exp: "Budi berkata: “es tehnya tidak usah pakai gula, jadi es teh tawar saja.”" },
+          { id: "d-l2", q: "2. Berapa total yang harus dibayar?", opts: ["Rp15.000", "Rp20.000", "Rp25.000", "Rp30.000"], correct: 2,
+            exp: "Ibu Sari menyebut “dua puluh lima ribu rupiah”." }
+        ],
+        kaidah: [
+          { id: "d-k1", q: "1. Bentuk me- + sapu yang tepat menurut EYD:", opts: ["mensapu", "menyapu", "mengsapu", "mesapu"], correct: 1,
+            exp: "Fonem /s/ luluh menjadi “ny” pada imbuhan me-: menyapu." },
+          { id: "d-k2", q: "2. Penulisan kata depan “di” yang benar:", opts: ["Buku itu disimpan dilemari.", "Mereka belajar diperpustakaan.", "Rapat itu diadakan di Jakarta.", "Kucing itu tidur dibawah meja."], correct: 2,
+            exp: "Kata depan penunjuk tempat ditulis terpisah: “di Jakarta”. Imbuhan pasif ditulis serangkai: disimpan, diadakan." },
+          { id: "d-k3", q: "3. Kalimat paling tepat untuk surat lamaran:", opts: ["Gue pengen kerja di sini.", "Aku mau melamar dong.", "Dengan ini saya mengajukan lamaran pekerjaan.", "Saya pingin daftar kerja."], correct: 2,
+            exp: "Ragam resmi memakai pronomina “saya” dan verba formal “mengajukan”." }
+        ],
+        membaca: [
+          { id: "d-m1", q: "1. Ciri utama gotong royong menurut teks:", opts: ["Kerja sama berbayar", "Kerja sama sukarela tanpa imbalan materi", "Lomba antarwarga", "Kegiatan khusus pernikahan"], correct: 1,
+            exp: "Paragraf pertama: kerja sama sukarela untuk tujuan bersama tanpa mengharapkan imbalan materi." },
+          { id: "d-m2", q: "2. Dampak sosial yang disebut di paragraf kedua:", opts: ["Penduduk desa berkurang", "Kebersamaan dan solidaritas menguat", "Pajak daerah naik", "Pekerja profesional tergantikan"], correct: 1,
+            exp: "Kalimat terakhir menyebut rasa kebersamaan dan solidaritas sosial semakin erat." }
+        ]
+      }
+    },
+
+    madya: {
+      label: "Madya · B1–B2",
+      listen: {
+        title: "Dialog: rapat koordinasi proyek",
+        note: "Perhatikan tenggat, penyebab keterlambatan, dan keputusan akhir rapat.",
+        audio: "Selamat pagi, Bu Rina. Saya ingin memastikan jadwal peluncuran aplikasi kita. Tim pengembang melaporkan bahwa pengujian mundur tiga hari karena server uji sempat tidak stabil. Kalau begitu, kita geser peluncuran ke tanggal dua puluh, tetapi undangan untuk mitra tetap dikirim minggu ini. Baik, Pak. Saya akan memperbarui dokumen jadwal dan mengirimkannya sebelum jam lima sore.",
+        transcript: [
+          ["Pak Adit", "Selamat pagi, Bu Rina. Saya ingin memastikan jadwal peluncuran aplikasi kita."],
+          ["Bu Rina", "Tim pengembang melaporkan bahwa pengujian mundur tiga hari karena server uji sempat tidak stabil."],
+          ["Pak Adit", "Kalau begitu, kita geser peluncuran ke tanggal dua puluh, tetapi undangan untuk mitra tetap dikirim minggu ini."],
+          ["Bu Rina", "Baik, Pak. Saya akan memperbarui dokumen jadwal dan mengirimkannya sebelum jam lima sore."]
+        ],
+        translation: "Testing slipped three days because the staging server was unstable. Launch moves to the 20th, partner invitations still go out this week, and the schedule document is updated before 5 p.m."
+      },
+      kaidahNote: "Fokus: kalimat efektif, bentuk baku, dan penghubung antarkalimat.",
+      read: {
+        title: "UMKM dan ekonomi digital",
+        passage: [
+          "Transformasi digital membuka peluang baru bagi <V>usaha mikro, kecil, dan menengah</V> (UMKM) di Indonesia. Melalui platform niaga elektronik, pelaku usaha dapat menjangkau pembeli di luar kota tanpa harus membuka cabang fisik.",
+          "Meskipun demikian, tantangan tetap ada. Sebagian pelaku usaha belum memiliki <V>literasi digital</V> yang memadai, sehingga pengelolaan pesanan dan pembukuan menjadi kurang tertata. Oleh karena itu, pendampingan berkelanjutan dinilai lebih bermanfaat daripada sekadar bantuan peralatan."
+        ],
+        vocab: {
+          "usaha mikro, kecil, dan menengah": ["micro, small and medium enterprises", "frasa nominal"],
+          "literasi digital": ["digital literacy", "serapan + adjektiva"],
+          "pendampingan": ["mentoring, sustained assistance", "damping + pe-an"],
+          "berkelanjutan": ["sustainable, ongoing", "lanjut → ber-ke-an"]
+        }
+      },
+      write: {
+        task: "<b>Tugas:</b> tulis email formal 60–90 kata kepada koordinator program: perkenalkan diri, sampaikan satu kendala jadwal, dan ajukan solusi.<br><b>Wajib:</b> sapaan resmi, penghubung <i>oleh karena itu</i> atau <i>dengan demikian</i>, penutup sopan.",
+        placeholder: "Yth. Bapak/Ibu Koordinator,...",
+        sample: "Yth. Bapak Koordinator Program, Perkenalkan, saya Daniel Tan, peserta program BIPA tingkat Madya. Saya ingin menyampaikan bahwa jadwal sesi tutur minggu ini bertabrakan dengan ujian internal di kantor saya. Oleh karena itu, saya mengajukan permohonan pemindahan sesi ke hari Sabtu pukul 10.00 WIB. Atas perhatian Bapak, saya mengucapkan terima kasih.",
+        minWords: 55
+      },
+      quiz: {
+        listening: [
+          { id: "m-l1", q: "1. Mengapa pengujian mundur tiga hari?", opts: ["Tim pengembang cuti", "Server uji sempat tidak stabil", "Anggaran dipotong", "Mitra meminta penundaan"], correct: 1,
+            exp: "Bu Rina: “pengujian mundur tiga hari karena server uji sempat tidak stabil.”" },
+          { id: "m-l2", q: "2. Apa keputusan Pak Adit?", opts: ["Membatalkan peluncuran", "Menggeser peluncuran ke tanggal 20, undangan tetap dikirim minggu ini", "Menunda undangan mitra", "Mengganti tim pengembang"], correct: 1,
+            exp: "Peluncuran digeser ke tanggal 20, tetapi undangan mitra tetap dikirim minggu ini." }
+        ],
+        kaidah: [
+          { id: "m-k1", q: "1. Bentuk baku yang tepat:", opts: ["praktek, analisa, resiko", "praktik, analisis, risiko", "praktek, analisis, resiko", "praktik, analisa, resiko"], correct: 1,
+            exp: "Bentuk baku KBBI: praktik, analisis, risiko." },
+          { id: "m-k2", q: "2. Kalimat efektif adalah:", opts: ["Para hadirin sekalian dipersilakan duduk.", "Hadirin dipersilakan duduk.", "Para hadirin-hadirin dipersilakan duduk.", "Semua para hadirin dipersilakan duduk."], correct: 1,
+            exp: "“Para” sudah bermakna jamak, jadi tidak perlu “sekalian” atau pengulangan “hadirin-hadirin”." },
+          { id: "m-k3", q: "3. Penulisan yang tepat:", opts: ["Ia bekerja antar kota setiap hari.", "Ia bekerja antarkota setiap hari.", "Ia bekerja antar-kota setiap hari.", "Ia bekerja Antarkota setiap hari."], correct: 1,
+            exp: "Gabungan kata “antar-” ditulis serangkai dengan kata berikutnya: antarkota." }
+        ],
+        membaca: [
+          { id: "m-m1", q: "1. Manfaat platform niaga elektronik menurut teks:", opts: ["Menghapus kebutuhan promosi", "Menjangkau pembeli luar kota tanpa cabang fisik", "Menurunkan harga bahan baku", "Menggantikan pembukuan manual"], correct: 1,
+            exp: "Teks menyebut jangkauan pembeli luar kota tanpa harus membuka cabang fisik." },
+          { id: "m-m2", q: "2. Apa yang dinilai lebih bermanfaat daripada bantuan peralatan?", opts: ["Modal pinjaman besar", "Pendampingan berkelanjutan", "Iklan berbayar", "Pelatihan satu kali"], correct: 1,
+            exp: "Kalimat terakhir: “pendampingan berkelanjutan dinilai lebih bermanfaat daripada sekadar bantuan peralatan.”" }
+        ]
+      }
+    },
+
+    unggul: {
+      label: "Unggul · C1",
+      listen: {
+        title: "Dialog: diskusi kebijakan transportasi",
+        note: "Fokus pada argumen, syarat, dan kesimpulan pembicara.",
+        audio: "Menurut saya, pembatasan kendaraan pribadi di pusat kota hanya akan berhasil apabila angkutan umum memadai, baik dari segi frekuensi maupun keterjangkauan tarif. Persoalannya, data kita menunjukkan bahwa waktu tunggu rata-rata masih dua belas menit pada jam sibuk. Dengan demikian, kebijakan itu sebaiknya diterapkan bertahap, dimulai dari koridor yang sudah terlayani dengan baik, sambil mengevaluasi dampaknya terhadap pedagang kecil.",
+        transcript: [
+          ["Pembicara", "Menurut saya, pembatasan kendaraan pribadi di pusat kota hanya akan berhasil apabila angkutan umum memadai, baik dari segi frekuensi maupun keterjangkauan tarif."],
+          ["Pembicara", "Persoalannya, data kita menunjukkan bahwa waktu tunggu rata-rata masih dua belas menit pada jam sibuk."],
+          ["Pembicara", "Dengan demikian, kebijakan itu sebaiknya diterapkan bertahap, dimulai dari koridor yang sudah terlayani dengan baik, sambil mengevaluasi dampaknya terhadap pedagang kecil."]
+        ],
+        translation: "Restricting private vehicles only works if public transport is adequate. Average peak-hour wait is still 12 minutes, so the policy should be phased in, starting with well-served corridors, while monitoring effects on small traders."
+      },
+      kaidahNote: "Fokus: penalaran kalimat, penghubung, dan ragam akademik.",
+      read: {
+        title: "Bahasa Indonesia dalam kajian akademik",
+        passage: [
+          "Kedudukan bahasa Indonesia sebagai bahasa negara menuntut adanya <V>standardisasi</V> yang tidak sekadar bersifat preskriptif. Standardisasi perlu dipahami sebagai proses <V>negosiasi</V> antara kaidah dan praktik pemakaian, terutama ketika bahasa itu digunakan sebagai medium ilmu pengetahuan.",
+          "Dalam ranah akademik, tuntutan akan <V>ketepatan istilah</V> berbanding lurus dengan kebutuhan akan keterbacaan. Oleh sebab itu, penyerapan istilah asing sebaiknya disertai upaya penyelarasan makna, bukan sekadar penerjemahan harfiah yang berpotensi menimbulkan <V>ambiguitas</V>."
+        ],
+        vocab: {
+          "standardisasi": ["standardisation", "standar + -isasi"],
+          "negosiasi": ["negotiation", "serapan"],
+          "ketepatan istilah": ["terminological precision", "tepat → ke-…-an"],
+          "ambiguitas": ["ambiguity", "serapan"]
+        }
+      },
+      write: {
+        task: "<b>Tugas:</b> tulis paragraf argumentatif 90–130 kata tentang satu kebijakan publik (transportasi, sampah, atau pariwisata). Sertakan tesis, satu alasan, satu contoh, dan kesimpulan.<br><b>Wajib:</b> penghubung <i>sejauh</i>/<i>meskipun demikian</i>, istilah teknis yang konsisten, tanpa kalimat lebih dari 30 kata.",
+        placeholder: "Tesis: ... Alasan: ... Contoh: ... Simpulan: ...",
+        sample: "Kebijakan pembatasan kendaraan pribadi di pusat kota sebaiknya diterapkan bertahap. Sejauh ini, kapasitas angkutan umum belum merata, terutama pada koridor pinggiran, sehingga pembatasan menyeluruh berisiko memindahkan beban kepada pekerja berpenghasilan rendah. Meskipun demikian, penundaan tanpa batas juga merugikan karena kemacetan menurunkan produktivitas dan kualitas udara. Pemerintah daerah dapat memulai dari koridor yang frekuensinya sudah memadai, mengevaluasi waktu tunggu dan keterjangkauan tarif setiap kuartal, lalu memperluas cakupan apabila indikator tersebut membaik.",
+        minWords: 80
+      },
+      quiz: {
+        listening: [
+          { id: "u-l1", q: "1. Syarat yang diajukan pembicara agar kebijakan berhasil:", opts: ["Tarif angkutan umum dinaikkan", "Angkutan umum memadai dari frekuensi dan keterjangkauan tarif", "Jumlah kendaraan pribadi dihitung ulang", "Pedagang kecil direlokasi"], correct: 1,
+            exp: "Pembicara menyebut frekuensi dan keterjangkauan tarif sebagai syarat." },
+          { id: "u-l2", q: "2. Sikap pembicara terhadap kebijakan itu:", opts: ["Menolak sepenuhnya", "Mendukung dengan penerapan bertahap dan evaluasi", "Mendukung penerapan menyeluruh segera", "Tidak berpendapat"], correct: 1,
+            exp: "“sebaiknya diterapkan bertahap … sambil mengevaluasi dampaknya.”" }
+        ],
+        kaidah: [
+          { id: "u-k1", q: "1. Kalimat paling efektif dan baku:", opts: ["Dikarenakan hujan, maka acara dibatalkan.", "Karena hujan, acara dibatalkan.", "Dikarenakan oleh hujan, acara jadi dibatalkan.", "Karena disebabkan hujan, acara dibatalkan."], correct: 1,
+            exp: "“Dikarenakan” dan “karena … maka” berlebihan; cukup “Karena hujan, acara dibatalkan.”" },
+          { id: "u-k2", q: "2. Penggunaan “di mana” yang tepat:", opts: ["Rumah di mana saya tinggal itu kecil.", "Saya tinggal di mana ada pasar dekat rumah.", "Kota di mana ia lahir kini berubah.", "Ia bekerja di mana perusahaan itu berdiri."], correct: 2,
+            exp: "Sebagai pronomina relatif, “di mana” lazim dalam ragam tertentu, tetapi yang paling gramatikal di sini: “Kota di mana ia lahir kini berubah.”" },
+          { id: "u-k3", q: "3. Pilihan kata paling tepat dalam ragam akademik:", opts: ["Hasilnya bagus banget.", "Hasil penelitian menunjukkan kenaikan signifikan.", "Hasilnya naik gede-gedean.", "Hasilnya lumayan meningkat."], correct: 1,
+            exp: "Ragam akademik memilih kata baku dan presisi: “menunjukkan kenaikan signifikan”." }
+        ],
+        membaca: [
+          { id: "u-m1", q: "1. Standardisasi dalam teks dipahami sebagai:", opts: ["Penerapan aturan secara kaku", "Proses negosiasi antara kaidah dan praktik pemakaian", "Penghapusan istilah asing", "Penerjemahan harfiah"], correct: 1,
+            exp: "Paragraf pertama menyebut standardisasi sebagai proses negosiasi antara kaidah dan praktik." },
+          { id: "u-m2", q: "2. Risiko penerjemahan harfiah menurut teks:", opts: ["Menambah kosakata", "Menimbulkan ambiguitas", "Mempercepat adopsi istilah", "Menaikkan keterbacaan"], correct: 1,
+            exp: "Kalimat terakhir: penerjemahan harfiah berpotensi menimbulkan ambiguitas." }
+        ]
+      }
+    }
+  };
+
+  var PRON = [
+    { tag: "Sapaan", id: "Apa kabar? Senang bertemu dengan Anda.", en: "How are you? Nice to meet you." },
+    { tag: "Terima kasih", id: "Terima kasih banyak atas bantuan Anda.", en: "Thank you very much for your help." },
+    { tag: "Klarifikasi", id: "Maaf, bolehkah Anda berbicara sedikit lebih lambat?", en: "Sorry, could you speak a little slower?" },
+    { tag: "Transaksi", id: "Berapa harga satu porsi sate ayam ini?", en: "How much is one portion of this chicken satay?" }
+  ];
+
+  var WEIGHT = { dasar: 25, madya: 40, unggul: 60 };
+
+  /* ---------------- state ---------------- */
+  var KEY = "nbipa.v2";
+  var state = {
+    currency: "USD",
+    cycle: "monthly",
+    tier: "free",
+    level: "dasar",
+    tab: "mendengarkan",
+    rate: 1,
+    answers: {},
+    progress: {}
+  };
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return;
+      var s = JSON.parse(raw);
+      if (s && typeof s === "object") {
+        if (CURRENCIES[s.currency]) state.currency = s.currency;
+        if (s.cycle === "monthly" || s.cycle === "yearly") state.cycle = s.cycle;
+        if (s.tier === "free" || s.tier === "pro") state.tier = s.tier;
+        if (CONTENT[s.level]) state.level = s.level;
+        if (s.answers && typeof s.answers === "object") state.answers = s.answers;
+      }
+    } catch (e) { /* storage blocked: run without persistence */ }
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify({ currency: state.currency, cycle: state.cycle, tier: state.tier, level: state.level, answers: state.answers })); }
+    catch (e) { /* ignore */ }
+  }
+
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+
+  /* ---------------- helpers ---------------- */
+  function predicateFor(score) {
+    for (var i = 0; i < PREDIKAT.length; i++) {
+      if (score >= PREDIKAT[i].min && score <= PREDIKAT[i].max) return PREDIKAT[i];
+    }
+    return PREDIKAT[PREDIKAT.length - 1];
+  }
+
+  function computePoints() {
+    var pts = 0;
+    Object.keys(CONTENT).forEach(function (lvl) {
+      var groups = CONTENT[lvl].quiz;
+      Object.keys(groups).forEach(function (g) {
+        groups[g].forEach(function (q) {
+          if (state.answers[q.id] === q.correct) pts += WEIGHT[lvl];
+        });
+      });
+    });
+    return pts;
+  }
+
+  function currentScore() {
+    return Math.min(800, 251 + computePoints());
+  }
+
+  function money(usd) {
+    var c = CURRENCIES[state.currency];
+    var val = usd * c.rate;
+    var str;
+    try {
+      str = val.toLocaleString(state.currency === "IDR" ? "id-ID" : "en-US", {
+        minimumFractionDigits: c.dec, maximumFractionDigits: c.dec
+      });
+    } catch (e) {
+      str = val.toFixed(c.dec);
+    }
+    if (state.currency === "IDR") return "Rp" + str;
+    return c.symbol + str;
+  }
+
+  function toast(msg, kind) {
+    var box = $("#toasts");
+    var el = document.createElement("div");
+    el.className = "toast" + (kind ? " " + kind : "");
+    el.textContent = msg;
+    box.appendChild(el);
+    setTimeout(function () {
+      el.style.opacity = "0";
+      el.style.transition = "opacity .25s";
+      setTimeout(function () { el.remove(); }, 260);
+    }, 3200);
+  }
+
+  /* ---------------- speech ---------------- */
+  var synth = window.speechSynthesis || null;
+
+  function speak(text) {
+    if (!synth) { toast("Perangkat ini tidak mendukung suara. Transkrip tetap tersedia.", "warn"); return; }
+    try {
+      synth.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = "id-ID";
+      u.rate = state.rate;
+      var voices = synth.getVoices() || [];
+      for (var i = 0; i < voices.length; i++) {
+        if (/^id(-|_)?/i.test(voices[i].lang)) { u.voice = voices[i]; break; }
+      }
+      synth.speak(u);
+    } catch (e) {
+      toast("Gagal memutar audio. Coba browser lain.", "warn");
+    }
+  }
+
+  /* ---------------- render: currency ---------------- */
+  function renderCurrency() {
+    var sel = $("#currency");
+    sel.innerHTML = "";
+    Object.keys(CURRENCIES).forEach(function (code) {
+      var o = document.createElement("option");
+      o.value = code;
+      o.textContent = code + " (" + CURRENCIES[code].symbol + ")";
+      if (code === state.currency) o.selected = true;
+      sel.appendChild(o);
+    });
+  }
+
+  /* ---------------- render: predicates + score ---------------- */
+  function renderPredicates() {
+    var list = $("#predList");
+    list.innerHTML = "";
+    PREDIKAT.forEach(function (p) {
+      var d = document.createElement("div");
+      d.className = "pred";
+      d.dataset.pred = p.name;
+      var rank = document.createElement("span");
+      rank.className = "p-rank";
+      rank.textContent = p.rank;
+      var h = document.createElement("h4");
+      h.textContent = p.name;
+      var range = document.createElement("span");
+      range.className = "p-range";
+      range.textContent = p.min + "–" + p.max;
+      var desc = document.createElement("p");
+      desc.textContent = p.desc;
+      d.appendChild(rank); d.appendChild(h); d.appendChild(range); d.appendChild(desc);
+      list.appendChild(d);
+    });
+  }
+
+  function paintScore(score) {
+    var p = predicateFor(score);
+    $("#heroScore").textContent = score;
+    $("#heroPred").textContent = p.name;
+    var pct = ((score - 251) / (800 - 251)) * 100;
+    $("#heroMeter").style.width = Math.max(2, Math.min(100, pct)) + "%";
+    $("#simScore").textContent = score;
+    $("#simPred").textContent = p.name;
+    $("#simRank").textContent = p.rank;
+    $("#simDesc").textContent = p.desc;
+    $("#pointsOut").textContent = computePoints();
+    $$("#predList .pred").forEach(function (el) {
+      el.classList.toggle("active", el.dataset.pred === p.name);
+    });
+  }
+
+  /* ---------------- render: quizzes ---------------- */
+  function buildQuiz(containerId, questions) {
+    var box = $(containerId);
+    box.innerHTML = "";
+    questions.forEach(function (q) {
+      var card = document.createElement("div");
+      card.className = "q-card";
+      var p = document.createElement("p");
+      p.textContent = q.q;
+      card.appendChild(p);
+
+      var opts = document.createElement("div");
+      opts.className = "opts";
+      var chosen = state.answers[q.id];
+      var answered = typeof chosen === "number";
+
+      q.opts.forEach(function (label, idx) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "opt";
+        var span = document.createElement("span");
+        span.textContent = label;
+        var mark = document.createElement("span");
+        mark.className = "mark";
+        b.appendChild(span); b.appendChild(mark);
+
+        if (answered) {
+          b.disabled = true;
+          if (idx === q.correct) { b.classList.add("correct"); mark.textContent = "✓"; }
+          else if (idx === chosen) { b.classList.add("wrong"); mark.textContent = "✕"; }
+        } else {
+          b.addEventListener("click", function () { answer(q, idx); });
+        }
+        opts.appendChild(b);
+      });
+      card.appendChild(opts);
+
+      if (answered) {
+        var exp = document.createElement("div");
+        exp.className = "exp";
+        var head = document.createElement("b");
+        var ok = chosen === q.correct;
+        head.className = ok ? "ok" : "no";
+        head.textContent = ok ? "Tepat. " : "Belum tepat. ";
+        exp.appendChild(head);
+        exp.appendChild(document.createTextNode(q.exp));
+        card.appendChild(exp);
+      }
+      box.appendChild(card);
+    });
+  }
+
+  function answer(q, idx) {
+    state.answers[q.id] = idx;
+    save();
+    var correct = idx === q.correct;
+    if (correct) toast("+" + WEIGHT[state.level] + " poin — skor estimasi naik.", "ok");
+    renderQuizzes();
+    paintScore(currentScore());
+  }
+
+  function renderQuizzes() {
+    var c = CONTENT[state.level];
+    buildQuiz("#quizListening", c.quiz.listening);
+    buildQuiz("#quizKaidah", c.quiz.kaidah);
+    buildQuiz("#quizMembaca", c.quiz.membaca);
+    $("#kaidahNote").textContent = c.kaidahNote;
+  }
+
+  /* ---------------- render: listening ---------------- */
+  function renderListening() {
+    var c = CONTENT[state.level];
+    $("#listenTitle").textContent = c.listen.title;
+    $("#listenNote").textContent = c.listen.note;
+    var tr = $("#transcript");
+    tr.innerHTML = "";
+    c.listen.transcript.forEach(function (row) {
+      var p = document.createElement("p");
+      var b = document.createElement("b");
+      b.textContent = row[0] + ": ";
+      p.appendChild(b);
+      p.appendChild(document.createTextNode("“" + row[1] + "”"));
+      tr.appendChild(p);
+    });
+    var t = document.createElement("span");
+    t.className = "tr";
+    t.textContent = c.listen.translation;
+    tr.appendChild(t);
+  }
+
+  /* ---------------- render: reading ---------------- */
+  function renderReading() {
+    var c = CONTENT[state.level].read;
+    $("#readTitle").textContent = c.title;
+    var art = $("#passage");
+    art.innerHTML = "";
+    c.passage.forEach(function (para) {
+      var p = document.createElement("p");
+      // build text nodes and vocab buttons without innerHTML on user content
+      var parts = para.split(/(<V>.*?<\/V>)/g);
+      parts.forEach(function (part) {
+        var m = part.match(/^<V>(.*)<\/V>$/);
+        if (!m) { p.appendChild(document.createTextNode(part)); return; }
+        var word = m[1];
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "vocab";
+        btn.textContent = word;
+        btn.setAttribute("aria-expanded", "false");
+        btn.addEventListener("click", function () { showVocab(word, btn); });
+        p.appendChild(btn);
+      });
+      art.appendChild(p);
+    });
+    $("#vocabBox").textContent = "Klik kata bergaris putus-putus untuk melihat arti dan bentuk dasarnya.";
+  }
+
+  function showVocab(word, btn) {
+    var v = CONTENT[state.level].read.vocab[word];
+    if (!v) return;
+    $$(".vocab").forEach(function (b) { b.setAttribute("aria-expanded", "false"); });
+    btn.setAttribute("aria-expanded", "true");
+    var box = $("#vocabBox");
+    box.innerHTML = "";
+    var b = document.createElement("b");
+    b.textContent = word;
+    box.appendChild(b);
+    box.appendChild(document.createTextNode(" — " + v[0] + " "));
+    var s = document.createElement("span");
+    s.style.color = "var(--muted)";
+    s.textContent = "(" + v[1] + ")";
+    box.appendChild(s);
+  }
+
+  /* ---------------- render: writing ---------------- */
+  function renderWriting() {
+    var w = CONTENT[state.level].write;
+    $("#writeTask").innerHTML = w.task; // static authored copy
+    var ta = $("#writing");
+    ta.placeholder = w.placeholder;
+  }
+
+  function evaluateWriting() {
+    var w = CONTENT[state.level].write;
+    var text = $("#writing").value.trim();
+    var out = $("#writingFeedback");
+    var words = text.split(/\s+/).filter(Boolean);
+    if (words.length < 5) {
+      out.innerHTML = '<p style="font-size:12.5px;color:var(--bad)">Tulis minimal satu kalimat lengkap dulu (≥5 kata).</p>';
+      return;
+    }
+    var low = " " + text.toLowerCase() + " ";
+    var checks = [];
+    var score = 55;
+
+    var formal = /\b(saya|kami|anda)\b/.test(low);
+    checks.push([formal, "Ragam formal", formal ? "memakai pronomina formal (saya/anda)." : "ganti aku/gue dengan “saya”."]);
+    if (formal) score += 10;
+
+    var greet = /(selamat|perkenalkan|yth|dengan hormat|halo)/.test(low);
+    checks.push([greet, "Pembuka", greet ? "ada sapaan/pembuka yang sesuai konteks." : "tambahkan pembuka: “Selamat pagi” atau “Perkenalkan”."]);
+    if (greet) score += 8;
+
+    var punct = /[.!?]$/.test(text);
+    checks.push([punct, "Tanda baca akhir", punct ? "kalimat terakhir ditutup dengan benar." : "akhiri kalimat dengan titik."]);
+    if (punct) score += 5;
+
+    var caps = /^[A-Z“"]/.test(text);
+    checks.push([caps, "Huruf kapital awal", caps ? "kalimat pertama dimulai dengan kapital." : "mulai kalimat dengan huruf kapital."]);
+    if (caps) score += 5;
+
+    var longSent = words.length / Math.max(1, (text.match(/[.!?]/g) || [1]).length) > 32;
+    checks.push([!longSent, "Panjang kalimat", longSent ? "beberapa kalimat terlalu panjang; pecah di bawah 30 kata." : "rata-rata panjang kalimat wajar."]);
+    if (!longSent) score += 5;
+
+    if (state.level !== "dasar") {
+      var conn = /(oleh karena itu|dengan demikian|sejauh|meskipun|namun|sehingga)/.test(low);
+      checks.push([conn, "Penghubung antarkalimat", conn ? "memakai penghubung yang menandai penalaran." : "tambahkan penghubung: “oleh karena itu”, “meskipun demikian”."]);
+      if (conn) score += 8;
+    }
+
+    var enough = words.length >= w.minWords;
+    checks.push([enough, "Panjang teks", enough ? words.length + " kata, memenuhi target " + w.minWords + "." : words.length + " kata; target minimal " + w.minWords + "."]);
+    if (enough) score += 9; else score -= 5;
+
+    score = Math.max(0, Math.min(100, score));
+
+    out.innerHTML = "";
+    var head = document.createElement("div");
+    head.className = "fb-score";
+    var lab = document.createElement("span");
+    lab.style.fontSize = "11px";
+    lab.style.fontWeight = "800";
+    lab.style.color = "var(--muted)";
+    lab.textContent = "SKOR KAIDAH & KESANTUNAN";
+    var val = document.createElement("b");
+    val.textContent = score + "/100";
+    head.appendChild(lab); head.appendChild(val);
+    out.appendChild(head);
+
+    var ul = document.createElement("ul");
+    ul.className = "fb-list";
+    checks.forEach(function (c) {
+      var li = document.createElement("li");
+      var ico = document.createElement("span");
+      ico.className = "ico " + (c[0] ? "ok" : "no");
+      ico.textContent = c[0] ? "✓" : "!";
+      var txt = document.createElement("span");
+      var b = document.createElement("b");
+      b.textContent = c[1] + ": ";
+      txt.appendChild(b);
+      txt.appendChild(document.createTextNode(c[2]));
+      li.appendChild(ico); li.appendChild(txt);
+      ul.appendChild(li);
+    });
+    out.appendChild(ul);
+
+    var note = document.createElement("p");
+    note.style.cssText = "font-size:11px;color:var(--muted);margin-top:10px";
+    note.textContent = "Umpan balik heuristik di browser — bukan penilaian resmi. Koreksi manusia tersedia di paket Pro.";
+    out.appendChild(note);
+  }
+
+  /* ---------------- render: pronunciation ---------------- */
+  function renderPron() {
+    var box = $("#pronCards");
+    box.innerHTML = "";
+    PRON.forEach(function (p) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "pron";
+      var tag = document.createElement("span");
+      tag.className = "p-tag";
+      tag.textContent = p.tag;
+      var s = document.createElement("span");
+      s.textContent = "dengarkan";
+      tag.appendChild(s);
+      var id = document.createElement("div");
+      id.className = "p-id";
+      id.textContent = "“" + p.id + "”";
+      var en = document.createElement("div");
+      en.className = "p-en";
+      en.textContent = p.en;
+      b.appendChild(tag); b.appendChild(id); b.appendChild(en);
+      b.addEventListener("click", function () { speak(p.id); });
+      box.appendChild(b);
+    });
+  }
+
+  /* ---------------- tiers & levels ---------------- */
+  function paintTier() {
+    var pro = state.tier === "pro";
+    $("#tierFree").setAttribute("aria-pressed", String(!pro));
+    $("#tierPro").setAttribute("aria-pressed", String(pro));
+    var badge = $("#heroTier");
+    badge.textContent = pro ? "PRO" : "GRATIS";
+    badge.classList.toggle("pro", pro);
+    $("#hubAccess").textContent = pro ? "Pro (semua jenjang)" : "Gratis (jenjang Dasar)";
+    $("#proNote").innerHTML = pro
+      ? '<b>Pro aktif (simulasi):</b> semua tutor terbuka. Sesi dinilai dan hasilnya masuk rapor seksi berbicara.'
+      : '<b>Mode gratis:</b> kartu pelafalan terbuka, ruang tutor terkunci. Aktifkan Pro untuk membuka sesi live.';
+  }
+
+  function setLevel(level, silent) {
+    if (level !== "dasar" && state.tier !== "pro") {
+      openCheckout();
+      toast("Jenjang Madya & Unggul termasuk paket Pro.", "warn");
+      return;
+    }
+    state.level = level;
+    save();
+    $$(".level-btn").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.dataset.level === level));
+    });
+    renderListening(); renderReading(); renderWriting(); renderQuizzes();
+    $("#writingFeedback").innerHTML = '<p style="font-size:12.5px;color:var(--muted)">Belum ada penilaian. Tulis 3–5 kalimat, lalu klik <b>Nilai tulisan</b>.</p>';
+    $("#writing").value = "";
+    $("#wordCount").textContent = "0";
+    paintScore(currentScore());
+    if (!silent) toast("Jenjang: " + CONTENT[level].label, "ok");
+  }
+
+  function setTier(tier) {
+    state.tier = tier;
+    if (tier === "free" && state.level !== "dasar") state.level = "dasar";
+    save();
+    paintTier();
+    setLevel(state.level, true);
+    toast(tier === "pro" ? "Pro aktif (simulasi browser)." : "Kembali ke paket gratis.", "ok");
+  }
+
+  /* ---------------- pricing ---------------- */
+  function paintPrices() {
+    var yearly = state.cycle === "yearly";
+    $("#priceFree").textContent = money(0);
+    $("#pricePro").textContent = money(yearly ? 50 : 5);
+    $("#priceProPeriod").textContent = yearly ? "/ tahun" : "/ bulan";
+    $("#priceProNote").textContent = yearly
+      ? "setara " + money(50 / 12) + "/bulan — hemat 17%"
+      : "atau " + money(50) + "/tahun — hemat 17%";
+    $("#cycleMonthly").setAttribute("aria-pressed", String(!yearly));
+    $("#cycleYearly").setAttribute("aria-pressed", String(yearly));
+    $("#coPlan").textContent = yearly ? "Pro tahunan" : "Pro bulanan";
+    $("#coCur").textContent = state.currency + " (" + CURRENCIES[state.currency].symbol + ")";
+    $("#coTotal").textContent = money(yearly ? 50 : 5);
+  }
+
+  /* ---------------- modals ---------------- */
+  function openModal(id) {
+    var m = document.getElementById(id);
+    m.classList.add("open");
+    var f = m.querySelector("input, button");
+    if (f) f.focus();
+  }
+  function closeModal(id) {
+    document.getElementById(id).classList.remove("open");
+  }
+  function openCheckout() {
+    paintPrices();
+    openModal("checkoutModal");
+  }
+
+  var room = { name: "", city: "", topic: "" };
+
+  function openRoom(spec) {
+    if (state.tier !== "pro") {
+      openCheckout();
+      toast("Sesi live hanya untuk Pro.", "warn");
+      return;
+    }
+    var parts = spec.split("|");
+    room.name = parts[0]; room.city = parts[1]; room.topic = parts[2];
+    $("#roomTitle").textContent = "Sesi dengan " + room.name;
+    $("#roomSub").textContent = "Topik: " + room.topic;
+    $("#roomCity").textContent = room.city + ", Indonesia";
+    var log = $("#chatLog");
+    log.innerHTML = "";
+    addMsg(room.name, "Halo! Selamat datang di kelas percakapan. Apa kabar hari ini?");
+    openModal("roomModal");
+    speak("Halo! Selamat datang di kelas percakapan. Apa kabar hari ini?");
+  }
+
+  function addMsg(who, text) {
+    var log = $("#chatLog");
+    var d = document.createElement("div");
+    d.className = "msg";
+    var b = document.createElement("b");
+    b.textContent = who + ": ";
+    d.appendChild(b);
+    d.appendChild(document.createTextNode(text));
+    log.appendChild(d);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function sendChat() {
+    var input = $("#chatText");
+    var text = input.value.trim();
+    if (!text) return;
+    var me = document.createElement("div");
+    me.className = "msg me";
+    var b = document.createElement("b");
+    b.textContent = "Kamu: ";
+    me.appendChild(b);
+    me.appendChild(document.createTextNode(text));
+    var log = $("#chatLog");
+    log.appendChild(me);
+    log.scrollTop = log.scrollHeight;
+    input.value = "";
+    setTimeout(function () {
+      var reply = "Bagus, kalimatmu jelas. Coba ulangi dengan menambahkan keterangan waktu, misalnya “kemarin” atau “minggu depan”.";
+      addMsg(room.name, reply);
+      speak(reply);
+    }, 700);
+  }
+
+  /* ---------------- tabs ---------------- */
+  function setTab(name, focus) {
+    state.tab = name;
+    $$(".tab").forEach(function (t) {
+      var on = t.dataset.tab === name;
+      t.setAttribute("aria-selected", String(on));
+      t.tabIndex = on ? 0 : -1;
+      if (on && focus) t.focus();
+    });
+    $$(".panel").forEach(function (p) {
+      p.hidden = p.id !== "panel-" + name;
+    });
+  }
+
+  /* ---------------- init ---------------- */
+  function init() {
+    load();
+    renderCurrency();
+    renderPredicates();
+    renderPron();
+    paintTier();
+    paintPrices();
+    setLevel(state.level, true);
+    setTab(state.tab, false);
+    $("#scoreSlider").value = currentScore();
+    paintScore(currentScore());
+    $("#currency").value = state.currency;
+
+    $("#currency").addEventListener("change", function (e) {
+      state.currency = e.target.value;
+      save();
+      paintPrices();
+      toast("Harga dalam " + state.currency + ".", "ok");
+    });
+
+    $("#tierFree").addEventListener("click", function () { setTier("free"); });
+    $("#tierPro").addEventListener("click", function () { openCheckout(); });
+
+    $$(".level-btn").forEach(function (b) {
+      b.addEventListener("click", function () { setLevel(b.dataset.level, false); });
+    });
+
+    $$(".tab").forEach(function (t) {
+      t.addEventListener("click", function () { setTab(t.dataset.tab, false); });
+      t.addEventListener("keydown", function (e) {
+        var tabs = $$(".tab");
+        var i = tabs.indexOf(t);
+        if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+          e.preventDefault();
+          var next = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
+          setTab(next.dataset.tab, true);
+        }
+        if (e.key === "Home") { e.preventDefault(); setTab(tabs[0].dataset.tab, true); }
+        if (e.key === "End") { e.preventDefault(); setTab(tabs[tabs.length - 1].dataset.tab, true); }
+      });
+    });
+
+    $("#playDialogue").addEventListener("click", function () { speak(CONTENT[state.level].listen.audio); });
+    $("#stopSpeech").addEventListener("click", function () { if (synth) synth.cancel(); });
+    $$(".rates button").forEach(function (b) {
+      b.addEventListener("click", function () {
+        state.rate = parseFloat(b.dataset.rate);
+        $$(".rates button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+      });
+    });
+
+    $("#toggleTranscript").addEventListener("click", function () {
+      var tr = $("#transcript");
+      var open = tr.hidden;
+      tr.hidden = !open;
+      this.setAttribute("aria-expanded", String(open));
+      this.textContent = open ? "Sembunyikan transkrip & terjemahan" : "Tampilkan transkrip & terjemahan";
+    });
+
+    $("#writing").addEventListener("input", function () {
+      var n = this.value.trim().split(/\s+/).filter(Boolean).length;
+      $("#wordCount").textContent = n;
+    });
+    $("#evalWriting").addEventListener("click", evaluateWriting);
+    $("#sampleWriting").addEventListener("click", function () {
+      $("#writing").value = CONTENT[state.level].write.sample;
+      $("#wordCount").textContent = CONTENT[state.level].write.sample.split(/\s+/).filter(Boolean).length;
+    });
+
+    $("#scoreSlider").addEventListener("input", function (e) { paintScore(parseInt(e.target.value, 10)); });
+    $("#resetProgress").addEventListener("click", function () {
+      state.answers = {};
+      save();
+      renderQuizzes();
+      $("#scoreSlider").value = 251;
+      paintScore(251);
+      toast("Progres latihan direset.", "ok");
+    });
+
+    $("#cycleMonthly").addEventListener("click", function () { state.cycle = "monthly"; save(); paintPrices(); });
+    $("#cycleYearly").addEventListener("click", function () { state.cycle = "yearly"; save(); paintPrices(); });
+    $("#pickFree").addEventListener("click", function () { setTier("free"); });
+    $("#pickPro").addEventListener("click", openCheckout);
+    $("#coConfirm").addEventListener("click", function () {
+      var email = $("#coEmail").value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        toast("Isi email yang valid dulu.", "warn");
+        $("#coEmail").focus();
+        return;
+      }
+      closeModal("checkoutModal");
+      setTier("pro");
+      setTab("berbicara", false);
+      toast("Pro aktif (simulasi). Ruang tutor terbuka.", "ok");
+    });
+
+    $$("[data-tutor]").forEach(function (b) {
+      b.addEventListener("click", function () { openRoom(b.dataset.tutor); });
+    });
+
+    $$("[data-speak]").forEach(function (b) {
+      b.addEventListener("click", function () { speak(b.dataset.speak); });
+    });
+
+    $$("[data-close]").forEach(function (b) {
+      b.addEventListener("click", function () { closeModal(b.dataset.close); if (synth) synth.cancel(); });
+    });
+
+    $$(".modal").forEach(function (m) {
+      m.addEventListener("click", function (e) {
+        if (e.target === m) { closeModal(m.id); if (synth) synth.cancel(); }
+      });
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        $$(".modal.open").forEach(function (m) { closeModal(m.id); });
+        if (synth) synth.cancel();
+      }
+    });
+
+    $("#sendChat").addEventListener("click", sendChat);
+    $("#chatText").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); sendChat(); }
+    });
+
+    if (synth && typeof synth.getVoices === "function") {
+      synth.getVoices();
+      if ("onvoiceschanged" in synth) synth.onvoiceschanged = function () { synth.getVoices(); };
+    }
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>
+</body>
+</html>
