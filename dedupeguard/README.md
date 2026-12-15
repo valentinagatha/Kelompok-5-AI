@@ -6,7 +6,7 @@
 - **URL produksi:** _(isi dengan URL dari dashboard Vercel)_
 - **Paket Pro:** Rp49.000 per bulan, **tanpa perpanjangan otomatis**
 
-DedupeGuard dibuat sebagai jawaban atas masalah cloud yang dirangkum di README utama Kelompok 5 AI. Pengguna sering mengunggah file yang sama berkali-kali sampai cloud penuh, penyimpanan HP tetap penuh walaupun sudah memakai cloud, tidak tahu file mana yang paling banyak memakan kapasitas, dan akhirnya terpaksa membeli kapasitas cloud yang makin mahal.
+DedupeGuard dibuat sebagai jawaban atas masalah cloud yang ditemukan dalam riset tentang penyimpanan cloud. Pengguna sering mengunggah file yang sama berkali-kali sampai cloud penuh, penyimpanan HP tetap penuh walaupun sudah memakai cloud, tidak tahu file mana yang paling banyak memakan kapasitas, dan akhirnya terpaksa membeli kapasitas cloud yang makin mahal.
 
 ## Rute
 
@@ -23,7 +23,7 @@ Dengan `cleanUrls` di `vercel.json`, rute bisa dibuka tanpa `.html` (misalnya `/
 
 ## Masalah dan solusi
 
-| No. masalah (README kelompok) | Masalah | Penanganan DedupeGuard |
+| No. masalah (riset) | Masalah | Penanganan DedupeGuard |
 | --- | --- | --- |
 | 3 | Upload file yang sama berkali-kali sehingga cloud penuh | Deteksi file identik dari isinya (SHA-256), walaupun namanya berbeda |
 | 9 | Penyimpanan device masih penuh padahal sudah memakai cloud | Pindai file atau folder di perangkat dan lihat ruang yang bisa dikosongkan |
@@ -70,6 +70,12 @@ Setiap push ke GitHub otomatis ter-deploy oleh Vercel. Pengaturan proyek di Verc
 | Root Directory | `./` | `dedupeguard` |
 | Build Command | kosongkan | kosongkan |
 | Output Directory | kosongkan | kosongkan |
+
+## Vercel Web Analytics
+
+Semua halaman sudah memuat script Vercel Web Analytics (`/_vercel/insights/script.js`), sehingga jumlah pengunjung, halaman yang paling sering dibuka, negara, dan perangkat tampil di kartu **Analytics** pada dashboard Vercel. Fitur ini perlu diaktifkan sekali: **Project → Analytics → Enable**, lalu redeploy. Saat dijalankan lokal, script ini tidak aktif dan tidak mengganggu website.
+
+Dashboard Vercel Analytics berbeda dengan halaman `/analytics` milik DedupeGuard. Vercel Analytics menghitung pengunjung website, sedangkan `/analytics` menampilkan data pemindaian dan penjualan.
 
 ## Login admin
 
@@ -189,4 +195,4 @@ dedupeguard/
 
 ---
 
-Dibuat oleh Kelompok 5 AI.
+Dibuat oleh Lusia Aulia.
