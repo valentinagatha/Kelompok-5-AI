@@ -26,13 +26,45 @@ function looksLikeScreenshotName(name) {
   return SCREENSHOT_NAME_PATTERNS.some(pattern => pattern.test(name));
 }
 
-export function classify(file, meta, ocrResult) {
+// customRules: array { matchType, value, category } dari CustomRuleManager (Pro only)
+// Aturan kustom dievaluasi SEBELUM aturan bawaan.
+export function classify(file, meta, ocrResult, customRules = []) {
   const name = file.name || '';
   const ratio = meta?.ratio ?? null;
   const hasCameraMeta = meta?.hasCameraMeta === true;
 
   const ocrText = ocrResult?.text || '';
   const validOcrChars = countValidChars(ocrText);
+
+  // 0. Aturan kustom (Pro)
+  for (const rule of customRules) {
+    let hit = false;
+    const lcName = name.toLowerCase();
+    const size = file.size || 0;
+    const width = meta?.width || null;
+    const height = meta?.height || null;
+
+    switch (rule.matchType) {
+      case 'keyword':
+        hit = lcName.includes(String(rule.value).toLowerCase());
+        break;
+      case 'minSize':
+        hit = size >= Number(rule.value);
+        break;
+      case 'maxSize':
+        hit = size <= Number(rule.value);
+        break;
+      case 'minWidth':
+        hit = width !== null && width >= Number(rule.value);
+        break;
+      case 'minHeight':
+        hit = height !== null && height >= Number(rule.value);
+        break;
+      default:
+        hit = false;
+    }
+    if (hit) return rule.category;
+  }
 
   // 1. Dokumen & Struk
   if (validOcrChars >= OCR_MIN_VALID_CHARS || isDocumentRatio(ratio)) {

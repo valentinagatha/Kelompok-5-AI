@@ -1,0 +1,212 @@
+[
+  {
+    "no": 1,
+    "topic": "Screenshot clutter & digital hoarding",
+    "title": "Screenshotted to Death: Why Visual Receipts Are Cluttering Devices",
+    "url": "https://smallpdf.com/blog/screenshotted-to-death",
+    "key_claim": "Americans average 430 screenshots saved and take ~1,800 screenshots per year; 44% have lost or mixed up information due to screenshot clutter; 20% accidentally shared sensitive screenshots."
+  },
+  {
+    "no": 2,
+    "topic": "Photo clutter & emotional impact",
+    "title": "Many find joy in photos, but 1 in 5 feel overwhelmed by the clutter",
+    "url": "https://www.mixbook.com/inspiration/survey-overwhelmed-photo-clutter",
+    "key_claim": "48% of Americans have >1,000 images on smartphones; 21% feel overwhelmed; 22% stressed about organizing; 25% of 18-34 age group feel overwhelmed by digital clutter."
+  },
+  {
+    "no": 3,
+    "topic": "Digital clutter statistics",
+    "title": "29 Digital Clutter and Photo Overload Statistics",
+    "url": "https://dazzle.ai/digital-clutter-photo-overload-statistics/",
+    "key_claim": "~2.1 trillion photos taken globally in 2025; average smartphone has ~2,000 photos; 32.71% of users show digital hoarding behaviors; professional organizers delete ~75% of libraries (duplicates, screenshots, low-quality)."
+  },
+  {
+    "no": 4,
+    "topic": "Digital hoarding as health/stress issue",
+    "title": "Storing too many digital items on your devices could be a sign of a disorder",
+    "url": "https://www.wmur.com/article/storing-too-much-on-devices-health-risk/62921035",
+    "key_claim": "Digital clutter triggers stress and anxiety; ~3-5% of global population may suffer from hoarding disorder; excessive digital accumulation can impair everyday functioning."
+  },
+  {
+    "no": 5,
+    "topic": "Academic review of digital hoarding",
+    "title": "Understanding digital hoarding: conceptual framework and research agenda",
+    "url": "https://www.nature.com/articles/s41599-026-07263-3",
+    "key_claim": "Digital hoarding is pathological accumulation of digital files causing stress and disorganization; attachment to digital possessions is a significant mediator; women may be more affected than men."
+  },
+  {
+    "no": 6,
+    "topic": "Digital hoarding measurement",
+    "title": "Digital hoarding behaviours: measurement and evaluation",
+    "url": "https://researchportal.northumbria.ac.uk/ws/portalfiles/portal/18627725/Neave.pdf",
+    "key_claim": "Digital hoarding defined as accumulation of digital files to point of loss of perspective; DHQ questionnaire developed to identify digital hoarders based on difficulty deleting and accumulating."
+  },
+  {
+    "no": 7,
+    "topic": "Cloud photo privacy comparison",
+    "title": "iCloud vs Google Photos vs Amazon Photos (2026)",
+    "url": "https://dblabsapps.com/compare/icloud-vs-google-photos-vs-amazon-photos/",
+    "key_claim": "Google processes photos on servers for AI features; no end-to-end encryption option; law enforcement can request access; local backup is most private option."
+  },
+  {
+    "no": 8,
+    "topic": "Privacy-first Google Photos alternatives",
+    "title": "10 Best Google Photos Alternatives for Privacy in 2026",
+    "url": "https://shop.zimaspace.com/blogs/product-comparisons/best-google-photos-alternatives-privacy-self-hosting",
+    "key_claim": "Self-hosted alternatives (Immich, PhotoPrism, ZimaOS Photos) keep analysis on own infrastructure; local-first gives control over storage, files, and local processing."
+  },
+  {
+    "no": 9,
+    "topic": "Encrypted cloud photo storage",
+    "title": "Best secure cloud storage for photos: privacy-first options",
+    "url": "https://www.hivenet.com/fr/post/best-secure-cloud-storage-for-photos-privacy-first-options",
+    "key_claim": "If encryption happens locally on device, photo collection is much harder for provider, attackers, or third parties to access."
+  },
+  {
+    "no": 10,
+    "topic": "Zero-knowledge cloud storage",
+    "title": "Best Cloud Storage Services",
+    "url": "https://allaboutcookies.org/best-cloud-storage-services",
+    "key_claim": "Most privacy-focused picks use zero-knowledge or end-to-end encryption so files stay private even from the provider."
+  },
+  {
+    "no": 11,
+    "topic": "HTML5 Drag and Drop File API",
+    "title": "File drag and drop - Web APIs | MDN",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/HTML_Drag_and_Drop_API/File_drag_and_drop",
+    "key_claim": "Drag-and-drop API allows web apps to accept files from OS file explorer and process them locally using the File API."
+  },
+  {
+    "no": 12,
+    "topic": "Using files from web applications",
+    "title": "Using files from web applications - Web APIs | MDN",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/File_API/Using_files_from_web_applications",
+    "key_claim": "File API lets web content ask user to select local files and read contents via FileList and File objects."
+  },
+  {
+    "no": 13,
+    "topic": "Client-side image processing architecture",
+    "title": "How to Build a Serverless, Zero-Database Web App for 100k+ Users Using Client-Side Image Processing",
+    "url": "https://dev.to/neural_ethos/how-to-build-a-serverless-zero-database-web-app-for-100k-users-using-client-side-image-processing-38nf",
+    "key_claim": "Using URL.createObjectURL(file) creates temporary local browser URL without uploading; Canvas API performs image synthesis directly in browser."
+  },
+  {
+    "no": 14,
+    "topic": "Browser bulk image resizing privacy",
+    "title": "How Client-Side Bulk Image Resizing Works: Under the Hood",
+    "url": "https://smartimageresizer.com/blog/how-bulk-image-resizing-works/",
+    "key_claim": "HTML5 Canvas, OffscreenCanvas, Web Workers, Blob APIs, and JSZip allow batch image processing in browser with zero server uploads and complete data privacy."
+  },
+  {
+    "no": 15,
+    "topic": "EXIF metadata forensics",
+    "title": "Photo EXIF Metadata Analysis: Dates, Cameras and GPS",
+    "url": "https://elitedigitalforensics.com/photo-exif-metadata-analysis/",
+    "key_claim": "EXIF records DateTimeOriginal, Make, Model, exposure settings, GPS coordinates; Make/Model identify device family; GPS can locate photo to meters."
+  },
+  {
+    "no": 16,
+    "topic": "EXIF data privacy guide",
+    "title": "What Is EXIF Data? How to View and Remove Photo Metadata",
+    "url": "https://www.toolbox-kit.com/blog/what-is-exif-data-photo-metadata-guide",
+    "key_claim": "EXIF includes precise GPS coordinates, device make/model/software, lens, aperture, ISO, shutter speed; GPS alone can identify building/room."
+  },
+  {
+    "no": 17,
+    "topic": "Browser-based EXIF viewer",
+    "title": "EXIF Metadata Viewer",
+    "url": "https://decoder.tools/exif-viewer.md",
+    "key_claim": "EXIF viewer reads camera, exposure, timestamp, GPS blocks locally without transmitting the image; GPS coordinates often accurate to a few meters."
+  },
+  {
+    "no": 18,
+    "topic": "Tesseract.js client-side OCR",
+    "title": "Tesseract.js: Pure JavaScript OCR for 100+ Languages",
+    "url": "https://openapps.pro/packages/tesseract-js",
+    "key_claim": "Tesseract.js compiles Tesseract OCR engine to WebAssembly, runs entirely client-side in browser or Node.js without server dependency; supports 100+ languages."
+  },
+  {
+    "no": 19,
+    "topic": "Browser OCR example",
+    "title": "Browser OCR (Tesseract.js)",
+    "url": "https://github.com/y2a-system/ocr",
+    "key_claim": "Lightweight browser-based OCR works entirely client-side; no files uploaded to server, ensuring better privacy and security."
+  },
+  {
+    "no": 20,
+    "topic": "Tesseract.js GitHub documentation",
+    "title": "Tesseract.js README",
+    "url": "https://github.com/jurecki007/tesseract.js/blob/master/README.md",
+    "key_claim": "Tesseract.js wraps WebAssembly port of Tesseract; create worker once and run recognize for each image, then terminate once at end for efficiency."
+  },
+  {
+    "no": 21,
+    "topic": "AI screenshot organizer apps",
+    "title": "SnapSort: Screenshot Organizer",
+    "url": "https://apps.apple.com/us/app/snapsort-screenshot-organizer/id6746203579",
+    "key_claim": "AI-powered screenshot organizers automatically categorize screenshots and photos into smart categories like receipts, documents, chats, memes."
+  },
+  {
+    "no": 22,
+    "topic": "On-device ML screenshot organizer",
+    "title": "SnapZia: Screenshot Organizer",
+    "url": "https://play.google.com/store/apps/details?id=com.watson098.snapzia&hl=en-US",
+    "key_claim": "On-device machine learning delivers 100% private sorting with zero cloud uploads; auto-categorizes screenshots into receipts, documents, notes, etc."
+  },
+  {
+    "no": 23,
+    "topic": "Microsoft Photos auto-categorization",
+    "title": "Microsoft Copilot Can Now Help With Your Messy Photo Collection",
+    "url": "https://www.pcmag.com/news/microsoft-copilot-can-now-help-with-your-messy-photo-collection",
+    "key_claim": "Microsoft Auto-Categorization detects and organizes photos into screenshots, receipts, identity documents, and notes using AI image recognition."
+  },
+  {
+    "no": 24,
+    "topic": "Local AI photo organizer for Windows",
+    "title": "metaSort | AI Photo Media Manager & Organizer",
+    "url": "https://apps.microsoft.com/detail/9p99w00vnvz1?hl=en-GB&gl=CA",
+    "key_claim": "metaSort uses private on-device AI to detect and categorize images by content, date, location, EXIF data without sending a single image to cloud."
+  },
+  {
+    "no": 25,
+    "topic": "JSZip client-side ZIP creation",
+    "title": "Create ZIP archives in the browser with JSZip",
+    "url": "https://transloadit.com/devtips/create-zip-archives-in-the-browser-with-jszip/",
+    "key_claim": "JSZip lets web apps pass browser File objects, generate ZIP Blob, and trigger download link without server; supports DEFLATE compression."
+  },
+  {
+    "no": 26,
+    "topic": "JSZip technical overview",
+    "title": "JSZip: Create, Read and Edit ZIP Files in JavaScript",
+    "url": "https://openapps.pro/packages/jszip",
+    "key_claim": "JSZip creates, reads, edits ZIP archives without server-side dependency; chainable file/folder API and Promise-based generation as blob/base64/stream."
+  },
+  {
+    "no": 27,
+    "topic": "Screenshot detection features",
+    "title": "Feature Sets for Screenshot Detection",
+    "url": "https://apps.dtic.mil/sti/tr/pdf/ADA585612.pdf",
+    "key_claim": "Screenshots contain significantly more horizontal/vertical lines and large sections of identical pixel intensities than photographs; aspect ratio can indicate origin."
+  },
+  {
+    "no": 28,
+    "topic": "Screenshot layout analysis",
+    "title": "ScreenSeg: On-Device Screenshot Layout Analysis",
+    "url": "https://arxiv.org/html/2104.08052v2",
+    "key_claim": "On-device deep learning can segment screenshots into grid, image, text, and icon blocks; aspect ratio of mobile screenshots is a distinguishing feature."
+  },
+  {
+    "no": 29,
+    "topic": "WebAssembly privacy architecture",
+    "title": "How WebAssembly became our privacy architecture (not just a performance trick)",
+    "url": "https://dev.to/iqbalhssn78/how-webassembly-became-our-privacy-architecture-not-just-a-performance-trick-5c00",
+    "key_claim": "Wasm modules cannot initiate network connections; file data never touches network socket; Tesseract.js runs full LSTM OCR in browser offline after first cache."
+  },
+  {
+    "no": 30,
+    "topic": "Indonesia personal cloud market growth",
+    "title": "Indonesia Personal Cloud Market (2023-2028)",
+    "url": "https://www.marketsandmarkets.com/Market-Reports/geography/personal-cloud-market/indonesia",
+    "key_claim": "Indonesia personal cloud market valued at $265.9M in 2023, projected to reach $732.2M by 2028 at 22.5% CAGR; driven by smartphone ubiquity and growing digital literacy."
+  }
+]

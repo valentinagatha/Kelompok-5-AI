@@ -2,12 +2,41 @@ const JSZip = window.JSZip;
 import { state } from './state.js';
 import { CATEGORIES, CATEGORY_ORDER } from './config.js';
 
-export async function exportZip(onProgress) {
+// Teks watermark kecil yang disertakan pada README di dalam ZIP untuk Free Tier
+export const FREE_TIER_README = `SortSnap — Hasil Pengurutan File (Free Tier)
+------------------------------------------------------------
+File ini diurutkan dengan SortSnap Free (100% di browser, tidak ada upload).
+
+Batasan Free Tier:
+- Maksimal 25 file per sesi
+- Hanya aturan kategori bawaan (Dokumen & Struk, Screenshot, Foto Kamera, Lainnya)
+
+Upgrade ke Pro (Rp 29.000, Lifetime Access) untuk:
+- File unlimited per sesi
+- Aturan kategori kustom (kata kunci, ukuran, dimensi)
+- Tanpa watermark pada README ini
+
+Aktifasi melalui tombol "Upgrade ke Pro" di aplikasi SortSnap.
+`;
+
+export async function exportZip(onProgress, isPro = false) {
   const zip = new JSZip();
 
-  // Ensure all 4 folders exist even if empty
-  for (const cat of CATEGORY_ORDER) {
+  // Kumpulkan semua kategori yang digunakan (termasuk kategori dari aturan kustom)
+  const usedCategories = new Set(CATEGORY_ORDER);
+  for (const fileObj of state.files) {
+    const cat = state.classifications[fileObj.id] || CATEGORIES.LAINNYA;
+    usedCategories.add(cat);
+  }
+
+  // Buat folder untuk setiap kategori
+  for (const cat of usedCategories) {
     zip.folder(cat);
+  }
+
+  // Free Tier: sertakan file README dengan watermark teks di root ZIP
+  if (!isPro) {
+    zip.file('README.txt', FREE_TIER_README);
   }
 
   let processed = 0;

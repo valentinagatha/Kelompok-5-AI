@@ -204,6 +204,19 @@ export function openPreview(fileId) {
   previewOcr.value = ocr?.text ? `${ocr.text}\n\n(confidence: ${Math.round(ocr.confidence || 0)}%)` : '(OCR belum tersedia atau tidak ada teks)';
 
   previewCategory.value = state.classifications[fileId] || CATEGORIES.LAINNYA;
+
+  // Rebuild opsi kategori: default + kategori tambahan dari aturan kustom
+  const usedCats = new Set(CATEGORY_ORDER);
+  for (const c of Object.values(state.classifications)) usedCats.add(c);
+  previewCategory.innerHTML = '';
+  for (const cat of usedCats) {
+    const opt = document.createElement('option');
+    opt.value = cat;
+    opt.textContent = cat.replace(/_/g, ' ');
+    if (cat === (state.classifications[fileId] || CATEGORIES.LAINNYA)) opt.selected = true;
+    previewCategory.appendChild(opt);
+  }
+
   previewCategory.onchange = (e) => {
     setClassification(fileId, e.target.value);
     renderGallery();

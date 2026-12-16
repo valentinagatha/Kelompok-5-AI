@@ -54,3 +54,26 @@ export const SCREENSHOT_NAME_PATTERNS = [
 
 // Thumbnail size
 export const THUMB_SIZE = 240;
+
+// ---------------- SaaS / Freemium tier constants ----------------
+
+// Maksimal file yang diproses per sesi untuk Free Tier
+export const FREE_QUOTA = 25;
+
+// Harga akses seumur hidup Pro Tier (IDR)
+export const PRO_PRICE_IDR = 29000;
+
+// Ganti dengan link checkout Mayar / Lynk.id / Midtrans Payment Link milik Anda
+export const PAYMENT_CHECKOUT_URL = 'http://lynk.id/shabrinakhairana/3j1p7kow0qg8/checkout';
+
+// Kunci localStorage
+export const LS_PRO = 'sortsnap_pro';
+export const LS_CUSTOM_RULES = 'sortsnap_custom_rules';
+
+// Label kategori default
+export const DEFAULT_CATEGORIES_LABEL = {
+  [CATEGORIES.DOKUMEN]: 'Dokumen & Struk',
+  [CATEGORIES.SCREENSHOT]: 'Screenshot',
+  [CATEGORIES.FOTO_KAMERA]: 'Foto Kamera',
+  [CATEGORIES.LAINNYA]: 'Lainnya'
+};

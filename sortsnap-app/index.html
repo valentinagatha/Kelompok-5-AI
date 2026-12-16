@@ -15,8 +15,13 @@
   <div id="app" class="max-w-7xl mx-auto px-4 py-6">
     <!-- Header -->
     <header class="mb-8 text-center">
-      <h1 class="text-4xl font-bold text-indigo-600 mb-2">SortSnap</h1>
+      <div class="flex items-center justify-center gap-3">
+        <h1 class="text-4xl font-bold text-indigo-600">SortSnap</h1>
+        <span id="tierBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hidden">Free</span>
+        <button id="upgradeBtn" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition text-sm font-medium">Upgrade ke Pro (Rp 29.000)</button>
+      </div>
       <p class="text-slate-600">Penyortir foto & dokumen lokal. 100% di browser — tidak ada upload.</p>
+      <p id="quotaText" class="text-xs text-slate-400 mt-1">Gratis: maksimal 25 file per sesi</p>
     </header>
 
     <!-- Controls -->
@@ -54,9 +59,139 @@
       </div>
     </section>
 
+    <!-- Landing: Keunggulan, Perbandingan Paket, FAQ -->
+    <section id="landingSection" class="bg-white rounded-xl shadow p-6 mb-6">
+      <div class="mx-auto max-w-3xl text-center mb-8">
+        <h2 class="text-2xl font-bold text-slate-900 mb-3">Mengapa Memilih SortSnap?</h2>
+        <p class="text-slate-600">Penyortir foto & dokumen lokal, 100% di browser — tidak ada upload ke server.</p>
+      </div>
+
+      <!-- Keunggulan -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+        <div class="p-5 rounded-xl border border-slate-200 bg-slate-50">
+          <div class="text-indigo-600 font-bold text-2xl mb-2">1</div>
+          <h3 class="font-semibold text-slate-900 mb-1">100% Privasi Terjaga</h3>
+          <p class="text-xs text-slate-500 leading-relaxed">Semua proses dilakukan lokal di browser Anda. Tidak ada file yang diunggah ke server mana pun.</p>
+        </div>
+        <div class="p-5 rounded-xl border border-slate-200 bg-slate-50">
+          <div class="text-indigo-600 font-bold text-2xl mb-2">2</div>
+          <h3 class="font-semibold text-slate-900 mb-1">Cepat &amp; Mudah</h3>
+          <p class="text-xs text-slate-500 leading-relaxed">Urutkan ribuan foto dan dokumen dalam hitungan detik dengan OCR &amp; metadata kamera.</p>
+        </div>
+        <div class="p-5 rounded-xl border border-slate-200 bg-slate-50">
+          <div class="text-indigo-600 font-bold text-2xl mb-2">3</div>
+          <h3 class="font-semibold text-slate-900 mb-1">Sekali Bayar, Selamanya</h3>
+          <p class="text-xs text-slate-500 leading-relaxed">Pro Tier lifetime seharga Rp 29.000 — tidak ada langganan bulanan.</p>
+        </div>
+      </div>
+
+      <!-- Perbandingan Paket -->
+      <div class="mb-8">
+        <h3 class="text-lg font-bold text-slate-900 text-center mb-2">Pilih Paket yang Tepat</h3>
+        <p class="text-sm text-slate-500 text-center mb-6">Mulai gratis, upgrade kapan saja untuk fitur penuh.</p>
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="min-w-full text-left text-sm">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200">
+                <th class="px-4 py-3 text-slate-600 font-semibold">Fitur</th>
+                <th class="px-4 py-3 text-slate-600 font-semibold text-center">Gratis</th>
+                <th class="px-4 py-3 text-slate-600 font-semibold text-center">Pro (Lifetime)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr>
+                <td class="px-4 py-3 text-slate-700">File per sesi</td>
+                <td class="px-4 py-3 text-center font-medium text-slate-500">Maksimal 25</td>
+                <td class="px-4 py-3 text-center font-medium text-emerald-600">Unlimited</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3 text-slate-700">Aturan kategori bawaan</td>
+                <td class="px-4 py-3 text-center"><span class="text-emerald-600 text-xs">&#10003;</span></td>
+                <td class="px-4 py-3 text-center"><span class="text-emerald-600 text-xs">&#10003;</span></td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3 text-slate-700">Aturan kategori kustom (kata kunci / ukuran / dimensi)</td>
+                <td class="px-4 py-3 text-center"><span class="text-slate-400 text-xs">&#10007;</span></td>
+                <td class="px-4 py-3 text-center"><span class="text-emerald-600 text-xs">&#10003;</span></td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3 text-slate-700">Watermark README di ZIP</td>
+                <td class="px-4 py-3 text-center"><span class="text-amber-500 text-xs">&#10003;</span></td>
+                <td class="px-4 py-3 text-center"><span class="text-slate-400 text-xs">&#10007;</span></td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3 text-slate-700">Privasi 100% lokal (tanpa upload)</td>
+                <td class="px-4 py-3 text-center"><span class="text-emerald-600 text-xs">&#10003;</span></td>
+                <td class="px-4 py-3 text-center"><span class="text-emerald-600 text-xs">&#10003;</span></td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3 text-slate-700">Harga</td>
+                <td class="px-4 py-3 text-center font-bold text-slate-600">Gratis</td>
+                <td class="px-4 py-3 text-center font-bold text-indigo-600">Rp 29.000 sekali bayar</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="mt-4 flex flex-col sm:flex-row gap-3 justify-center">
+          <button id="landingUpgradeBtn" class="flex-1 bg-indigo-600 text-white px-6 py-2.5 rounded-xl font-medium hover:bg-indigo-700 transition">
+            Upgrade ke Pro (Rp 29.000)
+          </button>
+          <button id="landingCtaFree" class="flex-1 bg-white border border-slate-300 text-slate-700 px-6 py-2.5 rounded-xl font-medium hover:bg-slate-50 transition">
+            Mulai Gratis
+          </button>
+        </div>
+      </div>
+
+      <!-- FAQ -->
+      <div class="mt-10">
+        <h3 class="text-lg font-bold text-slate-900 text-center mb-6">Pertanyaan Umum</h3>
+        <div class="space-y-3 max-w-xl mx-auto">
+          <div class="border border-slate-200 rounded-lg p-4">
+            <div class="font-semibold text-slate-900 mb-1">Bagaimana cara kerja SortSnap?</div>
+            <p class="text-sm text-slate-600">Pilih foto atau folder di komputer Anda, aplikasi akan membaca metadata &amp; teks (OCR) secara lokal, lalu mengurutkan file ke folder kategori di dalam ZIP yang bisa Anda unduh.</p>
+          </div>
+          <div class="border border-slate-200 rounded-lg p-4">
+            <div class="font-semibold text-slate-900 mb-1">Apakah file saya aman &amp; pribadi?</div>
+            <p class="text-sm text-slate-600">Ya. Semua pemrosesan terjadi di dalam browser Anda sendiri. Tidak ada file yang dikirim atau disimpan ke server — 100% client-side.</p>
+          </div>
+          <div class="border border-slate-200 rounded-lg p-4">
+            <div class="font-semibold text-slate-900 mb-1">Bagaimana cara aktifkan Pro Tier?</div>
+            <p class="text-sm text-slate-600">Bayar melalui link checkout, lalu masukkan kode lisensi yang diterima di modal "Masukkan Kode Lisensi Pro". Status Pro disimpan di browser Anda (localStorage).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Aturan Kategorian Kustom (Pro) -->
+    <section id="customRulesSection" class="bg-white rounded-xl shadow p-6 mb-6 hidden">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg font-semibold text-indigo-600">Aturan Kategori Kustom (Pro)</h2>
+        <p class="text-xs text-slate-500">Muat folder otomatis berdasarkan kata kunci, ukuran, atau dimensi.</p>
+      </div>
+      <div id="customRulesList" class="mb-4 max-h-40 overflow-y-auto border border-slate-200 rounded bg-slate-50"></div>
+      <form id="customRuleForm" class="grid grid-cols-1 sm:grid-cols-4 gap-2" onsubmit="return false;">
+        <input id="ruleName" placeholder="Nama aturan" class="border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <select id="ruleMatchType" class="border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <option value="keyword">Kata kunci nama</option>
+          <option value="minSize">Ukuran minimal (byte)</option>
+          <option value="maxSize">Ukuran maksimal (byte)</option>
+          <option value="minWidth">Lebar minimal (px)</option>
+          <option value="minHeight">Tinggi minimal (px)</option>
+        </select>
+        <input id="ruleValue" placeholder="Nilai" class="border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <select id="ruleCategory" class="border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <option value="Dokumen_&_Struk">Dokumen &amp; Struk</option>
+          <option value="Screenshot">Screenshot</option>
+          <option value="Foto_Kamera">Foto Kamera</option>
+          <option value="Lainnya">Lainnya</option>
+        </select>
+        <button type="submit" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 text-sm font-medium">Tambah</button>
+      </form>
+      <p class="mt-2 text-xs text-slate-400">Contoh: kata kunci "faktur" → Dokumen &amp; Struk; ukuran minimal 5000000 byte → Foto Kamera.</p>
+    </section>
+
     <!-- Tabs -->
     <nav id="categoryTabs" class="hidden flex gap-2 mb-6 overflow-x-auto pb-2">
-      <button data-tab="all" class="tab-btn px-4 py-2 rounded-full bg-indigo-600 text-white text-sm font-medium whitespace-nowrap">Semua</button>
       <button data-tab="Dokumen_&_Struk" class="tab-btn px-4 py-2 rounded-full bg-white text-slate-700 border border-slate-200 text-sm font-medium whitespace-nowrap">Dokumen & Struk</button>
       <button data-tab="Screenshot" class="tab-btn px-4 py-2 rounded-full bg-white text-slate-700 border border-slate-200 text-sm font-medium whitespace-nowrap">Screenshot</button>
       <button data-tab="Foto_Kamera" class="tab-btn px-4 py-2 rounded-full bg-white text-slate-700 border border-slate-200 text-sm font-medium whitespace-nowrap">Foto Kamera</button>
@@ -102,6 +237,53 @@
           </div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Modal: kuota gratis tercapai -->
+  <div id="quotaModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-md p-6">
+      <h3 class="text-lg font-bold text-slate-900 mb-2">Kuota Gratis Tercapai</h3>
+      <p class="text-slate-600 mb-4">
+        Anda memilih <strong id="quotaModalFileCount">0</strong> file, tetapi Free Tier dibatasi maksimal
+        <strong>25 file per sesi</strong>. Pilih opsi di bawah:
+      </p>
+      <div class="flex gap-2">
+        <button id="btnQuotaUpgrade" class="flex-1 bg-indigo-600 text-white py-2 rounded-lg hover:bg-indigo-700 text-sm font-medium">Upgrade ke Pro (Rp 29.000)</button>
+        <button id="btnQuotaContinue" class="flex-1 bg-white border border-slate-300 text-slate-700 py-2 rounded-lg hover:bg-slate-50 text-sm font-medium">Lanjutkan dengan 25 file</button>
+      </div>
+      <p class="mt-4 text-xs text-slate-400">Atau hapus file lalu pilih ulang agar tidak melebihi batas.</p>
+      <button id="closeQuotaModal" class="absolute top-3 right-3 text-slate-400 hover:text-slate-800 text-2xl leading-none">&times;</button>
+    </div>
+  </div>
+
+  <!-- Modal: checkout / aktivasi Pro -->
+  <div id="checkoutModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-md p-6 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-slate-900">Upgrade ke Pro</h3>
+        <button id="closeCheckoutModal" class="text-slate-400 hover:text-slate-800 text-2xl leading-none">&times;</button>
+      </div>
+      <p class="text-slate-600 mb-4">
+        Akses seumur hidup (Lifetime) sebesar <span id="checkoutPrice" class="font-bold text-indigo-600">Rp 29.000</span>.
+        Pilih salah satu cara aktivasi:
+      </p>
+
+      <div class="mb-5 p-4 border border-indigo-100 bg-indigo-50 rounded-lg">
+        <p class="text-xs text-indigo-600 mb-3 font-semibold">1. Bayar melalui link pembayaran</p>
+        <button id="btnPayCheckout" class="w-full py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 text-sm font-medium mb-3">
+          Buka Link Pembayaran (Mayar / Lynk.id / Midtrans)
+        </button>
+        <p class="text-xs text-slate-500">Setelah pembayaran, masukkan kode lisensi yang dikirim oleh penjual di kolom di bawah.</p>
+      </div>
+
+      <div class="border-t pt-4">
+        <p class="text-xs text-indigo-600 mb-3 font-semibold">2. Masukkan Kode Lisensi Pro</p>
+        <input id="licenseInput" type="text" placeholder="Contoh: SNAP-PRO-2026-0001" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 mb-2" />
+        <button id="btnActivateLicense" class="w-full py-3 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 text-sm font-medium mb-2">Aktifkan Lisensi</button>
+        <div id="licenseResult" class="text-sm mt-2"></div>
+      </div>
+      <p class="mt-4 text-xs text-slate-400">Pro aktif disimpan di browser Anda (localStorage). Tidak ada data file yang keluar dari komputer.</p>
     </div>
   </div>
 
