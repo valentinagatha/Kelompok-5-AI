@@ -1,0 +1,26 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Website DedupeGuard",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://127.0.0.1:5500/index.html",
+      "webRoot": "${workspaceFolder}"
+    },
+    {
+      "name": "Halaman Checkout",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://127.0.0.1:5500/checkout.html?plan=pro&billing=monthly",
+      "webRoot": "${workspaceFolder}"
+    },
+    {
+      "name": "Dashboard Analytics",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://127.0.0.1:5500/admin.html",
+      "webRoot": "${workspaceFolder}"
+    }
+  ]
+}
