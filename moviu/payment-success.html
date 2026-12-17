@@ -4,15 +4,15 @@
   <meta charset="UTF-8">
   <meta name="google-site-verification" content="2mhOQ6Dp1A4lUMrW4Ib3rzA8GG_tb8-CXqp_j9PdG_k" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Pembayaran simulasi Moviu lewat Sandbox Sumopod dan pengaktifan akses paket digital.">
-  <meta property="og:title" content="Konfirmasi Pembayaran. Moviu">
-  <meta property="og:description" content="Cek status checkout Sandbox Sumopod dan aktifkan akses paket Moviu.">
+  <meta name="description" content="Informasi pembayaran Moviu melalui Lynk.id dan aktivasi Paket Pro menggunakan kode aktivasi di aplikasi.">
+  <meta property="og:title" content="Aktivasi Paket Pro. Moviu">
+  <meta property="og:description" content="Pembayaran Moviu Pro diproses melalui Lynk.id dan diaktifkan dengan kode aktivasi di halaman aplikasi.">
   <meta property="og:type" content="website">
-  <title>Konfirmasi Pembayaran. Moviu</title>
+  <title>Aktivasi Paket Pro. Moviu</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='25' fill='%236255e7'/><text x='50%' y='68%' fill='%23ffffff' font-family='sans-serif' font-size='65' font-weight='800' text-anchor='middle'>m</text></svg>">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./style.css">
-  <script src="./orders-client.js" defer></script>
+  <script src="./checkout.js" defer></script>
   <script src="./payment-success.js" defer></script>
 </head>
 <body>
@@ -33,11 +33,12 @@
     <section class="section-wrap subpage-hero">
       <div class="compliance-badge">
         <span class="compliance-badge-icon">✓</span>
-        <span>Sumopod Managed Payment · Sandbox</span>
+        <span>Pembayaran Resmi melalui Lynk.id</span>
       </div>
-      <h1>Konfirmasi <span>Pembayaran</span></h1>
-      <p>Cek konfirmasi Sandbox dan aktifkan akses paket digital Moviu di sini.</p>
+      <h1>Aktivasi <span>Moviu Pro</span></h1>
+      <p>Pembayaran Moviu diproses aman melalui Lynk.id (QRIS, e-wallet, transfer bank). Setelah pembelian selesai, masukkan kode aktivasi Anda di halaman aplikasi.</p>
       <div class="subpage-nav-pills">
+        <a class="nav-pill" href="./app.html">Buka Aplikasi Moviu</a>
         <a class="nav-pill" href="./layanan.html#harga">Lihat Pilihan Paket</a>
         <a class="nav-pill" href="./legal.html#refund">Kebijakan Refund</a>
       </div>
@@ -45,28 +46,19 @@
 
     <section class="section-wrap legal-container" style="max-width:760px;">
       <article class="legal-card">
-        <h2><span class="legal-num">✓</span> Status Transaksi</h2>
+        <h2><span class="legal-num">✓</span> Cara Mengaktifkan Paket Pro</h2>
         <div class="legal-content">
-          <div class="legal-highlight-box" id="payment-status-box" role="status" aria-live="polite">Memeriksa status Sandbox…</div>
-
-          <div id="payment-detail" hidden>
-            <p><strong>Paket:</strong> <span id="detail-plan">-</span></p>
-            <p><strong>Nominal:</strong> <span id="detail-amount">-</span></p>
-            <p><strong>Nomor Pesanan:</strong> <span id="detail-order">-</span></p>
-            <p><strong>ID Pembayaran:</strong> <span id="detail-payment">-</span></p>
-            <p><strong>Kode Akses:</strong> <code id="detail-access-code">-</code></p>
+          <div class="legal-highlight-box" id="payment-status-box" role="status" aria-live="polite">Sudah membeli Paket Pro di Lynk.id? Buka aplikasi Moviu lalu klik "Sudah beli Pro? Masukkan Kode Aktivasi".</div>
+          <ol>
+            <li>Selesaikan pembayaran di halaman Lynk.id melalui QRIS, e-wallet, atau transfer bank.</li>
+            <li>Salin kode aktivasi Pro dari pesan atau email konfirmasi pembelian Lynk.id.</li>
+            <li>Buka aplikasi Moviu, lalu klik <strong>Sudah beli Pro? Masukkan Kode Aktivasi</strong>.</li>
+          </ol>
+          <div class="closing-actions" style="margin-top:20px;">
+            <a class="button button-primary" href="./app.html">Masukkan Kode Aktivasi di Aplikasi →</a>
+            <a class="button button-outline" data-pro-checkout href="https://lynk.id/valentinagatha/14e97ozj63qz" target="_blank" rel="noopener noreferrer">Buka Halaman Pembayaran Lynk.id</a>
           </div>
-
-          <div id="payment-pending" hidden>
-            <p>Status Sandbox belum terkonfirmasi otomatis. Kalau simulasi di halaman Sumopod sudah selesai, gunakan tombol di bawah untuk mengaktifkan akses.</p>
-            <button type="button" class="button button-outline" id="recheck-payment">Cek Ulang Status</button>
-            <button type="button" class="button button-primary" id="confirm-sandbox" style="margin-left:10px;">Aktifkan Akses Sandbox</button>
-          </div>
-
-          <div id="payment-success-actions" hidden>
-            <a class="button button-primary" href="./app.html">Buka Aplikasi Moviu →</a>
-            <a class="button button-outline" href="./index.html" style="margin-left:10px;">Kembali ke Beranda</a>
-          </div>
+          <span class="lynk-payment-note" style="margin-top:10px;">Pembayaran diproses aman melalui Lynk.id (QRIS, e-wallet, transfer bank).</span>
         </div>
       </article>
     </section>

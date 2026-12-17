@@ -1,8 +1,12 @@
 'use strict';
 
 const { readBody, getHeader, json } = require('../lib/http');
-const sumopod = require('../lib/sumopod');
 const orders = require('../lib/orders');
+
+const PLANS = {
+  pro: { id: 'pro', name: 'Paket Lengkap (Pro)', amount: 49000 },
+  shop: { id: 'shop', name: 'Paket Toko / Konter HP', amount: 199000 }
+};
 
 function pick(data, keys) {
   if (!data || typeof data !== 'object') return '';
@@ -59,7 +63,6 @@ function isAuthorized(req, body) {
 
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
-  sumopod.loadEnv();
 
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
@@ -77,15 +80,7 @@ module.exports = async function handler(req, res) {
     return json(res, 400, { ok: false, message: 'order_id diperlukan oleh webhook.' });
   }
 
-  let status = extractStatus(body);
-  if (!status) {
-    try {
-      const verified = await sumopod.readPaymentStatus(orderId, paymentId);
-      status = verified.paid ? 'PAID' : (toStatus(verified.status) || 'PENDING');
-    } catch (error) {
-      status = 'PENDING';
-    }
-  }
+  const status = extractStatus(body) || 'PENDING';
 
   try {
     const current = await orders.findOrder(orderId);
@@ -95,7 +90,7 @@ module.exports = async function handler(req, res) {
 
     const buyer = body.buyer && typeof body.buyer === 'object' ? body.buyer : {};
     const planId = pick(body, ['plan_id', 'planId']) || (current && current.planId) || 'pro';
-    const plan = sumopod.getPlan(planId);
+    const plan = PLANS[planId] || null;
 
     const base = current || orders.normalizeOrder({
       orderId,
