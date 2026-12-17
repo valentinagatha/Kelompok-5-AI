@@ -22,17 +22,17 @@
 
   <!-- App Header Bar -->
   <header class="app-header-bar">
-    <div style="display: flex; align-items: center; gap: 16px;">
+    <div class="app-header-left">
       <a class="brand" href="./index.html" aria-label="Moviu, kembali ke beranda">
         <span class="brand-mark">m</span>
         <span>moviu<span class="brand-period">.</span></span>
       </a>
       <span class="app-status-badge" id="plan-access-badge" hidden>
         <span class="dot"></span>
-        <span id="plan-access-label">Pro Anda aktif</span>
+        <span id="plan-access-label">PRO AKTIF</span>
       </span>
     </div>
-    <div style="display: flex; align-items: center; gap: 14px; font-size: 13px; font-weight: 600;">
+    <div class="app-header-right">
       <!-- Logged-in User Profile Bar -->
       <div class="user-profile-bar" id="user-profile-widget" hidden>
         <span class="user-avatar-circle" id="user-avatar">U</span>
@@ -154,9 +154,10 @@
           <p>Pilih berkas, periksa, kemas, lalu unduh. Android ke iPhone, iPhone ke Android, atau sesama HP tetap bisa. Cukup buka browser, tidak perlu kabel khusus atau aplikasi rumit di HP baru.</p>
         </div>
         <div class="quota-banner" id="quota-banner" role="status">
-          <span id="quota-text">Kuota gratis Anda hari ini: 3/3 proses</span>
+          <div class="quota-info"><span id="quota-text">Kuota gratis Anda hari ini: 3/3 proses</span><button type="button" class="button-link activation-trigger-btn" id="open-activation-modal" data-open-activation>Sudah beli Pro? Masukkan Kode Aktivasi</button></div>
           <div class="quota-actions">
-            <button type="button" class="button button-primary button-small" id="quota-upgrade">Ambil Pro Rp49.000</button>
+            <a class="button button-primary button-small" id="quota-upgrade" data-pro-checkout href="https://lynk.id/valentinagatha/14e97ozj63qz" target="_blank" rel="noopener noreferrer">Ambil Pro Rp49.000</a>
+            <span class="lynk-payment-note">Pembayaran diproses aman melalui Lynk.id (QRIS, e-wallet, transfer bank).</span>
             <button type="button" class="button button-outline button-small" data-share-referral>Bagikan link, dapat +2 kuota ekstra</button>
             <span class="referral-status" data-referral-status>Bagikan sekali sehari untuk +2 kuota ekstra.</span>
           </div>
@@ -416,7 +417,9 @@
         <li>Kontak duplikat digabung otomatis</li>
         <li>Foto HEIC dari iPhone diubah ke JPG otomatis</li>
       </ul>
-      <button type="button" class="button button-primary" data-checkout-plan="pro">Ambil Pro Rp49.000 →</button>
+      <a class="button button-primary" data-pro-checkout href="https://lynk.id/valentinagatha/14e97ozj63qz" target="_blank" rel="noopener noreferrer">Ambil Pro Rp49.000 →</a>
+      <span class="lynk-payment-note">Pembayaran diproses aman melalui Lynk.id (QRIS, e-wallet, transfer bank).</span>
+      <button type="button" class="button-link activation-trigger-btn" data-open-activation>Sudah beli Pro? Masukkan Kode Aktivasi</button>
       <button type="button" class="button button-outline" data-share-referral>Bagikan link, dapat +2 kuota ekstra</button>
       <p class="referral-status" data-referral-status>Bagikan sekali sehari untuk +2 kuota ekstra.</p>
       <button type="button" class="button button-quiet upgrade-modal-later" data-upgrade-close>Nanti saja</button>
@@ -436,6 +439,23 @@
       </div>
       <p class="referral-note" data-referral-status>Bagikan sekali sehari untuk +2 kuota ekstra.</p>
       <button type="button" class="button button-quiet referral-modal-later" data-referral-close>Tutup</button>
+    </div>
+  </div>
+
+  <div class="activation-modal" id="activation-modal" hidden>
+    <div class="activation-modal-backdrop" data-activation-close></div>
+    <div class="activation-modal-card" role="dialog" aria-modal="true" aria-labelledby="activation-title">
+      <button type="button" class="activation-modal-close" data-activation-close aria-label="Tutup">×</button>
+      <span class="activation-modal-icon" aria-hidden="true">★</span>
+      <h3 id="activation-title">Aktifkan Moviu Pro</h3>
+      <p>Masukkan kode aktivasi yang Anda terima dari pesan atau email pembelian Lynk.id.</p>
+      <form class="activation-form" id="activation-form" novalidate>
+        <label class="visually-hidden" for="activation-code-input">Kode aktivasi Pro</label>
+        <input type="text" id="activation-code-input" class="activation-input" placeholder="Contoh: MOVIU-PRO-2026" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+        <div class="activation-error" id="activation-error" role="alert" hidden></div>
+        <button type="submit" class="button button-primary" id="activation-submit">Aktifkan Pro Sekarang</button>
+      </form>
+      <button type="button" class="button button-quiet activation-modal-later" data-activation-close>Batal</button>
     </div>
   </div>
 

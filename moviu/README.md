@@ -56,9 +56,9 @@ Setiap perubahan pada folder `moviu/` yang di-merge ke branch `main` otomatis te
 | Batas | 10 berkas, 25 MB per berkas, 100 MB total | Menyesuaikan kebutuhan | Menyesuaikan kebutuhan |
 | Kontak duplikat | Dipilih manual | Digabung otomatis | Digabung otomatis |
 | Foto HEIC | Tanpa konversi | Dikonversi ke JPG | Dikonversi ke JPG |
-| Aktivasi | Langsung | Setelah pembayaran dikonfirmasi | Setelah pembayaran dikonfirmasi |
+| Aktivasi | Langsung | Melalui kode aktivasi setelah pembelian di Lynk.id | Melalui kode aktivasi setelah pembelian di Lynk.id |
 
-Checkout saat ini berjalan dalam mode Sandbox. Jangan menganggap pembayaran sebagai transaksi produksi sebelum gateway live diaktifkan.
+Pembayaran Paket Pro diproses melalui **Lynk.id** (QRIS, e-wallet, transfer bank). Setelah pembelian selesai, masukkan kode aktivasi Pro di `/app.html` untuk membuka seluruh fitur Pro tanpa batas kuota harian.
 
 ## Akses Langsung (Production)
 
@@ -81,15 +81,12 @@ Variabel berikut dikonfigurasi di Vercel Project Settings. Nilai lokal di `.env`
 
 | Variabel | Fungsi |
 | --- | --- |
-| `SUMOPOD_API_KEY` | Wajib untuk checkout, kunci API Sumopod |
-| `SUMOPOD_BASE_URL` | Base URL gateway, default ke Sandbox Sumopod |
-| `SUMOPOD_MODE` | `sandbox` atau `live` |
-| `SITE_URL` | Origin publik untuk tautan kembali pembayaran |
+| `SITE_URL` | Origin publik aplikasi |
 | `ADMIN_PASSWORD` | Kata sandi panel admin, ganti dari nilai default lokal |
-| `WEBHOOK_SECRET` | Pengaman webhook, wajib di mode live |
+| `WEBHOOK_SECRET` | Pengaman endpoint webhook internal (opsional) |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_ORDERS_TABLE` | Penyimpanan order persistent, opsional |
 
-Penjelasan lengkap ada di [`docs/PANDUAN-TEKNIS-DEPLOY.md`](docs/PANDUAN-TEKNIS-DEPLOY.md).
+Pembayaran Paket Pro tidak membutuhkan kunci API gateway di server karena seluruh transaksi diarahkan ke **Lynk.id**. Penjelasan lengkap ada di [`docs/PANDUAN-TEKNIS-DEPLOY.md`](docs/PANDUAN-TEKNIS-DEPLOY.md).
 
 ## Referensi deploy lain
 
@@ -125,9 +122,9 @@ moviu/
 ├── style.css                        # Gaya responsif dan komponen UI
 ├── script.js                        # Logika wizard, kuota, referral, dan checkout sisi klien
 ├── transfer-core.js                 # Engine kemas ZIP di browser
-├── checkout.js                      # Alur checkout sisi klien
+├── checkout.js                      # Pengaturan tautan checkout Lynk.id sisi klien
 ├── orders-client.js                 # Sinkronisasi order localStorage dan server
-├── payment-success.js               # Pengecekan status pembayaran
+├── payment-success.js               # Status aktivasi Pro pada halaman konfirmasi
 ├── manifest.webmanifest             # Konfigurasi PWA
 ├── og-image.png                     # Gambar Open Graph
 ├── robots.txt                       # Aturan crawler
@@ -147,7 +144,7 @@ moviu/
 │   ├── admin-login.js               # POST /api/admin-login
 │   └── webhook.js                   # POST /api/webhook
 ├── lib/
-│   ├── sumopod.js                   # Integrasi API Sumopod
+│   ├── sumopod.js                   # Stub legacy (nonaktif, bermigrasi ke Lynk.id)
 │   ├── orders.js                    # Penyimpanan order dan token admin
 │   └── http.js                      # Helper request dan respons JSON
 ├── tests/

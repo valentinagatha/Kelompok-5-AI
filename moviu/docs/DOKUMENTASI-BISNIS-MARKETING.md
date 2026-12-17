@@ -12,7 +12,7 @@ Dokumen ini menyatukan catatan strategi produk, model harga, launch kit copywrit
 | Demo | https://moviu-app.vercel.app |
 | Link referral | https://moviu-app.vercel.app?ref=share |
 | Platform | Browser modern di Android dan iOS, dapat dipasang sebagai PWA |
-| Status pembayaran | Checkout berjalan dalam mode Sandbox |
+| Status pembayaran | Pembayaran diproses melalui Lynk.id (QRIS, e-wallet, transfer bank) |
 
 Moviu mengemas foto, video, kontak `.vcf`, kalender `.ics`, dan dokumen menjadi satu berkas ZIP langsung di browser. Isi berkas tidak dikirim ke server Moviu. Setiap paket berisi folder `Foto`, `Video`, `Kontak`, `Kalender`, `Dokumen`, berkas `PETUNJUK.txt`, dan `manifest.json`. Paket ZIP bisa dikirim lewat kabel, Quick Share, AirDrop, Wi-Fi Direct, atau flashdisk OTG.
 
@@ -35,7 +35,7 @@ Catatan ini sejalan dengan daftar masalah pada [`../../tugas 16 november`](../..
 | Lengkap, Pro | Rp49.000 dibayar sekali | Proses tanpa batas harian, kontak duplikat digabung otomatis, foto HEIC dari iPhone diubah ke JPG otomatis, simulasi banyak perangkat, aktif setelah pembayaran dikonfirmasi |
 | Toko, Konter HP | Rp199.000 per bulan | Lisensi komersial untuk teknisi konter handphone |
 
-Pesan penting untuk tim penjualan: checkout masih dalam mode Sandbox. Jangan menulis klaim pembayaran sungguhan atau dana sudah diterima sebelum gateway produksi aktif.
+Pesan penting untuk tim penjualan: pembayaran Paket Pro diproses melalui Lynk.id dan diaktifkan menggunakan kode aktivasi Pro di halaman aplikasi.
 
 ## 4. Alur produk
 

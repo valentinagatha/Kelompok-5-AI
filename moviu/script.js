@@ -23,6 +23,8 @@
   });
 
   const REFERRAL_BONUS_RUNS = 2;
+  const VALID_PRO_CODES = ["MOVIU-PRO-2026"];
+  const PRO_STATUS_STORAGE_KEY = 'moviu_is_pro';
   const REFERRAL_URL = 'https://moviu-app.vercel.app?ref=share';
   const REFERRAL_SHARE_TEXT = 'Pindah data ganti HP tanpa drama pakai Moviu. Diproses 100% di perangkat sendiri, tanpa upload ke server. Coba gratis 3 proses/hari di ' + REFERRAL_URL;
   const FREE_WATERMARK = 'Diproses dengan Moviu (moviu-app.vercel.app)';
@@ -62,24 +64,33 @@
     }, 3200);
   }
 
+  function isValidProCode(rawCode) {
+    const normalized = String(rawCode || '').trim().toUpperCase();
+    if (!normalized) return false;
+    return VALID_PRO_CODES.some((code) => String(code).trim().toUpperCase() === normalized);
+  }
+
+  function setProStatus(active) {
+    try {
+      if (active) {
+        localStorage.setItem(PRO_STATUS_STORAGE_KEY, 'true');
+      } else {
+        localStorage.removeItem(PRO_STATUS_STORAGE_KEY);
+      }
+    } catch (error) {}
+  }
+
   function renderProductAccess() {
     const badge = $('#plan-access-badge');
     if (!badge) return;
 
-    let access = null;
-    try {
-      access = JSON.parse(localStorage.getItem('moviu_product_access') || 'null');
-    } catch (error) {
-      access = null;
-    }
-
-    if (!access || !access.orderId) {
+    if (!hasProAccess()) {
       badge.hidden = true;
       return;
     }
 
     const label = $('#plan-access-label');
-    if (label) label.textContent = (access.planName || 'Moviu') + ' aktif';
+    if (label) label.textContent = 'PRO AKTIF';
     badge.hidden = false;
   }
 
@@ -92,6 +103,9 @@
   }
 
   function hasProAccess() {
+    try {
+      if (localStorage.getItem(PRO_STATUS_STORAGE_KEY) === 'true') return true;
+    } catch (error) {}
     const access = getProductAccess();
     return Boolean(access && access.orderId);
   }
@@ -181,7 +195,13 @@
     const allowance = dailyRunAllowance(usage);
     banner.classList.toggle('exhausted', !isPro && usage.runs >= allowance);
     if (upgrade) upgrade.hidden = isPro;
+    if (upgrade) upgrade.hidden = isPro;
     $$('[data-share-referral]').forEach((button) => { button.hidden = isPro; });
+    $$('[data-open-activation]').forEach((button) => { button.hidden = isPro; });
+    const quotaNote = banner.querySelector('.lynk-payment-note');
+    if (quotaNote) quotaNote.hidden = isPro;
+    const quotaReferralNote = banner.querySelector('[data-referral-status]');
+    if (quotaReferralNote) quotaReferralNote.hidden = isPro;
     $$('[data-referral-status]').forEach((node) => {
       node.textContent = usage.referralClaimed
         ? `✓ Bonus +${REFERRAL_BONUS_RUNS} kuota sudah masuk hari ini. Anda boleh bagikan lagi untuk membantu teman.`
@@ -251,6 +271,82 @@
     if (!modal) return;
     modal.hidden = true;
     document.body.classList.remove('upgrade-modal-open');
+  }
+
+  function openActivationModal() {
+    const modal = $('#activation-modal');
+    if (!modal) return;
+    const input = $('#activation-code-input');
+    const errorBox = $('#activation-error');
+    if (errorBox) {
+      errorBox.textContent = '';
+      errorBox.hidden = true;
+    }
+    if (input) input.value = '';
+    modal.hidden = false;
+    document.body.classList.add('activation-modal-open');
+    if (input) {
+      setTimeout(() => input.focus(), 50);
+    }
+  }
+
+  function closeActivationModal() {
+    const modal = $('#activation-modal');
+    if (!modal) return;
+    modal.hidden = true;
+    document.body.classList.remove('activation-modal-open');
+  }
+
+  function setupActivationHandlers() {
+    $$('[data-open-activation]').forEach((button) => {
+      button.addEventListener('click', () => {
+        closeUpgradeModal();
+        openActivationModal();
+      });
+    });
+
+    $$('[data-activation-close]').forEach((button) => {
+      button.addEventListener('click', closeActivationModal);
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        const modal = $('#activation-modal');
+        if (modal && !modal.hidden) closeActivationModal();
+      }
+    });
+
+    const form = $('#activation-form');
+    if (form) {
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const input = $('#activation-code-input');
+        const errorBox = $('#activation-error');
+        const rawCode = input ? input.value : '';
+
+        if (!isValidProCode(rawCode)) {
+          if (errorBox) {
+            errorBox.textContent = 'Kode tidak ditemukan, cek kembali pesan/email pembelian dari Lynk.id';
+            errorBox.hidden = false;
+          }
+          if (input) input.focus();
+          return;
+        }
+
+        setProStatus(true);
+        if (errorBox) {
+          errorBox.textContent = '';
+          errorBox.hidden = true;
+        }
+        closeActivationModal();
+        renderProductAccess();
+        renderUsageIndicator();
+        if ($('#picked-file-list')) {
+          renderPickedFiles();
+        }
+        showToast('Kode aktivasi valid! PRO AKTIF tanpa batas kuota harian.');
+      });
+    }
   }
 
   function formatBytes(bytes) {
@@ -1054,15 +1150,12 @@
 
     $$('[data-upgrade-close]').forEach((button) => button.addEventListener('click', closeUpgradeModal));
     $$('[data-referral-close]').forEach((button) => button.addEventListener('click', closeReferralModal));
+    setupActivationHandlers();
     $$('[data-share-referral]').forEach((button) => button.addEventListener('click', () => {
       closeUpgradeModal();
       openReferralModal();
       claimReferralBonus();
     }));
-    if ($('#quota-upgrade')) {
-      $('#quota-upgrade').addEventListener('click', () => showUpgradeModal('Paket Pro Rp49.000 dibayar sekali, tanpa langganan bulanan, proses tanpa batas harian, kontak duplikat digabung otomatis, dan foto HEIC dari iPhone diubah ke JPG otomatis.'));
-    }
-
     if (!core) {
       if ($('#file-selection-status')) {
         $('#file-selection-status').textContent = 'Modul transfer belum dimuat. Muat ulang halaman ini.';

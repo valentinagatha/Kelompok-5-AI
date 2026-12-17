@@ -9,7 +9,7 @@ Panduan ini merangkum arsitektur, cara menjalankan aplikasi, deploy, variabel en
 | Antarmuka | HTML, CSS, dan JavaScript murni, tanpa framework atau build step |
 | Pengemasan ZIP | `transfer-core.js` berjalan di browser, termasuk CRC32 dan pembuatan `PETUNJUK.txt` serta `manifest.json` |
 | API serverless | `api/checkout.js`, `api/payment-status.js`, `api/orders.js`, `api/admin-login.js`, `api/webhook.js` |
-| Pembayaran | Sumopod Sandbox sebagai gateway, QRIS sebagai metode |
+| Pembayaran | Lynk.id (QRIS, e-wallet, transfer bank) dan aktivasi kode Pro di aplikasi |
 | Penyimpanan order | Supabase bila dikonfigurasi, jika tidak memori serverless, dengan fallback `localStorage` di browser |
 | Akses admin | Token diverifikasi server, berlaku 12 jam, disimpan di `sessionStorage` |
 
@@ -50,17 +50,14 @@ Set variabel di **Vercel Project, Settings, Environment Variables**, lalu lakuka
 
 | Variabel | Wajib | Fungsi |
 | --- | --- | --- |
-| `SUMOPOD_API_KEY` | Ya, untuk checkout | Kunci API Sumopod. Tanpa ini, checkout mengembalikan HTTP 503 |
-| `SUMOPOD_BASE_URL` | Tidak | Base URL API, default `https://api-pay-sandbox.sumopod.com/api/v1` |
-| `SUMOPOD_MODE` | Tidak | `sandbox` atau `live`, default `sandbox` |
-| `SITE_URL` | Ya, untuk produksi | Origin publik pembentuk `success_return_url` dan `cancel_return_url` |
+| `SITE_URL` | Ya, untuk produksi | Origin publik aplikasi |
 | `ADMIN_PASSWORD` | Ya, untuk produksi | Kata sandi panel admin, menggantikan fallback lokal |
-| `WEBHOOK_SECRET` | Ya, di mode live | Pengaman callback, webhook live tanpa secret ditolak |
+| `WEBHOOK_SECRET` | Opsional | Pengaman callback webhook internal |
 | `SUPABASE_URL` | Tidak | Alamat project Supabase untuk penyimpanan order persistent |
 | `SUPABASE_SERVICE_ROLE_KEY` | Tidak | Kunci service role Supabase, jangan pernah ditaruh di sisi klien |
 | `SUPABASE_ORDERS_TABLE` | Tidak | Nama tabel order, default `orders` |
 
-Nilai `SUMOPOD_API_KEY`, `ADMIN_PASSWORD`, `WEBHOOK_SECRET`, dan `SUPABASE_SERVICE_ROLE_KEY` adalah rahasia. Simpan hanya di environment server dan jangan tulis nilainya di dokumentasi publik.
+Nilai `ADMIN_PASSWORD`, `WEBHOOK_SECRET`, dan `SUPABASE_SERVICE_ROLE_KEY` adalah rahasia. Simpan hanya di environment server dan jangan tulis nilainya di dokumentasi publik. Pembayaran melalui Lynk.id tidak memerlukan API key di server.
 
 ## 5. Penyimpanan order
 
@@ -103,14 +100,14 @@ Alamat: `/admin.html`. Halaman ini sengaja tidak ditautkan di navbar atau footer
 
 | Endpoint | Peran |
 | --- | --- |
-| `POST /api/checkout` | Membuat order `PENDING` dan meminta link pembayaran ke Sumopod |
-| `GET /api/payment-status` | Memeriksa status pembayaran melalui Sumopod |
-| `POST /api/webhook` | Menerima callback status pembayaran |
+| `GET /api/checkout` | Mengembalikan tautan checkout Lynk.id (`POST` dinonaktifkan) |
+| `GET /api/payment-status` | Dinonaktifkan setelah migrasi ke Lynk.id + kode aktivasi |
+| `POST /api/webhook` | Menerima callback status pembayaran internal |
 | `GET`, `POST`, `PATCH /api/orders` | Membaca, membuat, dan memperbarui order untuk aplikasi dan admin |
 
-Status `paid`, `success`, `completed`, `succeeded`, dan `settled` menjadi `PAID`. Status gagal menjadi `FAILED`. Jika payload webhook tidak memuat status, endpoint melakukan verifikasi ke layanan Sumopod. Mode `live` menolak webhook tanpa `WEBHOOK_SECRET`.
+Status `paid`, `success`, `completed`, `succeeded`, dan `settled` menjadi `PAID`. Status gagal menjadi `FAILED`. Mode `live` menolak webhook tanpa `WEBHOOK_SECRET`.
 
-Paket yang tersedia: `pro` sebesar Rp49.000 dan `shop` sebesar Rp199.000 per bulan. Keduanya saat ini diproses dengan `SUMOPOD_MODE=sandbox`.
+Paket yang tersedia: `pro` sebesar Rp49.000 sekali bayar dan `shop` sebesar Rp199.000 per bulan. Pembayaran publik diproses melalui Lynk.id (`https://lynk.id/valentinagatha/14e97ozj63qz`).
 
 ## 8. Verifikasi tanpa dev server
 
