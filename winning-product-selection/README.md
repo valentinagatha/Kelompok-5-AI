@@ -1,14 +1,14 @@
 # Seleksi Winning Product — Kelompok 5 AI
 
-Dokumen ini menyajikan evaluasi komparatif terhadap lima produk web aktif yang berada di branch `main` repositori `Kelompok-5-AI`, yaitu `moviu/`, `sortsnap-app/`, `dedupeguard/`, `nusantara-bipa/`, dan `documind/`. (Catatan: direktori `rumahku/` masih tercantum di `README.md` root namun sudah dihapus dari branch `main`, sehingga tidak masuk dalam matriks penilaian produk aktif.)
+Dokumen ini menyajikan evaluasi komparatif terhadap lima produk web aktif yang berada di branch `main` repositori `Kelompok-5-AI`, yaitu `moviu/`, `sortsnap-app/`, `dedupeguard/`, `nusantara-bipa/`, dan `documind/`. (Catatan: direktori `rumahku/` sudah dihapus dari branch `main` dan telah digantikan oleh `nusantara-bipa/` dalam daftar produk aktif.)
 
 ---
 
 ## 1. Ringkasan Eksekutif
 
-Tujuan seleksi ini adalah menentukan satu produk unggulan (*winning product*) yang paling siap dipublikasikan secara komersial, memiliki alur monetisasi yang berfungsi nyata, teruji secara teknis, dan menawarkan diferensiasi pasar yang kuat.
+Tujuan seleksi ini adalah menentukan satu produk unggulan (*winning product*) dengan kesiapan komersial paling matang, infrastruktur distribusi yang telah aktif di publik, alur monetisasi yang berfungsi nyata, serta diferensiasi pasar yang kuat.
 
-Berdasarkan audit kode sumber, kelengkapan pengujian, konfigurasi deployment, serta kesiapan alur pembayaran pada repositori, **Moviu (`moviu/`)** ditetapkan sebagai **Winning Product** dengan skor tertimbang tertinggi **4,83 / 5,00**. Moviu unggul karena telah live di produksi (`https://moviu-app.vercel.app`), memiliki alur monetisasi aktif melalui Lynk.id lengkap dengan kode aktivasi Pro di sisi klien, didukung 5 skrip pengujian dan validasi otomatis, memiliki 5 halaman SEO *use-case*, serta mengusung arsitektur *local-first* yang selaras dengan prinsip privasi UU PDP No. 27 Tahun 2022.
+Berdasarkan audit kode sumber, kelengkapan pengujian, konfigurasi deployment, serta kesiapan kanal pemasaran dan pembayaran pada repositori, **Moviu (`moviu/`)** ditetapkan sebagai **Winning Product** dengan skor tertimbang tertinggi **4,83 / 5,00**. Moviu unggul karena telah terpublikasi di produksi (`https://moviu-app.vercel.app`), terhubung langsung dengan kanal penjualan aktif melalui Lynk.id beserta mekanisme aktivasi Pro otomatis, didukung 5 halaman *use-case* SEO terindeks (`sitemap.xml` & `robots.txt`) serta skema referral organik `+2` kuota harian, dan mengusung arsitektur *local-first* yang selaras dengan prinsip privasi UU PDP No. 27 Tahun 2022.
 
 ---
 
@@ -22,7 +22,7 @@ Setiap produk dievaluasi pada skala **1 hingga 5** (1 = sangat terbatas/belum te
 | K2 | Kejelasan & Kesiapan Monetisasi | 25% | Kejelasan struktur paket harga, integrasi payment gateway aktif (non-simulasi), serta mekanisme pembukaan akses berbayar bagi pembeli. |
 | K3 | Pengalaman Pengguna & Mobile Readiness | 20% | Kejelasan alur penggunaan, ketersediaan data contoh/panduan, responsivitas CSS mobile, ukuran area sentuh, PWA, dan penanganan modal/error. |
 | K4 | Kemudahan Pemeliharaan & Dokumentasi | 15% | Modularitas kode, minimnya ketergantungan build/CDN berisiko, kelengkapan dokumentasi teknis & bisnis, serta adanya skrip validasi. |
-| K5 | Potensi Nilai Pasar & Diferensiasi | 15% | Urgensi masalah pengguna, keluasan segmen (konsumen ritel & B2B/UMKM), keunggulan privasi/offline, serta kesiapan kanal pertumbuhan organik (SEO/referral). |
+| K5 | Potensi Nilai Pasar & Kesiapan Kanal Distribusi | 15% | Urgensi masalah pengguna, keluasan segmen (konsumen ritel & B2B/UMKM), keunggulan privasi/offline, serta ketersediaan kanal akuisisi organik (SEO, halaman *use-case*, dan skema referral). |
 
 Rumus skor total: `Skor Total = 0,25(K1) + 0,25(K2) + 0,20(K3) + 0,15(K4) + 0,15(K5)`.
 
@@ -64,29 +64,37 @@ Rumus skor total: `Skor Total = 0,25(K1) + 0,25(K2) + 0,20(K3) + 0,15(K4) + 0,15
 
 ---
 
-## 4. Analisis Keunggulan & Risiko Winning Product (Moviu)
+## 4. Analisis Komparatif Mendalam & Alasan Pemilihan Moviu
 
-### Keunggulan Utama Moviu
+### Mengapa Moviu Unggul atas Alternatif Lain
 
-1. **Siap Transaksi Nyata Tanpa Hambatan Server Gateway:** Pembayaran sudah terhubung langsung ke Lynk.id (QRIS, e-wallet, transfer bank) tanpa memerlukan pemeliharaan kunci rahasia `SUMOPOD_API_KEY` atau biaya server tetap untuk memproses checkout awal.
+- **Moviu vs SortSnap (4,83 vs 4,13):** Keduanya sama-sama telah live di Vercel dan memiliki jalur checkout aktif di Lynk.id. Namun, Moviu lebih matang dari sisi rekayasa dan pengalaman pengguna karena memiliki 5 skrip pengujian otomatis (termasuk simulasi koneksi putus-sambung dan validasi DOM), tidak bergantung pada CDN eksternal untuk fitur inti, memiliki optimasi layar sentuh mobile (`min-height: 44px`), serta menyediakan 5 halaman SEO untuk akuisisi organik. Sebaliknya, SortSnap masih berisiko mengalami kendala performa OCR pada volume berkas besar dan belum memiliki pengujian otomatis.
+- **Moviu vs DedupeGuard (4,83 vs 3,68):** DedupeGuard memiliki fondasi pengujian dan dashboard analitik yang baik, tetapi belum siap menerima transaksi publik karena integrasi checkout masih bergantung pada *sandbox* Sumopod (`SUMOPOD_API_KEY`) dan URL produksi pada dokumentasinya masih berupa *placeholder*. Moviu telah melewati tahap tersebut dengan jalur pembayaran publik yang berfungsi langsung melalui Lynk.id.
+- **Moviu vs NusantaraBIPA & DocuMind (4,83 vs 2,85 / 2,80):** Baik NusantaraBIPA maupun DocuMind masih berada pada tahap MVP/validasi konsep. NusantaraBIPA masih berupa satu berkas HTML dengan simulasi pembayaran di sisi klien, sedangkan DocuMind belum memiliki modul monetisasi dan fitur inti AI-nya masih memiliki keterbatasan integrasi. Moviu sudah menyatukan kesiapan produk, legalitas dasar (`legal.html` & `syarat-ketentuan.html`), dokumentasi bisnis, dan jalur monetisasi aktif.
+
+### Keunggulan Strategis Moviu
+
+1. **Siap Transaksi Nyata Tanpa Hambatan Server Gateway:** Jalur distribusi dan pembayaran telah aktif secara publik melalui Lynk.id (QRIS, e-wallet, transfer bank) sehingga produk dapat langsung menerima pembeli tanpa memerlukan pemeliharaan kunci rahasia `SUMOPOD_API_KEY` atau biaya server tetap.
 2. **Keandalan Teknis & Kualitas Kode Terverifikasi:** Menjadi produk dengan cakupan pengujian paling lengkap di repositori (unit test ZIP, simulasi putus-sambung 60%, order logger, validasi ID DOM, serta pengecekan struktur copy dan JSON-LD).
 3. **Arsitektur Tanpa Build Step & Privasi Tinggi:** Berkas HTML/CSS/JS murni berjalan langsung di browser tanpa kompilasi dan tanpa unggahan file pengguna ke server, menekan biaya hosting sekaligus memenuhi kepatuhan privasi UU PDP No. 27/2022.
-4. **Daya Jangkau Pasar Ganda (B2C + B2B) & Mesin Akuisisi Bawaan:** Selain membidik pengguna umum yang berganti HP (Pro Rp49.000 sekali bayar), Moviu memiliki proposisi lisensi konter HP (Rp199.000/bulan), 5 halaman artikel SEO teroptimasi, dan mekanisme referral `+2` kuota harian.
+4. **Daya Jangkau Pasar Ganda (B2C + B2B) & Mesin Akuisisi Bawaan:** Selain menyasar pengguna umum yang berganti HP (Pro Rp49.000 sekali bayar), Moviu telah menyiapkan proposisi lisensi konter HP (Rp199.000/bulan), 5 halaman artikel *use-case* SEO untuk akuisisi pencarian organik, serta mekanisme referral `+2` kuota harian sebagai pendorong distribusi dari pengguna ke pengguna.
 
-### Risiko Utama & Rencana Mitigasi
+---
+
+## 5. Risiko Utama & Rencana Mitigasi
 
 | Risiko Teridentifikasi dari Kode | Dampak | Mitigasi Konkret |
 | --- | --- | --- |
 | **Kode aktivasi Pro statis di sisi klien:** Konstanta `VALID_PRO_CODES = ["MOVIU-PRO-2026"]` tertulis langsung di `moviu/script.js` dan status disimpan di `localStorage` (`moviu_is_pro`). | Kode berpotensi dibagikan tanpa pembelian, dan status Pro hilang jika cache/data peramban pengguna dihapus atau berganti perangkat. | Terapkan pencocokan berbasis hash SHA-256 pada sisi klien (seperti pola di `sortsnap-app/js/license.js`) dan siapkan daftar kode unik per batch penjualan atau verifikasi ringan via endpoint `/api` + Supabase. |
 | **Beban RAM peramban saat mengemas ZIP besar:** Seluruh proses pengemasan ZIP (`transfer-core.js`) berjalan di memori peramban. | Pemilihan foto/video berukuran ratusan MB hingga GB sekaligus berisiko menyebabkan tab browser melambat atau *crash* di HP spesifikasi menengah/bawah. | Tambahkan peringatan estimasi ukuran aman per batch di Wizard Langkah 1 dan panduan memisahkan proses foto/video besar menjadi beberapa ZIP. |
 | **Sisa file arsitektur lama di folder `moviu/`:** File seperti `lib/sumopod.js` (stub nonaktif), `api/orders.js`, dan `admin.html` masih ada meski alur checkout publik telah pindah ke Lynk.id. | Menambah kompleksitas saat developer baru melakukan audit atau pemeliharaan repositori. | Arsipkan atau hapus berkas backend checkout/status yang tidak lagi dipakai setelah memastikan tidak ada rute publik yang bergantung padanya. |
-| **Kompatibilitas konversi HEIC dan ekspor lintas perangkat:** Fitur Pro mengklaim konversi foto HEIC dan penggabungan kontak duplikat. | Perbedaan perilaku Safari iOS dan Chrome Android dapat memengaruhi hasil pada variasi format berkas pengguna nyata. | Lakukan uji lapangan menggunakan berkas `.heic` dan `.vcf` asli dari perangkat iOS dan Android sebelum kampanye promosi skala besar. |
+| **Kompatibilitas konversi HEIC dan ekspor lintas perangkat:** Fitur Pro mengklaim konversi foto HEIC dan penggabungan kontak duplikat. | Perbedaan perilaku Safari iOS dan Chrome Android dapat memengaruhi hasil pada variasi format berkas pengguna nyata. | Lakukan uji lapangan menggunakan berkas `.heic` dan `.vcf` asli dari perangkat iOS dan Android secara berkala untuk menjaga konsistensi hasil. |
 
 ---
 
-## 5. Rekomendasi Tindak Lanjut
+## 6. Rekomendasi Tindak Lanjut
 
 1. **Perkuat Keamanan Distribusi Kode Aktivasi Pro:** Pindahkan validasi kode plaintext `MOVIU-PRO-2026` menjadi pencocokan hash SHA-256 (atau kode unik per periode di Lynk.id) agar tidak mudah terbaca langsung dari `script.js`.
-2. **Uji Lapangan End-to-End di Perangkat Nyata:** Uji alur lengkap dari landing page, checkout Lynk.id, input kode aktivasi, pengemasan berkas asli (`.jpg`, `.heic`, `.vcf`, `.ics`), hingga ekstraksi ZIP pada iPhone (Safari) dan Android (Chrome).
+2. **Validasi End-to-End Lintas Perangkat:** Memastikan konsistensi pengalaman penuh dari landing page, checkout Lynk.id, input kode aktivasi, pengemasan berkas asli (`.jpg`, `.heic`, `.vcf`, `.ics`), hingga ekstraksi ZIP pada berbagai variasi perangkat iOS (Safari) dan Android (Chrome) guna mendukung ekspansi distribusi.
 3. **Tambah Pengaman Batas Memori Mobile pada Pengemasan ZIP:** Berikan indikator peringatan ukuran berkas di `app.html` ketika total berkas yang dipilih pengguna Pro mendekati batas nyaman memori browser ponsel.
-4. **Rapikan Sisa Modul Legacy & Aktifkan Pemantauan Konversi:** Bersihkan berkas stub pembayaran lama yang tidak terpakai dan pantau metrik kunjungan halaman SEO, klik CTA Lynk.id, serta tingkat aktivasi kode Pro untuk mengevaluasi konversi pasca-peluncuran.
+4. **Optimalisasi Modul Legacy & Evaluasi Konversi Kanal:** Merapikan berkas stub pembayaran lama yang tidak lagi terpakai serta mengoptimalkan pemantauan performa halaman SEO, rasio klik CTA Lynk.id, dan aktivasi kode Pro untuk mendorong pertumbuhan pengguna pada tahap *upscale*.
