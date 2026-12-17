@@ -11,7 +11,7 @@ export const CATEGORIES = {
   LAINNYA: 'Lainnya'
 };
 
-export const CATEGORY_ORDER = [
+nst CATEGORY_ORDER = [
   CATEGORIES.DOKUMEN,
   CATEGORIES.SCREENSHOT,
   CATEGORIES.FOTO_KAMERA,
@@ -64,7 +64,7 @@ export const FREE_QUOTA = 25;
 export const PRO_PRICE_IDR = 29000;
 
 // Ganti dengan link checkout Mayar / Lynk.id / Midtrans Payment Link milik Anda
-export const PAYMENT_CHECKOUT_URL = 'http://lynk.id/shabrinakhairana/3j1p7kow0qg8/checkout';
+export const PAYMENT_CHECKOUT_URL = 'https://lynk.id/shabrinakhairana/3j1p7kow0qg8/checkout';
 
 // Kunci localStorage
 export const LS_PRO = 'sortsnap_pro';
