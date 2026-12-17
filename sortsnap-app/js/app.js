@@ -73,23 +73,17 @@ function init() {
     renderGallery();
   });
 
-  // Tombol upgrade di header
-  upgradeBtn.addEventListener('click', () => {
-    if (isPro()) {
-      showToast('Akun Anda sudah Pro (Lifetime).', 'info');
-      return;
-    }
-    openCheckoutModal();
-  });
+  // Tombol upgrade di header (selalu buka modal checkout)
+  if (upgradeBtn) {
+    upgradeBtn.addEventListener('click', () => {
+      openCheckoutModal();
+    });
+  }
 
-  // Tombol upgrade di landing section
+  // Tombol upgrade di landing section (selalu buka modal checkout)
   const landingUpgradeBtn = document.getElementById('landingUpgradeBtn');
   if (landingUpgradeBtn) {
     landingUpgradeBtn.addEventListener('click', () => {
-      if (isPro()) {
-        showToast('Akun Anda sudah Pro (Lifetime).', 'info');
-        return;
-      }
       openCheckoutModal();
     });
   }
@@ -379,56 +373,3 @@ function renderCustomRulesPanel() {
   const section = document.getElementById('customRulesSection');
   if (!section) return;
   section.classList.remove('hidden');
-
-  const list = document.getElementById('customRulesList');
-  list.innerHTML = '';
-
-  if (ruleManager.rules.length === 0) {
-    list.innerHTML = '<p class="text-xs text-slate-500 italic">Belum ada aturan kustom. Tambahkan aturan di bawah ini.</p>';
-  } else {
-    for (const rule of ruleManager.rules) {
-      const row = document.createElement('div');
-      row.className = 'flex items-center gap-2 bg-slate-50 rounded p-2 border border-slate-200 text-xs';
-      row.innerHTML = `
-        <span class="w-1/3 font-medium truncate" title="${escapeHtml(rule.name)}">${escapeHtml(rule.name)}</span>
-        <span class="w-1/6 text-slate-500">${rule.matchType}</span>
-        <span class="w-1/6 text-slate-500 truncate" title="${escapeHtml(String(rule.value))}">${escapeHtml(String(rule.value))}</span>
-        <span class="w-1/4 text-slate-500 truncate" title="${escapeHtml(rule.category)}">${escapeHtml(rule.category)}</span>
-        <button data-remove="${rule.id}" class="ml-2 text-red-500 hover:text-red-700 text-sm">&times;</button>
-      `;
-      row.querySelector('[data-remove]').onclick = () => {
-        ruleManager.remove(rule.id);
-        renderCustomRulesPanel();
-      };
-      list.appendChild(row);
-    }
-  }
-
-  // Form tambah aturan
-  const form = document.getElementById('customRuleForm');
-  form.onsubmit = (e) => {
-    e.preventDefault();
-    const name = document.getElementById('ruleName').value;
-    const matchType = document.getElementById('ruleMatchType').value;
-    const value = document.getElementById('ruleValue').value;
-    const category = document.getElementById('ruleCategory').value;
-
-    ruleManager.add({ name, matchType, value, category });
-    form.reset();
-    renderCustomRulesPanel();
-    showToast('Aturan kustom ditambahkan.', 'success');
-    // Re-classify file yang sedang ditampilkan agar aturan baru berlaku
-    if (state.files.length > 0) {
-      const files = [...state.files];
-      processFiles(files);
-    }
-  };
-}
-
-function escapeHtml(text) {
-  const div = document.createElement('div');
-  div.textContent = text;
-  return div.innerHTML;
-}
-
-init();
