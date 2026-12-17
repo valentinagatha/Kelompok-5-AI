@@ -38,7 +38,7 @@ Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the local `.env` and in 
 
 Review and manually run `supabase/schema.sql` in the Supabase SQL Editor; it creates or updates the plans, profiles, transactions, RLS policies, private proof bucket, secure verification RPC, Admin user-list RPC, and subscription-expiry function. Then run `supabase/admin_access.sql` to re-apply the profile/payment access policies. The application does not run SQL automatically.
 
-Create the intended Admin account in Supabase Authentication first. Then replace `admin@example.com` in `supabase/admin_setup.sql` with that exact account email and run the script in the SQL Editor. The signup trigger always assigns the `user` role; do not make a user an Admin through browser registration. The Admin login is available at `/admin`; customer authentication at `/` remains separate. Forgot-password links use `/admin/reset-password` for Admin and `/reset-password` for customer accounts.
+Create the intended Admin account in Supabase Authentication first. Then replace `admin@example.com` in `supabase/admin_setup.sql` with that exact account email and run the script in the SQL Editor. The signup trigger always assigns the `user` role; do not make a user an Admin through browser registration. The Admin login is available at `/admin`; customer authentication at `/` remains separate. Forgot-password links redirect to `/reset-password`; the auth listener also recognizes recovery callbacks arriving at `/` with a PKCE `code` query parameter.
 
 In Supabase Authentication → URL Configuration, set Site URL to the production Admin site's origin (for example `https://admin.example.com`). Add these Redirect URLs, replacing the host with the real domain:
 

@@ -43,6 +43,7 @@ function isPasswordRecoveryRedirect() {
   const url = new URL(window.location.href)
   return url.pathname === '/reset-password'
     || url.pathname === '/admin/reset-password'
+    || url.searchParams.has('code')
     || url.searchParams.get('auth') === 'recovery'
     || url.searchParams.get('type') === 'recovery'
     || new URLSearchParams(url.hash.slice(1)).get('type') === 'recovery'
@@ -945,7 +946,7 @@ function App() {
         onBack={() => setPage('plans')}
       />
     }
-    if (page === 'forgot-password') return <ForgotPasswordPage adminOnly={adminRoute} onBackToLogin={() => setPage('auth')} />
+    if (page === 'forgot-password') return <ForgotPasswordPage onBackToLogin={() => setPage('auth')} />
     if (page === 'plans') return <PlansPage {...publicProps} />
     return <LandingPage {...publicProps} />
   }
@@ -1148,7 +1149,7 @@ function PricingGrid({ onChoosePlan }) {
   </div>
 }
 
-function ForgotPasswordPage({ adminOnly, onBackToLogin }) {
+function ForgotPasswordPage({ onBackToLogin }) {
   const [email, setEmail] = useState('')
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
@@ -1163,7 +1164,7 @@ function ForgotPasswordPage({ adminOnly, onBackToLogin }) {
     try {
       if (!supabase) throw new Error('Supabase is not configured.')
       const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-        redirectTo: `${window.location.origin}${adminOnly ? '/admin/reset-password' : '/reset-password'}`,
+        redirectTo: `${window.location.origin}/reset-password`,
       })
       if (resetError) throw resetError
       setSuccess('If an account exists for this email, you will receive a password reset link shortly.')
