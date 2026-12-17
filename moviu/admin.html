@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>Dashboard Admin. Moviu</title>
+  <title>Dashboard Admin - Moviu</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='25' fill='%236255e7'/><text x='50%' y='68%' fill='%23ffffff' font-family='sans-serif' font-size='65' font-weight='800' text-anchor='middle'>m</text></svg>">
   <link rel="stylesheet" href="./style.css">
   <script src="./orders-client.js" defer></script>
@@ -35,8 +35,8 @@
     .login-card > p { margin: 0 0 22px; color: var(--admin-muted); font-size: 13px; line-height: 1.6; }
     .login-field { display: flex; flex-direction: column; gap: 7px; margin-bottom: 14px; }
     .login-field label { font-size: 12px; font-weight: 700; }
-    .login-field input { min-height: 46px; padding: 0 13px; border: 1.5px solid var(--admin-line); border-radius: 11px; outline: none; }
-    .login-field input:focus { border-color: var(--admin-purple); box-shadow: 0 0 0 3px rgba(98,85,231,.12); }
+    .login-field input, .login-field select { min-height: 44px; padding: 0 13px; border: 1.5px solid var(--admin-line); border-radius: 11px; outline: none; background: #fff; }
+    .login-field input:focus, .login-field select:focus { border-color: var(--admin-purple); box-shadow: 0 0 0 3px rgba(98,85,231,.12); }
     .login-btn { width: 100%; min-height: 46px; border: 0; border-radius: 11px; background: var(--admin-purple); color: #fff; font-weight: 700; }
     .login-btn:disabled { opacity: .6; }
     .login-error { margin: 0 0 14px; padding: 10px 13px; border-radius: 10px; background: #fff1f0; color: var(--admin-red); font-size: 12px; font-weight: 600; }
@@ -47,19 +47,22 @@
     .admin-brand { display: inline-flex; align-items: center; gap: 9px; color: var(--admin-purple); font-size: 20px; font-weight: 800; letter-spacing: -1px; text-decoration: none; }
     .admin-brand .brand-mark { width: 30px; height: 30px; border-radius: 10px; background: var(--admin-purple); color: #fff; display: grid; place-items: center; font-size: 21px; letter-spacing: -2px; }
     .admin-badge { margin-left: 8px; padding: 4px 10px; border-radius: 20px; background: var(--admin-purple-light); color: var(--admin-purple); font-size: 10px; font-weight: 800; letter-spacing: .08em; }
-    .header-right { display: flex; align-items: center; gap: 16px; }
+    .header-right { display: flex; align-items: center; gap: 12px; }
     .header-time { color: var(--admin-muted); font-size: 12px; font-weight: 600; }
     .logout-btn { padding: 7px 14px; border: 1.5px solid var(--admin-line); border-radius: 9px; background: #fff; color: var(--admin-muted); font-size: 12px; font-weight: 700; }
     .logout-btn:hover { border-color: var(--admin-red); color: var(--admin-red); }
 
     .dash-wrap { max-width: 1240px; margin: 0 auto; padding: 30px 24px 56px; }
-    .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+    .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
     .page-head h1 { margin: 0 0 5px; font-size: 26px; letter-spacing: -.035em; }
     .page-head p { margin: 0; color: var(--admin-muted); font-size: 13px; }
     .head-actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
     .source-badge { padding: 7px 12px; border-radius: 20px; background: var(--admin-purple-light); color: var(--admin-purple); font-size: 11px; font-weight: 800; }
-    .ghost-btn { min-height: 38px; padding: 0 14px; border: 1.5px solid var(--admin-line); border-radius: 10px; background: #fff; color: var(--admin-text); font-size: 12px; font-weight: 700; }
+    .ghost-btn, .primary-btn { min-height: 38px; padding: 0 14px; border-radius: 10px; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+    .ghost-btn { border: 1.5px solid var(--admin-line); background: #fff; color: var(--admin-text); }
     .ghost-btn:hover { border-color: var(--admin-purple); color: var(--admin-purple); }
+    .primary-btn { border: 0; background: var(--admin-purple); color: #fff; }
+    .primary-btn:hover { opacity: .92; }
 
     .notice { margin-bottom: 20px; padding: 12px 16px; border: 1px solid #fde68a; border-radius: 12px; background: #fffbeb; color: #92400e; font-size: 12px; font-weight: 600; line-height: 1.6; }
 
@@ -97,10 +100,22 @@
     .badge.paid { background: #dcfce7; color: var(--admin-green); }
     .badge.pending { background: #fef3c7; color: var(--admin-amber); }
     .badge.failed { background: #fee2e2; color: var(--admin-red); }
-    .approve-btn { padding: 7px 11px; border: 1px solid #bbf7d0; border-radius: 9px; background: #f0fdf4; color: var(--admin-green); font-size: 11px; font-weight: 800; white-space: nowrap; }
+    .actions-cell { display: flex; align-items: center; gap: 6px; }
+    .approve-btn { padding: 6px 10px; border: 1px solid #bbf7d0; border-radius: 8px; background: #f0fdf4; color: var(--admin-green); font-size: 11px; font-weight: 800; white-space: nowrap; }
     .approve-btn:hover { background: #dcfce7; }
+    .delete-btn { padding: 6px 9px; border: 1px solid #fecaca; border-radius: 8px; background: #fff1f0; color: var(--admin-red); font-size: 11px; font-weight: 700; }
+    .delete-btn:hover { background: #fee2e2; }
     .dash-empty { padding: 42px 24px; color: var(--admin-muted); font-size: 13px; text-align: center; }
     .foot-note { margin-top: 14px; color: var(--admin-muted); font-size: 11px; line-height: 1.6; text-align: right; }
+
+    /* Modal Catat Transaksi */
+    .modal-backdrop { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: rgba(23,33,59,.45); backdrop-filter: blur(4px); }
+    .modal-card { width: min(100%, 460px); max-height: 90vh; overflow-y: auto; padding: 26px; border-radius: 20px; background: #fff; box-shadow: 0 24px 60px rgba(23,33,59,.2); }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+    .modal-head h3 { margin: 0; font-size: 18px; letter-spacing: -.02em; }
+    .modal-close { width: 32px; height: 32px; border: 0; border-radius: 8px; background: var(--admin-bg); color: var(--admin-muted); font-size: 18px; line-height: 1; }
+    .modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+    .modal-actions button { flex: 1; min-height: 44px; }
 
     @media (max-width: 720px) {
       .admin-header { padding: 0 16px; }
@@ -119,7 +134,7 @@
         <span>moviu.</span>
       </div>
       <h1>Dashboard Admin</h1>
-      <p>Masuk untuk memantau seluruh order dan status pembayaran Moviu.</p>
+      <p>Masuk untuk mencatat dan memantau rekap order Moviu dari Lynk.id.</p>
       <p class="login-error" id="login-error" hidden></p>
       <div class="login-field">
         <label for="admin-password">Kata Sandi Admin</label>
@@ -148,17 +163,21 @@
     <main class="dash-wrap">
       <div class="page-head">
         <div>
-          <h1>Ringkasan Order</h1>
-          <p>Pantau pembayaran paket Moviu secara real-time.</p>
+          <h1>Ringkasan Order Lynk.id</h1>
+          <p>Catat dan rekap pembayaran paket Moviu dari dashboard Lynk.id.</p>
         </div>
         <div class="head-actions">
           <span class="source-badge" id="source-badge">Sumber: -</span>
+          <a href="https://lynk.id/admin/dashboard" target="_blank" rel="noopener noreferrer" class="ghost-btn">Buka Lynk.id</a>
+          <button type="button" class="primary-btn" id="open-add-btn">+ Catat Transaksi</button>
           <button type="button" class="ghost-btn" id="refresh-btn">Muat Ulang</button>
           <button type="button" class="ghost-btn" id="export-btn">Export CSV</button>
         </div>
       </div>
 
-      <div class="notice" id="default-password-notice" hidden>Admin masih memakai password default. Set <strong>ADMIN_PASSWORD</strong> di Vercel sebelum deploy produksi.</div>
+      <div class="notice" id="default-password-notice" hidden>
+        Checkout publik Moviu saat ini berjalan melalui <strong>Lynk.id</strong>. Transaksi yang masuk di Lynk.id dapat dicatat manual melalui tombol <strong>+ Catat Transaksi</strong> agar rekap KPI di halaman ini tetap akurat. (Admin juga masih memakai password default; set <strong>ADMIN_PASSWORD</strong> di Vercel untuk produksi.)
+      </div>
 
       <section class="kpi-grid">
         <article class="kpi-card">
@@ -206,19 +225,58 @@
                 <th>Pembeli</th>
                 <th>Paket</th>
                 <th>Nominal</th>
-                <th>Mode</th>
+                <th>Sumber</th>
                 <th>Status</th>
                 <th>Aksi</th>
               </tr>
             </thead>
             <tbody id="orders-body">
-              <tr><td colspan="8" class="dash-empty">Belum ada transaksi.</td></tr>
+              <tr><td colspan="8" class="dash-empty">Belum ada transaksi tercatat. Klik "+ Catat Transaksi" untuk memasukkan data dari Lynk.id.</td></tr>
             </tbody>
           </table>
         </div>
       </section>
-      <p class="foot-note">Data server tersimpan di Supabase bila dikonfigurasi; jika tidak, fallback lokal browser tetap dapat dibaca untuk pengujian.</p>
+      <p class="foot-note">Data rekap tersimpan di peramban (localStorage) dan disinkronkan ke server apabila Supabase dikonfigurasi.</p>
     </main>
+  </div>
+
+  <!-- Modal Tambah Transaksi Manual -->
+  <div id="add-modal" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="add-modal-title">
+      <div class="modal-head">
+        <h3 id="add-modal-title">Catat Transaksi Lynk.id</h3>
+        <button type="button" class="modal-close" id="close-add-btn" aria-label="Tutup">&times;</button>
+      </div>
+      <form id="add-order-form">
+        <div class="login-field">
+          <label for="input-buyer-name">Nama Pembeli</label>
+          <input type="text" id="input-buyer-name" placeholder="Contoh: Budi Santoso" required>
+        </div>
+        <div class="login-field">
+          <label for="input-buyer-email">Email / WhatsApp (Opsional)</label>
+          <input type="text" id="input-buyer-email" placeholder="Contoh: budi@gmail.com">
+        </div>
+        <div class="login-field">
+          <label for="input-package">Paket</label>
+          <select id="input-package">
+            <option value="Moviu Pro (Sekali Bayar)|49000">Moviu Pro — Rp49.000 (Sekali Bayar)</option>
+            <option value="Paket Toko / Konter HP|199000">Paket Toko / Konter HP — Rp199.000 / bulan</option>
+          </select>
+        </div>
+        <div class="login-field">
+          <label for="input-status">Status Pembayaran</label>
+          <select id="input-status">
+            <option value="PAID">PAID (Sudah Lunas di Lynk.id)</option>
+            <option value="PENDING">PENDING (Menunggu Bayar)</option>
+            <option value="FAILED">FAILED (Gagal / Kedaluwarsa)</option>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="ghost-btn" id="cancel-add-btn">Batal</button>
+          <button type="submit" class="primary-btn">Simpan Transaksi</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <script>
@@ -228,6 +286,7 @@
     var DEFAULT_PASSWORD = 'moviu-admin-2026';
     var TOKEN_KEY = 'moviu_admin_token';
     var DEFAULT_FLAG_KEY = 'moviu_admin_default';
+    var LOCAL_STORAGE_KEY = 'moviu_orders';
     var api = window.MOVIU_ORDERS;
     var state = { token: '', orders: [], source: 'lokal', defaultPassword: false, timer: null };
 
@@ -247,6 +306,21 @@
 
     function formatRupiah(value) {
       return 'Rp' + Number(value || 0).toLocaleString('id-ID');
+    }
+
+    function readRawLocal() {
+      try {
+        var parsed = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveRawLocal(list) {
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(list));
+      } catch (e) {}
     }
 
     function login() {
@@ -288,7 +362,7 @@
     function showDashboard() {
       byId('login-gate').hidden = true;
       byId('dashboard').hidden = false;
-      byId('default-password-notice').hidden = !state.defaultPassword;
+      byId('default-password-notice').hidden = false;
       startClock();
       loadOrders();
       if (!state.timer) state.timer = setInterval(loadOrders, 30000);
@@ -308,7 +382,7 @@
     function loadOrders() {
       if (!state.token || state.token === 'LOCAL') {
         state.orders = api.getLocal();
-        state.source = 'browser (localStorage)';
+        state.source = 'Lynk.id (Rekap Lokal)';
         render();
         return;
       }
@@ -316,13 +390,7 @@
       api.request('/orders', { token: state.token })
         .then(function (data) {
           state.orders = api.mergeLocal(data.orders || []);
-          state.source = data.storage === 'supabase' ? 'server (Supabase)' : 'server (memory)';
-          var localOnly = api.getLocal().filter(function (order) {
-            return !(data.orders || []).some(function (serverOrder) {
-              return serverOrder.orderId === order.orderId;
-            });
-          });
-          if (localOnly.length) api.syncLocal(localOnly, state.token).catch(function () { return null; });
+          state.source = data.storage === 'supabase' ? 'server (Supabase)' : 'Lynk.id (Rekap Lokal)';
           render();
         })
         .catch(function (error) {
@@ -331,9 +399,59 @@
             return;
           }
           state.orders = api.getLocal();
-          state.source = 'browser (localStorage)';
+          state.source = 'Lynk.id (Rekap Lokal)';
           render();
         });
+    }
+
+    function openAddModal() {
+      byId('add-modal').hidden = false;
+      byId('input-buyer-name').focus();
+    }
+
+    function closeAddModal() {
+      byId('add-modal').hidden = true;
+      byId('add-order-form').reset();
+    }
+
+    function handleAddOrder(event) {
+      event.preventDefault();
+      var buyerName = String(byId('input-buyer-name').value || '').trim();
+      var buyerEmail = String(byId('input-buyer-email').value || '').trim();
+      var pkgRaw = String(byId('input-package').value || '').split('|');
+      var packageName = pkgRaw[0] || 'Moviu Pro (Sekali Bayar)';
+      var amount = Number(pkgRaw[1] || 49000);
+      var status = byId('input-status').value || 'PAID';
+      var nowIso = new Date().toISOString();
+      var orderId = 'LYNK-' + Date.now().toString(36).toUpperCase();
+
+      var newOrder = {
+        orderId: orderId,
+        createdAt: nowIso,
+        paidAt: status === 'PAID' ? nowIso : null,
+        buyerName: buyerName,
+        buyerEmail: buyerEmail,
+        buyerPhone: '',
+        packageName: packageName,
+        amount: amount,
+        mode: 'LYNK.ID',
+        status: status
+      };
+
+      var list = readRawLocal();
+      list.unshift(newOrder);
+      saveRawLocal(list);
+
+      closeAddModal();
+      loadOrders();
+    }
+
+    function deleteOrder(orderId) {
+      if (!window.confirm('Hapus catatan transaksi ' + orderId + ' dari rekap lokal?')) return;
+      var list = readRawLocal().filter(function (order) { return order.orderId !== orderId; });
+      saveRawLocal(list);
+      state.orders = state.orders.filter(function (order) { return order.orderId !== orderId; });
+      render();
     }
 
     function filteredOrders() {
@@ -368,7 +486,7 @@
 
       var tbody = byId('orders-body');
       if (!visible.length) {
-        tbody.innerHTML = '<tr><td colspan="8" class="dash-empty">Tidak ada transaksi yang cocok dengan pencarian/filter ini.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8" class="dash-empty">Belum ada transaksi yang cocok. Klik "+ Catat Transaksi" untuk mencatat pembayaran dari Lynk.id.</td></tr>';
         return;
       }
 
@@ -376,9 +494,10 @@
         var status = api.normalizeStatus(order.status);
         var badgeClass = status.toLowerCase();
         var approve = status === 'PAID'
-          ? '<span style="color:var(--admin-muted);font-size:11px;">Selesai</span>'
-          : '<button type="button" class="approve-btn" data-approve="' + escHtml(order.orderId) + '">Tandai Lunas</button>';
-        var contact = [order.buyerName || '-', order.buyerEmail || '-', order.buyerPhone ? 'WA ' + order.buyerPhone : '']
+          ? ''
+          : '<button type="button" class="approve-btn" data-approve="' + escHtml(order.orderId) + '">Lunas</button>';
+        var removeBtn = '<button type="button" class="delete-btn" data-delete="' + escHtml(order.orderId) + '">Hapus</button>';
+        var contact = [order.buyerEmail || '-', order.buyerPhone ? 'WA ' + order.buyerPhone : '']
           .filter(Boolean).join(' · ');
 
         return '<tr>' +
@@ -387,9 +506,9 @@
           '<td><span class="buyer-name">' + escHtml(order.buyerName || '-') + '</span><span class="buyer-meta">' + escHtml(contact) + '</span></td>' +
           '<td>' + escHtml(order.packageName) + '</td>' +
           '<td class="amount">' + formatRupiah(order.amount) + '</td>' +
-          '<td>' + escHtml(String(order.mode || 'sandbox').toUpperCase()) + '</td>' +
+          '<td>' + escHtml(String(order.mode || 'LYNK.ID').toUpperCase()) + '</td>' +
           '<td><span class="badge ' + badgeClass + '">' + status + '</span></td>' +
-          '<td>' + approve + '</td>' +
+          '<td><div class="actions-cell">' + approve + removeBtn + '</div></td>' +
           '</tr>';
       }).join('');
     }
@@ -418,7 +537,7 @@
 
     function exportCsv() {
       var rows = filteredOrders();
-      var header = ['ID Order', 'Tanggal & Waktu', 'Nama Pembeli', 'Email', 'WhatsApp', 'Nama Paket', 'Nominal (Rp)', 'Mode', 'Status'];
+      var header = ['ID Order', 'Tanggal & Waktu', 'Nama Pembeli', 'Email', 'WhatsApp', 'Nama Paket', 'Nominal (Rp)', 'Sumber', 'Status'];
       var lines = [header.map(csvCell).join(',')];
 
       rows.forEach(function (order) {
@@ -430,7 +549,7 @@
           order.buyerPhone,
           order.packageName,
           Number(order.amount) || 0,
-          String(order.mode || 'sandbox').toUpperCase(),
+          String(order.mode || 'LYNK.ID').toUpperCase(),
           api.normalizeStatus(order.status)
         ].map(csvCell).join(','));
       });
@@ -453,11 +572,23 @@
     byId('logout-btn').addEventListener('click', logout);
     byId('refresh-btn').addEventListener('click', loadOrders);
     byId('export-btn').addEventListener('click', exportCsv);
+    byId('open-add-btn').addEventListener('click', openAddModal);
+    byId('close-add-btn').addEventListener('click', closeAddModal);
+    byId('cancel-add-btn').addEventListener('click', closeAddModal);
+    byId('add-order-form').addEventListener('submit', handleAddOrder);
+    byId('add-modal').addEventListener('click', function (event) {
+      if (event.target === byId('add-modal')) closeAddModal();
+    });
     byId('order-search').addEventListener('input', render);
     byId('status-filter').addEventListener('change', render);
     byId('orders-body').addEventListener('click', function (event) {
-      var button = event.target && event.target.closest ? event.target.closest('[data-approve]') : null;
-      if (button) approveOrder(button.getAttribute('data-approve'));
+      var approveBtn = event.target && event.target.closest ? event.target.closest('[data-approve]') : null;
+      if (approveBtn) {
+        approveOrder(approveBtn.getAttribute('data-approve'));
+        return;
+      }
+      var deleteBtn = event.target && event.target.closest ? event.target.closest('[data-delete]') : null;
+      if (deleteBtn) deleteOrder(deleteBtn.getAttribute('data-delete'));
     });
 
     var savedToken = sessionStorage.getItem(TOKEN_KEY);
