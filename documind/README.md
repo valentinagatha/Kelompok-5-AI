@@ -34,9 +34,32 @@ The QRIS payment page displays `public/images/qris-documind.jpeg`. The original 
 
 ## Supabase setup
 
-Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the local environment. Review and manually run `supabase/schema.sql` in the Supabase SQL Editor; it creates or updates the plans, profiles, transactions, RLS policies, private proof bucket, secure verification RPC, Admin user-list RPC, and subscription-expiry function. The application does not run SQL automatically.
+Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the local `.env` and in the DocuMind Vercel project's Environment Variables for Production (and Preview/Development if used). Use the Supabase project HTTPS URL and its publishable `sb_publishable_...` key (or legacy anon key). Never use a `service_role`/secret key in frontend code or any `VITE_*` variable. The client trims both values, rejects missing values, invalid/non-HTTPS URLs, and secret keys, and shows a configuration error in the app.
 
-Create `admin@documind.com` as a user in Supabase Authentication (set a password in Supabase; it is never stored in frontend code). After the auth user and its profile exist, manually run `supabase/admin_setup.sql` in the SQL Editor. The signup trigger always assigns the `user` role, and browser registration cannot set or change roles.
+Review and manually run `supabase/schema.sql` in the Supabase SQL Editor; it creates or updates the plans, profiles, transactions, RLS policies, private proof bucket, secure verification RPC, Admin user-list RPC, and subscription-expiry function. Then run `supabase/admin_access.sql` to re-apply the profile/payment access policies. The application does not run SQL automatically.
+
+Create the intended Admin account in Supabase Authentication first. Then replace `admin@example.com` in `supabase/admin_setup.sql` with that exact account email and run the script in the SQL Editor. The signup trigger always assigns the `user` role; do not make a user an Admin through browser registration. The Admin login is available at `/admin`; customer authentication at `/` remains separate. Forgot-password links use `/admin/reset-password` for Admin and `/reset-password` for customer accounts.
+
+In Supabase Authentication → URL Configuration, set Site URL to the production Admin site's origin (for example `https://admin.example.com`). Add these Redirect URLs, replacing the host with the real domain:
+
+```text
+https://admin.example.com/admin/reset-password
+https://admin.example.com/reset-password
+http://localhost:5173/admin/reset-password
+http://localhost:5173/reset-password
+```
+
+Add the exact Vercel preview URL(s) as Redirect URLs too if password recovery is tested on previews. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in Vercel, save the settings, and redeploy; changing an environment variable does not update an existing deployment.
+
+After local changes are ready, deploy from the repository root:
+
+```sh
+git add documind
+git commit -m "Harden DocuMind admin login"
+git push
+```
+
+Ensure the Vercel project's Root Directory is `documind` so its Vite app and `documind/vercel.json` are deployed.
 
 For automatic subscription expiry, enable the Supabase `pg_cron` extension and schedule `public.documind_expire_subscriptions()` to run periodically. For example, after enabling the extension, run:
 

@@ -1,8 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { getDocuments, getTransactions, removeDocument, saveDocument, saveTransaction } from './lib/storage'
-import { isSupabaseConfigured, supabase } from './lib/supabase'
+import { isSupabaseConfigured, supabase, supabaseConfigError } from './lib/supabase'
 import AdminDashboard from './AdminDashboard'
 import './App.css'
+
+function isAdminRoute() {
+  return /^\/admin(?:\/|$)/.test(window.location.pathname)
+}
 
 const CATEGORIES = ['Academic', 'Business', 'Finance', 'Personal', 'Work', 'Others']
 const STORAGE_PLANS = [
@@ -37,13 +41,16 @@ function getStoredPlanId() {
 
 function isPasswordRecoveryRedirect() {
   const url = new URL(window.location.href)
-  return url.searchParams.get('auth') === 'recovery'
+  return url.pathname === '/reset-password'
+    || url.pathname === '/admin/reset-password'
+    || url.searchParams.get('auth') === 'recovery'
     || url.searchParams.get('type') === 'recovery'
     || new URLSearchParams(url.hash.slice(1)).get('type') === 'recovery'
 }
 
 function clearPasswordRecoveryRedirect() {
   const url = new URL(window.location.href)
+  url.pathname = isAdminRoute() ? '/admin' : '/'
   url.searchParams.delete('auth')
   url.searchParams.delete('type')
   url.searchParams.delete('code')
@@ -56,6 +63,27 @@ function clearPasswordRecoveryRedirect() {
 function getAuthenticatedPage() {
   const selectedPlanId = getStoredPlanId()
   return selectedPlanId && selectedPlanId !== 'free' ? 'checkout' : 'dashboard'
+}
+
+function getAuthErrorMessage(error) {
+  const message = `${error?.code || ''} ${error?.message || ''}`.toLowerCase()
+
+  if (message.includes('invalid login credentials') || message.includes('invalid credentials')) {
+    return 'Email atau password salah. Periksa kembali kredensial Anda.'
+  }
+  if (message.includes('email_not_confirmed') || message.includes('email not confirmed')) {
+    return 'Email belum dikonfirmasi. Buka tautan konfirmasi yang dikirim Supabase sebelum login.'
+  }
+  if (error?.status === 429 || message.includes('rate limit') || message.includes('too many requests') || message.includes('over_request_rate_limit')) {
+    return 'Terlalu banyak percobaan. Tunggu beberapa menit sebelum mencoba lagi.'
+  }
+  if (message.includes('invalid api key') || message.includes('invalid jwt') || message.includes('supabaseurl is required')) {
+    return 'Konfigurasi Supabase tidak valid. Periksa VITE_SUPABASE_URL dan VITE_SUPABASE_ANON_KEY, lalu redeploy.'
+  }
+  if (message.includes('failed to fetch') || message.includes('network')) {
+    return 'Tidak dapat terhubung ke Supabase. Periksa koneksi dan konfigurasi URL proyek.'
+  }
+  return error?.message || 'Login gagal. Silakan coba lagi.'
 }
 
 function Icon({ name, size = 20, strokeWidth = 1.8 }) {
@@ -154,6 +182,7 @@ function fileIcon(type) {
 }
 
 function App() {
+  const adminRoute = isAdminRoute()
   const [currentUser, setCurrentUser] = useState(null)
   const [profile, setProfile] = useState(null)
   const [profileLoading, setProfileLoading] = useState(false)
@@ -161,12 +190,12 @@ function App() {
   const [authReady, setAuthReady] = useState(() => !isSupabaseConfigured || !supabase)
   const [documents, setDocuments] = useState([])
   const [transactions, setTransactions] = useState([])
-  const [page, setPage] = useState('landing')
+  const [page, setPage] = useState(() => adminRoute ? 'auth' : 'landing')
   const [activeCategory, setActiveCategory] = useState('All')
   const [selectedDocument, setSelectedDocument] = useState(null)
   const [selectedPlanId, setSelectedPlanId] = useState(getStoredPlanId)
   const [activeTransactionId, setActiveTransactionId] = useState(null)
-  const [authMode, setAuthMode] = useState('register')
+  const [authMode, setAuthMode] = useState(() => adminRoute ? 'login' : 'register')
   const [authNotice, setAuthNotice] = useState('')
   const [query, setQuery] = useState('')
   const [toast, setToast] = useState(null)
@@ -224,7 +253,7 @@ function App() {
           setTransactions([])
           setIsLoading(true)
           setIsTransactionsLoading(true)
-          setPage(getAuthenticatedPage())
+          setPage(adminRoute ? 'auth' : getAuthenticatedPage())
         }
         return
       }
@@ -236,7 +265,7 @@ function App() {
         clearPasswordRecoveryRedirect()
         setPage('reset-password')
       } else if (event === 'INITIAL_SESSION') {
-        setPage('landing')
+        setPage(adminRoute ? 'auth' : 'landing')
       }
       if (event === 'SIGNED_OUT') {
         setDocuments([])
@@ -251,7 +280,8 @@ function App() {
           setAuthNotice('Your password has been updated. Sign in with your new password.')
           setPage('auth')
         } else {
-          setPage('landing')
+          setPage(adminRoute ? 'auth' : 'landing')
+          if (adminRoute) setAuthMode('login')
         }
         try {
           sessionStorage.removeItem('documind-selected-plan')
@@ -287,7 +317,7 @@ function App() {
       active = false
       subscription.unsubscribe()
     }
-  }, [])
+  }, [adminRoute])
 
   useEffect(() => {
     if (!currentUserId || !supabase) return undefined
@@ -297,13 +327,23 @@ function App() {
       .select('id, full_name, email, role, active_plan, storage_limit_bytes, subscription_started_at, subscription_expires_at, created_at')
       .eq('id', currentUserId)
       .maybeSingle()
-      .then(({ data, error }) => {
+      .then(async ({ data, error }) => {
         if (error) throw error
-        if (!data) throw new Error('Your profile was not found. Check the Supabase signup trigger and profile RLS policy.')
         if (!active) return
+
+        if (adminRoute && (!data || data.role !== 'admin')) {
+          setAuthNotice('Akun ini bukan admin.')
+          setAuthMode('login')
+          setProfile(null)
+          const { error: signOutError } = await supabase.auth.signOut()
+          if (signOutError) throw signOutError
+          return
+        }
+        if (!data) throw new Error('Your profile was not found. Check the Supabase signup trigger and profile RLS policy.')
 
         setProfile(data)
         setProfileError('')
+        setAuthNotice('')
         setPage(data.role === 'admin' ? 'admin' : getAuthenticatedPage())
         let savedName = null
         let savedCompact = null
@@ -333,7 +373,7 @@ function App() {
       })
 
     return () => { active = false }
-  }, [currentUserId])
+  }, [currentUserId, adminRoute])
 
   useEffect(() => {
     if (!currentUserId || !supabase) return undefined
@@ -346,11 +386,25 @@ function App() {
           .eq('id', currentUserId)
           .maybeSingle()
         if (error) throw error
+        if (adminRoute && (!data || data.role !== 'admin')) {
+          setAuthNotice('Akun ini bukan admin.')
+          setAuthMode('login')
+          setProfile(null)
+          const { error: signOutError } = await supabase.auth.signOut()
+          if (signOutError) throw signOutError
+          return
+        }
         if (!data) throw new Error('Your profile was not found.')
-        if (active) setProfile(data)
+        if (active) {
+          setProfile(data)
+          setProfileError('')
+        }
       } catch (error) {
         console.error('Could not refresh the Supabase profile:', error)
-        if (active) setToast({ type: 'error', text: error.message || 'Could not refresh your Supabase profile.' })
+        if (active) {
+          if (adminRoute) setProfileError(error.message || 'Could not verify the Admin role.')
+          setToast({ type: 'error', text: error.message || 'Could not refresh your Supabase profile.' })
+        }
       }
     }
 
@@ -359,7 +413,7 @@ function App() {
       active = false
       window.removeEventListener('focus', refreshProfile)
     }
-  }, [currentUserId])
+  }, [currentUserId, adminRoute])
 
   useEffect(() => {
     let active = true
@@ -831,6 +885,16 @@ function App() {
     onReturnHome: () => setPage('landing'),
   }
 
+  if (supabaseConfigError) {
+    return <main className="auth-loading" role="alert">
+      <section className="auth-card">
+        <h1>Supabase configuration error</h1>
+        <p className="auth-error">{supabaseConfigError}</p>
+        <p className="auth-intro">Set the required VITE_* values in the deployment environment and redeploy this app.</p>
+      </section>
+    </main>
+  }
+
   if (!authReady) {
     return <main className="auth-loading" role="status">Checking your Supabase session…</main>
   }
@@ -858,10 +922,18 @@ function App() {
     return <AdminDashboard supabase={supabase} profile={profile} email={currentUser.email} onLogout={signOut} />
   }
 
+  if (adminRoute && currentUser) {
+    return <main className="auth-loading" role={profileError ? 'alert' : 'status'}>
+      {profileError || 'Verifying admin access…'}
+      {profileError && <button className="button button-secondary" type="button" onClick={signOut}>Sign out</button>}
+    </main>
+  }
+
   if (!currentUser) {
     if (page === 'auth') {
       return <AuthPage
         mode={authMode}
+        adminOnly={adminRoute}
         selectedPlan={selectedPlan}
         notice={authNotice}
         onClearNotice={() => setAuthNotice('')}
@@ -873,7 +945,7 @@ function App() {
         onBack={() => setPage('plans')}
       />
     }
-    if (page === 'forgot-password') return <ForgotPasswordPage onBackToLogin={() => setPage('auth')} />
+    if (page === 'forgot-password') return <ForgotPasswordPage adminOnly={adminRoute} onBackToLogin={() => setPage('auth')} />
     if (page === 'plans') return <PlansPage {...publicProps} />
     return <LandingPage {...publicProps} />
   }
@@ -1076,7 +1148,7 @@ function PricingGrid({ onChoosePlan }) {
   </div>
 }
 
-function ForgotPasswordPage({ onBackToLogin }) {
+function ForgotPasswordPage({ adminOnly, onBackToLogin }) {
   const [email, setEmail] = useState('')
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
@@ -1091,13 +1163,13 @@ function ForgotPasswordPage({ onBackToLogin }) {
     try {
       if (!supabase) throw new Error('Supabase is not configured.')
       const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-        redirectTo: `${window.location.origin}/?auth=recovery`,
+        redirectTo: `${window.location.origin}${adminOnly ? '/admin/reset-password' : '/reset-password'}`,
       })
       if (resetError) throw resetError
       setSuccess('If an account exists for this email, you will receive a password reset link shortly.')
     } catch (resetError) {
       console.error('Could not request a password reset:', resetError)
-      setError('We could not process the reset request right now. Check your connection and try again.')
+      setError(getAuthErrorMessage(resetError))
     } finally {
       setBusy(false)
     }
@@ -1181,14 +1253,14 @@ function ResetPasswordPage({ hasSession, onUpdatePassword, onBackToLogin }) {
   </div>
 }
 
-function AuthPage({ mode, selectedPlan, notice, onClearNotice, onModeChange, onForgotPassword, onBack }) {
+function AuthPage({ mode, adminOnly = false, selectedPlan, notice, onClearNotice, onModeChange, onForgotPassword, onBack }) {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [busy, setBusy] = useState(false)
-  const isRegister = mode === 'register'
+  const isRegister = !adminOnly && mode === 'register'
   const plan = selectedPlan || STORAGE_PLANS[0]
 
   async function submit(event) {
@@ -1229,16 +1301,12 @@ function AuthPage({ mode, selectedPlan, notice, onClearNotice, onModeChange, onF
     } catch (submitError) {
       console.error('Supabase authentication failed:', submitError)
       const message = submitError.message?.toLowerCase() || ''
-      if (message.includes('invalid login credentials') || message.includes('invalid credentials')) {
-        setError('Email or password is incorrect. Check your details and try again.')
-      } else if (message.includes('user already registered')) {
+      if (message.includes('user already registered')) {
         setError('An account with this email already exists. Log in instead.')
-      } else if (message.includes('email not confirmed')) {
-        setError('Confirm your email address before logging in.')
       } else if (message.includes('password should be at least') || message.includes('weak password')) {
         setError('Choose a stronger password that meets the Supabase password requirements.')
       } else {
-        setError(submitError.message || 'Could not continue. Please try again.')
+        setError(getAuthErrorMessage(submitError))
       }
     } finally {
       setBusy(false)
@@ -1247,16 +1315,16 @@ function AuthPage({ mode, selectedPlan, notice, onClearNotice, onModeChange, onF
 
   return <div className="auth-page">
     <header className="auth-header">
-      <button className="brand public-brand" type="button" onClick={onBack} aria-label="Back to plans"><span className="brand-mark"><Icon name="fileText" size={21} strokeWidth={2} /></span><span className="brand-name">docu<span>mind</span></span></button>
-      <button type="button" className="public-login-link" onClick={onBack}>Back to plans</button>
+      <span className="brand public-brand" aria-label={adminOnly ? 'DocuMind Admin' : 'DocuMind'}><span className="brand-mark"><Icon name="fileText" size={21} strokeWidth={2} /></span><span className="brand-name">docu<span>mind</span>{adminOnly && ' admin'}</span></span>
+      {!adminOnly && <button type="button" className="public-login-link" onClick={onBack}>Back to plans</button>}
     </header>
     <main className="auth-main">
       <section className="auth-card">
         <span className="auth-card-icon"><Icon name={isRegister ? 'spark' : 'file'} size={22} /></span>
-        <p className="public-eyebrow">{isRegister ? 'CREATE YOUR WORKSPACE' : 'WELCOME BACK'}</p>
-        <h1>{isRegister ? 'Create your account' : 'Log in to DocuMind'}</h1>
-        <p className="auth-intro">{isRegister ? 'Create an account with Supabase Authentication.' : 'Sign in with your DocuMind email and password.'}</p>
-        <div className="auth-selected-plan"><span>Your selected plan</span><strong>{plan.name} · {plan.capacity} GB</strong><small>{plan.price ? `${formatCurrency(plan.price)} / month · checkout follows sign-up` : 'Free · account starts with 5 GB'}</small></div>
+        <p className="public-eyebrow">{adminOnly ? 'ADMIN CONSOLE' : isRegister ? 'CREATE YOUR WORKSPACE' : 'WELCOME BACK'}</p>
+        <h1>{isRegister ? 'Create your account' : adminOnly ? 'Admin sign in' : 'Log in to DocuMind'}</h1>
+        <p className="auth-intro">{adminOnly ? 'Sign in with an account assigned the admin role.' : isRegister ? 'Create an account with Supabase Authentication.' : 'Sign in with your DocuMind email and password.'}</p>
+        {!adminOnly && <div className="auth-selected-plan"><span>Your selected plan</span><strong>{plan.name} · {plan.capacity} GB</strong><small>{plan.price ? `${formatCurrency(plan.price)} / month · checkout follows sign-up` : 'Free · account starts with 5 GB'}</small></div>}
         <form className="auth-form" onSubmit={submit}>
           {isRegister && <label>Full name<input autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} placeholder="Your name" minLength={2} maxLength={60} required /></label>}
           <label>Email address<input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" required /></label>
@@ -1264,11 +1332,11 @@ function AuthPage({ mode, selectedPlan, notice, onClearNotice, onModeChange, onF
           {!isRegister && <div className="auth-form-utility"><button className="auth-text-button" type="button" onClick={onForgotPassword}>Forgot Password?</button></div>}
           {error && <p className="auth-error" role="alert">{error}</p>}
           {success && <p className="auth-success" role="status">{success}</p>}
-          {notice && <p className="auth-success" role="status">{notice}</p>}
+          {notice && <p className={adminOnly ? 'auth-error' : 'auth-success'} role={adminOnly ? 'alert' : 'status'}>{notice}</p>}
           <button className="button button-primary" type="submit" disabled={busy}>{busy ? 'Please wait…' : isRegister ? 'Create account' : 'Log in'}</button>
         </form>
-        <p className="auth-switch">{isRegister ? 'Already have an account?' : 'New to DocuMind?'} <button type="button" onClick={() => { setError(''); setSuccess(''); onModeChange(isRegister ? 'login' : 'register') }}>{isRegister ? 'Log in' : 'Create account'}</button></p>
-        <p className="auth-local-note"><Icon name="shield" size={14} /> Supabase handles authentication and session persistence. New profiles receive the default user role.</p>
+        {!adminOnly && <p className="auth-switch">{isRegister ? 'Already have an account?' : 'New to DocuMind?'} <button type="button" onClick={() => { setError(''); setSuccess(''); onModeChange(isRegister ? 'login' : 'register') }}>{isRegister ? 'Log in' : 'Create account'}</button></p>}
+        <p className="auth-local-note"><Icon name="shield" size={14} /> {adminOnly ? 'Access is verified against the protected Supabase profiles.role value.' : 'Supabase handles authentication and session persistence. New profiles receive the default user role.'}</p>
       </section>
     </main>
   </div>

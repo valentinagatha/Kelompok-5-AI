@@ -1,0 +1,7 @@
+{
+  "rewrites": [
+    { "source": "/admin", "destination": "/" },
+    { "source": "/admin/reset-password", "destination": "/" },
+    { "source": "/reset-password", "destination": "/" }
+  ]
+}

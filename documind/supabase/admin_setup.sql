@@ -1,5 +1,5 @@
--- Create admin@documind.com through Supabase Auth first, then run this script
--- manually in the Supabase SQL Editor to assign the protected Admin role.
+-- Replace admin@example.com with the existing Supabase Auth user's email,
+-- then run this script in the Supabase SQL Editor to assign the Admin role.
 do $$
 declare
   v_admin_id uuid;
@@ -7,11 +7,10 @@ begin
   select auth_user.id
     into strict v_admin_id
   from auth.users as auth_user
-  where lower(auth_user.email) = 'admin@documind.com';
+  where lower(auth_user.email) = lower('admin@example.com');
 
   update public.profiles
-  set full_name = 'DocuMind Admin',
-      role = 'admin'
+  set role = 'admin'
   where id = v_admin_id;
 
   if not found then
