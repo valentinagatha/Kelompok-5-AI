@@ -11,7 +11,7 @@ export const CATEGORIES = {
   LAINNYA: 'Lainnya'
 };
 
-nst CATEGORY_ORDER = [
+export const CATEGORY_ORDER = [
   CATEGORIES.DOKUMEN,
   CATEGORIES.SCREENSHOT,
   CATEGORIES.FOTO_KAMERA,
@@ -63,7 +63,7 @@ export const FREE_QUOTA = 25;
 // Harga akses seumur hidup Pro Tier (IDR)
 export const PRO_PRICE_IDR = 29000;
 
-// Ganti dengan link checkout Mayar / Lynk.id / Midtrans Payment Link milik Anda
+// Link checkout Lynk.id (sudah https://)
 export const PAYMENT_CHECKOUT_URL = 'https://lynk.id/shabrinakhairana/3j1p7kow0qg8/checkout';
 
 // Kunci localStorage
