@@ -96,7 +96,7 @@ export default function AdminDashboard({ supabase, profile, email, onLogout }) {
     const [usersResult, transactionsResult, plansResult] = await Promise.all([
       fetchAllPages(() => supabase.rpc('documind_admin_list_users')),
       fetchAllPages(() => supabase.from('transactions')
-        .select('id,user_id,plan_id,amount,status,payment_proof,payment_proof_uploaded_at,rejection_reason,verified_by,verified_at,created_at,profiles!transactions_user_id_fkey(full_name,email),plans(name,storage_limit_bytes)')
+        .select('id,user_id,plan_id,amount,status,payment_proof,payment_proof_uploaded_at,payment_email,payment_reference,rejection_reason,verified_by,verified_at,created_at,profiles!transactions_user_id_fkey(full_name,email),plans(name,storage_limit_bytes)')
         .order('created_at', { ascending: false })
         .order('id', { ascending: false })),
       supabase.from('plans')
@@ -211,7 +211,7 @@ export default function AdminDashboard({ supabase, profile, email, onLogout }) {
 
     const action = decision === 'approved' ? 'approve' : 'reject'
     const prompt = decision === 'approved'
-      ? `Approve ${transaction.plan_name} for ${transaction.user_email}? The plan and quota will be activated immediately.`
+      ? `Approve ${transaction.plan_name} for ${transaction.user_email}? Verify Lynk.id reference "${transaction.payment_reference || 'no reference'}" in the Lynk.id dashboard first. The plan and quota will be activated immediately.`
       : `Reject this payment for ${transaction.user_email} with the reason:\n\n${rejectionReason}`
     if (!window.confirm(prompt)) return
 
@@ -310,13 +310,13 @@ export default function AdminDashboard({ supabase, profile, email, onLogout }) {
                 <MetricCard label="Total revenue" value={formatCurrency(totalRevenue)} detail="Approved transactions only" tone="navy" />
               </div>
               <section className="admin-panel">
-                <div className="admin-panel-heading"><div><h2>Payments awaiting review</h2><p>Check the proof and verify the actual merchant transaction.</p></div><button type="button" onClick={() => setSection('verification')}>View all</button></div>
+                <div className="admin-panel-heading"><div><h2>Payments awaiting review</h2><p>Verify the Lynk.id email/reference in Lynk.id before approving; review any optional proof image.</p></div><button type="button" onClick={() => setSection('verification')}>View all</button></div>
                 <TransactionTable transactions={pendingTransactions.slice(0, 5)} columns="review" onViewProof={viewProof} onVerify={verifyPayment} busyTransactionId={busyTransactionId} onDetails={setDetailTransaction} />
               </section>
             </section>}
 
             {section === 'verification' && <section className="admin-panel">
-              <div className="admin-panel-heading"><div><h2>Payment verification</h2><p>Approval activates the selected subscription and storage quota.</p></div><span className="admin-count">{pendingTransactions.length} pending</span></div>
+              <div className="admin-panel-heading"><div><h2>Payment verification</h2><p>Confirm the Lynk.id payment reference in Lynk.id before approval. Approval activates the selected subscription and storage quota.</p></div><span className="admin-count">{pendingTransactions.length} pending</span></div>
               <TransactionTable transactions={pendingTransactions} columns="review" onViewProof={viewProof} onVerify={verifyPayment} busyTransactionId={busyTransactionId} onDetails={setDetailTransaction} />
             </section>}
 
@@ -411,6 +411,8 @@ export default function AdminDashboard({ supabase, profile, email, onLogout }) {
           <div><dt>User</dt><dd>{detailTransaction.user_name} · {detailTransaction.user_email}</dd></div>
           <div><dt>Plan</dt><dd>{detailTransaction.plan_name}</dd></div>
           <div><dt>Amount</dt><dd>{formatCurrency(detailTransaction.amount)}</dd></div>
+          <div><dt>Lynk.id buyer email</dt><dd>{detailTransaction.payment_email || '—'}</dd></div>
+          <div><dt>Lynk.id payment reference</dt><dd>{detailTransaction.payment_reference || '—'}</dd></div>
           <div><dt>Transaction date</dt><dd>{formatDate(detailTransaction.created_at)}</dd></div>
           <div><dt>Proof submitted</dt><dd>{formatDate(detailTransaction.payment_proof_uploaded_at)}</dd></div>
           <div><dt>Status</dt><dd><span className={getStatusClass(detailTransaction.status)}>{detailTransaction.status}</span></dd></div>
@@ -418,7 +420,7 @@ export default function AdminDashboard({ supabase, profile, email, onLogout }) {
         </dl>
         <div className="admin-modal-actions">
           {detailTransaction.payment_proof && <button className="admin-secondary-button" type="button" onClick={() => viewProof(detailTransaction)}>View payment proof</button>}
-          {detailTransaction.status === 'pending' && <><button className="admin-reject-button" type="button" disabled={busyTransactionId === detailTransaction.id} onClick={() => verifyPayment(detailTransaction, 'rejected')}>Reject</button><button className="admin-primary-button" type="button" disabled={busyTransactionId === detailTransaction.id} onClick={() => verifyPayment(detailTransaction, 'approved')}>Approve payment</button></>}
+          {detailTransaction.status === 'pending' && <><button className="admin-reject-button" type="button" disabled={busyTransactionId === detailTransaction.id} onClick={() => verifyPayment(detailTransaction, 'rejected')}>Reject</button><button className="admin-primary-button" type="button" disabled={busyTransactionId === detailTransaction.id || (!detailTransaction.payment_proof && !detailTransaction.payment_reference)} onClick={() => verifyPayment(detailTransaction, 'approved')}>Approve payment</button></>}
         </div>
       </section>
     </div>}
@@ -448,8 +450,9 @@ function TransactionTable({ transactions, columns, onViewProof, onVerify, busyTr
       <td><span className={getStatusClass(transaction.status)}>{transaction.status}</span></td>
       {review
         ? <td><div className="admin-row-actions">
+          <button type="button" className="admin-secondary-button" onClick={() => onDetails(transaction)}>Details</button>
           <button type="button" className="admin-secondary-button" onClick={() => onViewProof(transaction)} disabled={!transaction.payment_proof}>Proof</button>
-          <button type="button" className="admin-primary-button" onClick={() => onVerify(transaction, 'approved')} disabled={busyTransactionId === transaction.id || !transaction.payment_proof}>Approve</button>
+          <button type="button" className="admin-primary-button" onClick={() => onVerify(transaction, 'approved')} disabled={busyTransactionId === transaction.id || (!transaction.payment_proof && !transaction.payment_reference)}>Approve</button>
           <button type="button" className="admin-reject-button" onClick={() => onVerify(transaction, 'rejected')} disabled={busyTransactionId === transaction.id}>Reject</button>
         </div></td>
         : <td><div className="admin-row-actions"><button type="button" className="admin-secondary-button" onClick={() => onDetails(transaction)}>Details</button>{transaction.payment_proof && <button type="button" className="admin-secondary-button" onClick={() => onViewProof(transaction)}>Proof</button>}</div></td>}

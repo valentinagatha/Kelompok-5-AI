@@ -21,20 +21,28 @@ Create a production build with `npm run build`; check the code with `npm run lin
 - Save the display name and compact-list preference in localStorage.
 - Browse a public landing page and four storage plans before creating or logging into a Supabase account.
 - Browse Free, Premium Starter, Premium Plus, and Premium Pro storage plans.
-- Submit Pending transactions and private payment proofs to Supabase, view transaction history, and retry rejected payments.
+- Submit Lynk.id payment confirmations (buyer email and transaction reference) to Supabase, optionally upload private proof, view transaction history, and retry rejected payments.
 - Review payments and manage users, subscriptions, transactions, and financial reports in the protected Admin dashboard.
 
 Authentication and session persistence use Supabase Auth. User profile details are read from the Supabase `profiles` table. Documents and display preferences remain local in this browser using IndexedDB/localStorage. This MVP does not provide cloud storage, AI processing, or PDF/DOCX text extraction. TXT content is searchable; PDF and DOCX files can be organized by filename and downloaded.
 
 ## Account and checkout
 
-Visitors can view the landing page and plans without logging in. Selecting Free leads to Supabase account registration/login and then the User Dashboard. Selecting Premium preserves the choice through account creation/login and opens checkout. Confirming creates a Pending Supabase transaction; uploading proof stores it in the private `payment-proofs` bucket but does not change its status. Only the protected Admin verification RPC can approve a payment and activate Premium. If email confirmation is enabled in Supabase, new users must confirm their email before they can sign in.
-
-The QRIS payment page displays `public/images/qris-documind.jpeg`. The original `qri-documind.jpeg` file is kept unchanged; the requested filename is a byte-identical copy referenced at `/images/qris-documind.jpeg`.
+Visitors can view the landing page and plans without logging in. Selecting Free leads to Supabase account registration/login and then the User Dashboard. Selecting Premium preserves the choice through account creation/login and opens checkout. Each paid plan uses its own Lynk.id product URL. The user opens the hosted QRIS checkout in a new tab, then submits the buyer email and Lynk.id transaction reference; this creates a `pending` Supabase transaction. An optional image proof is stored in the private `payment-proofs` bucket. Only the protected Admin verification RPC can approve a payment and activate Premium. Admins must verify the reference in Lynk.id manually: this frontend integration does not receive webhooks or verify Lynk.id payments automatically. If email confirmation is enabled in Supabase, new users must confirm their email before they can sign in.
 
 ## Supabase setup
 
 Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the local `.env` and in the DocuMind Vercel project's Environment Variables for Production (and Preview/Development if used). Use the Supabase project HTTPS URL and its publishable `sb_publishable_...` key (or legacy anon key). Never use a `service_role`/secret key in frontend code or any `VITE_*` variable. The client trims both values, rejects missing values, invalid/non-HTTPS URLs, and secret keys, and shows a configuration error in the app.
+
+Set these additional Vercel/local environment variables to the exact Lynk.id product checkout URLs; paid checkout stays disabled for a plan whose URL is missing or not HTTPS:
+
+```text
+VITE_LYNK_STARTER_URL=https://lynk.id/YOUR_STARTER_PRODUCT
+VITE_LYNK_PLUS_URL=https://lynk.id/YOUR_PLUS_PRODUCT
+VITE_LYNK_PRO_URL=https://lynk.id/YOUR_PRO_PRODUCT
+```
+
+See `.env.example` for the variable names. Configure them in Vercel and redeploy after saving.
 
 Review and manually run `supabase/schema.sql` in the Supabase SQL Editor; it creates or updates the plans, profiles, transactions, RLS policies, private proof bucket, secure verification RPC, Admin user-list RPC, and subscription-expiry function. Then run `supabase/admin_access.sql` to re-apply the profile/payment access policies. The application does not run SQL automatically.
 
@@ -55,7 +63,7 @@ After local changes are ready, deploy from the repository root:
 
 ```sh
 git add documind
-git commit -m "Harden DocuMind admin login"
+git commit -m "Integrate Lynk.id plan checkout"
 git push
 ```
 
@@ -73,4 +81,4 @@ select cron.schedule(
 
 The function returns expired accounts to the Free 5 GB quota and does not delete user files. Users cannot upload additional files beyond their currently reported plan quota. Documents themselves remain in browser IndexedDB, so the Admin dashboard does not display or manage document contents.
 
-The Admin dashboard is available only to an authenticated user whose database profile has the protected `admin` role. Supabase RLS and RPC checks enforce authorization independently of the frontend. Payment review is manual: Admins must compare proof images with the merchant's QRIS records before approving. Payment processing, automatic payment-provider reconciliation, email notifications, and centralized cloud document storage are not provided.
+The Admin dashboard is available only to an authenticated user whose database profile has the protected `admin` role. Supabase RLS and RPC checks enforce authorization independently of the frontend. Payment review is manual: Admins must compare the submitted Lynk.id email/reference with the Lynk.id dashboard before approving. Payment webhooks, automatic payment-provider reconciliation, email notifications, and centralized cloud document storage are not provided.

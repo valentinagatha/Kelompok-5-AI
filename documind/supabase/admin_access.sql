@@ -25,7 +25,7 @@ alter table public.transactions enable row level security;
 
 revoke all on table public.profiles, public.transactions from public, anon, authenticated;
 grant select on public.profiles, public.transactions to authenticated;
-grant insert (user_id, plan_id, amount, status) on public.transactions to authenticated;
+grant insert (user_id, plan_id, amount, status, payment_email, payment_reference) on public.transactions to authenticated;
 grant update (payment_proof) on public.transactions to authenticated;
 
 drop policy if exists documind_profiles_read_self_or_admin on public.profiles;
@@ -73,6 +73,10 @@ create policy documind_transactions_insert_pending_self
     user_id = (select auth.uid())
     and status = 'pending'
     and payment_proof is null
+    and nullif(btrim(payment_email), '') is not null
+    and length(payment_email) <= 320
+    and nullif(btrim(payment_reference), '') is not null
+    and length(payment_reference) <= 200
     and verified_by is null
     and verified_at is null
     and exists (
@@ -95,6 +99,10 @@ create policy documind_transactions_insert_scope_guard
     user_id = (select auth.uid())
     and status = 'pending'
     and payment_proof is null
+    and nullif(btrim(payment_email), '') is not null
+    and length(payment_email) <= 320
+    and nullif(btrim(payment_reference), '') is not null
+    and length(payment_reference) <= 200
     and verified_by is null
     and verified_at is null
     and exists (

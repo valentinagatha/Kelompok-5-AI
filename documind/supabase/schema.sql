@@ -58,6 +58,8 @@ create table if not exists public.transactions (
     check (status in ('pending', 'approved', 'rejected')),
   payment_proof text,
   payment_proof_uploaded_at timestamptz,
+  payment_email text,
+  payment_reference text,
   rejection_reason text,
   verified_by uuid references public.profiles (id) on delete restrict,
   verified_at timestamptz,
@@ -82,6 +84,10 @@ create table if not exists public.transactions (
       payment_proof <> ''
       and payment_proof !~ '(^/|//|/$)'
     )
+  ),
+  constraint transactions_payment_confirmation_fields_check check (
+    (payment_email is null or (nullif(btrim(payment_email), '') is not null and length(payment_email) <= 320))
+    and (payment_reference is null or (nullif(btrim(payment_reference), '') is not null and length(payment_reference) <= 200))
   )
 );
 
@@ -91,7 +97,17 @@ alter table public.profiles
 
 alter table public.transactions
   add column if not exists rejection_reason text,
-  add column if not exists payment_proof_uploaded_at timestamptz;
+  add column if not exists payment_proof_uploaded_at timestamptz,
+  add column if not exists payment_email text,
+  add column if not exists payment_reference text;
+
+alter table public.transactions
+  drop constraint if exists transactions_payment_confirmation_fields_check;
+alter table public.transactions
+  add constraint transactions_payment_confirmation_fields_check check (
+    (payment_email is null or (nullif(btrim(payment_email), '') is not null and length(payment_email) <= 320))
+    and (payment_reference is null or (nullif(btrim(payment_reference), '') is not null and length(payment_reference) <= 200))
+  );
 
 update public.transactions
 set rejection_reason = 'Previously rejected; no reason recorded.'
@@ -182,7 +198,7 @@ grant usage on schema public to anon, authenticated;
 grant select on public.plans to anon, authenticated;
 grant select on public.profiles to authenticated;
 grant select on public.transactions to authenticated;
-grant insert (user_id, plan_id, amount, status) on public.transactions to authenticated;
+grant insert (user_id, plan_id, amount, status, payment_email, payment_reference) on public.transactions to authenticated;
 grant update (payment_proof) on public.transactions to authenticated;
 
 create or replace function public.documind_is_admin()
@@ -291,6 +307,10 @@ create policy documind_transactions_insert_pending_self
     user_id = (select auth.uid())
     and status = 'pending'
     and payment_proof is null
+    and nullif(btrim(payment_email), '') is not null
+    and length(payment_email) <= 320
+    and nullif(btrim(payment_reference), '') is not null
+    and length(payment_reference) <= 200
     and verified_by is null
     and verified_at is null
     and exists (
@@ -379,14 +399,17 @@ begin
   end if;
 
   if v_decision = 'approved' then
-    if v_transaction.payment_proof is null
-      or not exists (
-        select 1
-        from storage.objects as proof_object
-        where proof_object.bucket_id = 'payment-proofs'
-          and proof_object.name = v_transaction.payment_proof
+    if nullif(btrim(v_transaction.payment_reference), '') is null
+      and (
+        v_transaction.payment_proof is null
+        or not exists (
+          select 1
+          from storage.objects as proof_object
+          where proof_object.bucket_id = 'payment-proofs'
+            and proof_object.name = v_transaction.payment_proof
+        )
       ) then
-      raise exception 'A stored payment proof is required before approval.'
+      raise exception 'A Lynk.id payment reference or stored payment proof is required before approval.'
         using errcode = '23514';
     end if;
 

@@ -424,6 +424,16 @@ kbd { flex: 0 0 auto; padding: 2px 4px; color: #9ca5b3; font-family: inherit; fo
 .checkout-actions { display: flex; justify-content: space-between; gap: 10px; margin-top: 20px; padding-top: 15px; border-top: 1px solid #eef1f5; }
 .checkout-side { display: grid; gap: 12px; }
 .checkout-side > p { margin: 0; padding: 0 3px; color: #929cad; font-size: 9px; line-height: 1.7; }
+.lynk-checkout-button { display: inline-flex; min-height: 39px; align-items: center; justify-content: center; margin-top: 16px; text-decoration: none; }
+.lynk-config-warning { margin: 14px 0 0; padding: 10px; color: #9c5e22; font-size: 9px; line-height: 1.6; border: 1px solid #f1dfbf; border-radius: 7px; background: #fff9ec; }
+.payment-confirmation-form { display: grid; gap: 10px; margin-top: 18px; padding-top: 15px; border-top: 1px solid #eef1f5; }
+.payment-confirmation-form h3 { margin: 0 0 2px; color: #35425a; font-size: 11px; }
+.payment-confirmation-form label { display: grid; gap: 6px; color: #526078; font-size: 9px; font-weight: 600; }
+.payment-confirmation-form label span { color: #9aa4b2; font-size: 8px; font-weight: 400; }
+.payment-confirmation-form input { width: 100%; min-height: 36px; padding: 8px 10px; color: #35425a; font: inherit; font-size: 10px; border: 1px solid #e1e7f0; border-radius: 7px; background: #fff; }
+.payment-confirmation-form input[type="file"] { color: #78859a; background: #fcfdff; }
+.payment-confirmation-form .checkout-actions { margin-top: 2px; }
+.payment-confirmation-form .proof-pending-note { font-size: 9px; }
 .payment-layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(220px, .7fr); align-items: start; gap: 15px; }
 .payment-main { display: grid; gap: 13px; min-width: 0; }
 .payment-panel { padding: 19px; }
