@@ -2,6 +2,8 @@
 
 Situs statis untuk bisnis edukasi digital **Digital Survival Kit** (guidebook PDF 7 modul untuk mahasiswa, Rp29.000).
 
+**Live:** https://shalinakhr.github.io/digital-survival-kit/ — tampilan putih dengan aksen biru & oranye, responsif desktop/mobile.
+
 ## Struktur
 
 ```
