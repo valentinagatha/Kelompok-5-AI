@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Harga &amp; Checkout — Digital Survival Kit</title>
   <meta name="description" content="Digital Survival Kit Rp29.000 sekali bayar: guidebook PDF 60–80 halaman, 7 modul, 8 alat kerja. Alur checkout di halaman ini masih simulasi.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2312140f'/%3E%3Ctext x='32' y='44' font-family='Arial' font-size='30' font-weight='800' text-anchor='middle' fill='%23de3f1c'%3EDSK%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%236255e7'/%3E%3Ctext x='32' y='44' font-family='Arial' font-size='32' font-weight='800' text-anchor='middle' fill='%23ffffff'%3ED%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body data-page="harga">
@@ -24,15 +24,15 @@
       </div>
     </section>
 
-    <section>
+    <section class="section">
       <div class="wrap">
         <div class="plans">
           <div class="plan-card">
-            <p class="mono">Digital Survival Guidebook</p>
+            <span class="plan-tag">Digital Survival Guidebook</span>
             <h2>Panduan bertahan di era AI</h2>
             <div class="plan-price"><strong>Rp29.000</strong><span>sekali bayar · PDF</span></div>
             <ul class="plan-list" id="planIncludes"></ul>
-            <a class="btn btn--ghost btn--block" href="modul.html">Lihat isi 7 modul</a>
+            <a class="btn btn--outline btn--block" href="modul.html">Lihat isi 7 modul</a>
           </div>
 
           <div>
@@ -61,38 +61,39 @@
                 </div>
               </div>
 
-              <button class="btn btn--accent btn--block" type="submit" style="margin-top:22px">Simulasi pemesanan — Rp29.000</button>
+              <button class="btn btn--primary btn--block" type="submit" style="margin-top:22px">Simulasi pemesanan — Rp29.000</button>
             </form>
 
             <div class="order-success" id="orderSuccess" hidden aria-live="polite">
-              <p class="mono">Simulasi berhasil</p>
+              <p class="mono-label">Simulasi berhasil</p>
               <h2>Kode pesanan dibuat</h2>
               <code class="order-code" id="orderCode"></code>
               <p id="orderDetail"></p>
               <p>Di toko sungguhan, langkah berikutnya adalah pembayaran sesuai metode yang dipilih, lalu tautan unduhan PDF dikirim ke email.</p>
-              <a class="btn btn--ghost" href="index.html">Kembali ke beranda</a>
+              <a class="btn btn--outline" href="index.html">Kembali ke beranda</a>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section>
+    <section class="section section--soft section--tight">
       <div class="wrap">
         <div class="disclaimer">
-          <p class="mono">Klaim produk</p>
-          <p>Yang dijual adalah edukasi dan peningkatan kesiapan digital. Guidebook tidak memperbaiki kebocoran kode, tidak mengurangi konsumsi energi data center secara langsung, dan tidak memulihkan server cloud.</p>
+          <span class="disc-icon" aria-hidden="true">!</span>
+          <div>
+            <h3>Klaim produk</h3>
+            <p>Yang dijual adalah edukasi dan peningkatan kesiapan digital. Guidebook tidak memperbaiki kebocoran kode, tidak mengurangi konsumsi energi data center secara langsung, dan tidak memulihkan server cloud.</p>
+          </div>
         </div>
       </div>
     </section>
 
-    <section id="faq">
+    <section id="faq" class="section">
       <div class="wrap">
         <div class="section-head">
-          <div>
-            <p class="eyebrow">FAQ</p>
-            <h2 class="section-title">Pertanyaan yang sering muncul.</h2>
-          </div>
+          <p class="eyebrow">FAQ</p>
+          <h2 class="section-title">Pertanyaan yang sering muncul.</h2>
         </div>
         <div class="faq" id="faqList"></div>
       </div>

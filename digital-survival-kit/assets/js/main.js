@@ -19,12 +19,11 @@
       return '<a class="nav-link" href="' + p.href + '"' + cur + ">" + p.label + "</a>";
     }).join("");
     headerMount.innerHTML =
-      '<div class="topbar"><div class="wrap"><span>Digital Survival Kit — Edisi Mahasiswa 2026</span><span>Panduan PDF · 7 Modul · 8 Alat Kerja</span></div></div>' +
       '<header class="site-header"><div class="wrap">' +
-      '<a class="brand" href="index.html" aria-label="Digital Survival Kit — beranda"><span class="brand-mark">DSK<em>.</em></span><span class="brand-sub">Digital Survival Kit</span></a>' +
+      '<a class="brand" href="index.html" aria-label="Digital Survival Kit — beranda"><span class="brand-mark">D</span>Digital Survival <em>Kit</em></a>' +
       '<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Buka menu"><span></span><span></span></button>' +
       '<nav class="site-nav" id="siteNav" aria-label="Navigasi utama">' + links +
-      '<a class="btn btn--sm btn--accent" href="harga.html">Dapatkan — ' + D.price + "</a></nav>" +
+      '<a class="btn btn--primary btn--sm" href="harga.html">Dapatkan — ' + D.price + "</a></nav>" +
       "</div></header>";
 
     var toggle = headerMount.querySelector(".nav-toggle");
@@ -43,17 +42,15 @@
   if (footerMount) {
     footerMount.innerHTML =
       '<footer class="site-footer"><div class="wrap">' +
-      '<div class="footer-grid">' +
-      '<div class="footer-brand"><span class="brand-mark">DSK<em>.</em></span>' +
+      '<div class="footer-top">' +
+      '<div class="footer-intro"><span class="brand"><span class="brand-mark">D</span>Digital Survival <em>Kit</em></span>' +
       "<p>Panduan edukasi praktis agar mahasiswa mampu beradaptasi, mengambil keputusan, dan menghadapi risiko dalam perkembangan AI dan teknologi digital.</p></div>" +
-      '<div class="footer-col"><h3>Navigasi</h3><ul>' +
-      D.pages.map(function (p) { return '<li><a href="' + p.href + '">' + p.label + "</a></li>"; }).join("") +
-      "</ul></div>" +
-      '<div class="footer-col"><h3>Produk</h3><ul>' +
-      '<li><a href="modul.html">Isi 7 modul</a></li>' +
-      '<li><a href="index.html#alat">8 alat kerja</a></li>' +
-      '<li><a href="harga.html#faq">FAQ</a></li>' +
-      "</ul></div></div>" +
+      '<nav class="footer-nav" aria-label="Navigasi footer">' +
+      D.pages.map(function (p) { return '<a href="' + p.href + '">' + p.label + "</a>"; }).join("") +
+      '<a href="modul.html">Isi 7 modul</a>' +
+      '<a href="index.html#alat">8 alat kerja</a>' +
+      '<a href="harga.html#faq">FAQ</a>' +
+      "</nav></div>" +
       '<div class="footer-bottom"><span>© 2026 Digital Survival Kit · Produk edukasi digital</span>' +
       "<span>Kontak: halo@digitalsurvivalkit.id</span></div>" +
       "</div></footer>";
@@ -63,11 +60,12 @@
   var modList = document.getElementById("modList");
   if (modList) {
     modList.innerHTML = D.modules.map(function (m) {
-      return '<article class="mod-row">' +
-        '<div class="mod-num">' + m.num + "</div>" +
-        '<div><h3 class="mod-title"><a href="modul.html#' + m.slug + '">' + m.title + "</a></h3>" +
-        '<p class="mod-problem">' + m.short + "</p></div>" +
-        '<div class="mod-solution"><span class="mono">Solusi</span>' + m.solution + "</div>" +
+      return '<article class="mod-card">' +
+        '<div class="mod-card-top"><div class="mod-num">' + m.num + "</div>" +
+        '<h3 class="mod-title"><a href="modul.html#' + m.slug + '">' + m.title + "</a></h3></div>" +
+        '<p class="mod-problem">' + m.short + "</p>" +
+        '<div class="mod-solution"><span class="tag">Solusi</span>' + m.solution + "</div>" +
+        '<span class="tool-chip">Alat: ' + m.tool + "</span>" +
         "</article>";
     }).join("");
   }
@@ -83,7 +81,7 @@
   if (toolsList) {
     toolsList.innerHTML = D.tools.map(function (t, i) {
       var n = String(i + 1).padStart(2, "0");
-      return "<li><b>" + n + "</b><span>" + t + "</span></li>";
+      return '<li class="tool-item"><b>' + n + "</b><span>" + t + "</span></li>";
     }).join("");
   }
 
@@ -126,7 +124,7 @@
       }
       prioEl.innerHTML = pending.length
         ? pending.map(function (m) { return "<li><b>" + m.num + "</b> " + m.title + "</li>"; }).join("")
-        : '<li><b>✓</b> Semua modul tercentang</li>';
+        : "<li><b>✓</b> Semua modul tercentang</li>";
     }
     checkList.addEventListener("change", renderCheck);
     if (resetBtn) resetBtn.addEventListener("click", function () {
@@ -142,9 +140,9 @@
     modDetail.innerHTML = D.modules.map(function (m) {
       return '<article class="mod-block" id="' + m.slug + '">' +
         '<div class="mod-num">' + m.num + "</div>" +
-        "<div><h2>" + m.title + '</h2><p class="mt-24"><span class="label">Masalah</span>' + m.problem + "</p></div>" +
+        '<div><h2>' + m.title + '</h2><div class="problem"><span class="label">Masalah</span><p>' + m.problem + "</p></div></div>" +
         '<div class="col"><span class="label">Solusi</span><p>' + m.solution + "</p></div>" +
-        '<div class="practice"><span class="mono">Yang dilatih</span><ul>' +
+        '<div class="practice"><span class="label">Yang dilatih</span><ul>' +
         m.practices.map(function (p) { return "<li>" + p + "</li>"; }).join("") +
         '</ul><span class="tool-chip">Alat: ' + m.tool + "</span></div>" +
         "</article>";
