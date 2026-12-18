@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { getDocuments, getTransactions, removeDocument, saveDocument, saveTransaction } from './lib/storage'
+import { getDocuments, getTransactions, removeDocument, saveDocument } from './lib/storage'
 import { getLynkCheckoutUrl } from './lib/lynk'
 import { isSupabaseConfigured, supabase, supabaseConfigError } from './lib/supabase'
 import AdminDashboard from './AdminDashboard'
@@ -16,7 +16,7 @@ const STORAGE_PLANS = [
   { id: 'plus', name: 'Premium Plus', capacity: 100, price: 17900 },
   { id: 'pro', name: 'Premium Pro', capacity: 200, price: 29900 },
 ]
-const TRANSACTION_SELECT = 'id,user_id,plan_id,amount,status,payment_proof,payment_proof_uploaded_at,payment_email,payment_reference,rejection_reason,created_at'
+const TRANSACTION_SELECT = 'id,user_id,plan_id,amount,status,rejection_reason,created_at'
 const CATEGORY_RULES = [
   ['Finance', /\b(invoice|receipt|tax|bank|budget|payment|financial|expense|statement)\b/i],
   ['Academic', /\b(academic|assignment|lecture|thesis|research|school|university|study|exam)\b/i],
@@ -164,7 +164,6 @@ function formatCurrency(value) {
 function mapSupabaseTransaction(transaction) {
   const plan = STORAGE_PLANS.find((item) => item.id === transaction.plan_id)
   const status = transaction.status.charAt(0).toUpperCase() + transaction.status.slice(1)
-  const proofName = transaction.payment_proof?.split('/').pop() || null
   return {
     id: transaction.id,
     userId: transaction.user_id,
@@ -174,13 +173,8 @@ function mapSupabaseTransaction(transaction) {
     amount: transaction.amount,
     status,
     proof: null,
-    proofName,
-    paymentProof: transaction.payment_proof,
-    paymentEmail: transaction.payment_email,
-    paymentReference: transaction.payment_reference,
     rejectionReason: transaction.rejection_reason,
     createdAt: transaction.created_at,
-    proofSubmittedAt: transaction.payment_proof_uploaded_at,
     isServerManaged: true,
   }
 }
@@ -758,110 +752,54 @@ function App() {
     setSelectedDocument(null)
   }
 
-  async function createPaymentTransaction(plan) {
-    if (!currentUser || !plan || plan.id === 'free' || isCreatingTransaction) return
+  async function confirmCheckout(plan) {
+    if (!currentUser) {
+      openAuth('register')
+      return null
+    }
+    if (!plan || plan.id === 'free' || isCreatingTransaction) return null
     if (!supabase) {
-      setToast({ type: 'error', text: 'Supabase is required to create an order.' })
+      setToast({ type: 'error', text: 'Supabase is required to record payment confirmation.' })
       return
     }
 
     setIsCreatingTransaction(true)
     try {
-      const { data, error } = await supabase.from('transactions')
-        .insert({
-          user_id: currentUser.id,
-          plan_id: plan.id,
-          amount: plan.price,
-          status: 'pending',
-        })
+      const { data: existingData, error: existingError } = await supabase.from('transactions')
         .select(TRANSACTION_SELECT)
-        .single()
-      if (error) throw error
-      const transaction = mapSupabaseTransaction(data)
-      setTransactions((current) => [transaction, ...current])
-      setActiveTransactionId(transaction.id)
-      setToast({ type: 'success', text: 'Order saved as Pending. Continue to Lynk.id to complete your payment.' })
-      return transaction
-    } catch (error) {
-      console.error('Could not create the payment order:', error)
-      setToast({ type: 'error', text: error.message || 'The order could not be saved. Please try again.' })
-      return null
-    } finally {
-      setIsCreatingTransaction(false)
-    }
-  }
-
-  async function confirmCheckout() {
-    if (!currentUser) {
-      openAuth('register')
-      return null
-    }
-    return createPaymentTransaction(selectedPlan)
-  }
-
-  async function confirmPayment(transaction, confirmation) {
-    if (!currentUser || !supabase || !transaction || transaction.status !== 'Pending') return
-
-    setIsCreatingTransaction(true)
-    try {
-      const { data, error } = await supabase.from('transactions')
-        .update({
-          payment_email: confirmation.email.trim().toLowerCase(),
-          payment_reference: confirmation.reference.trim(),
-        })
-        .eq('id', transaction.id)
         .eq('user_id', currentUser.id)
+        .eq('plan_id', plan.id)
         .eq('status', 'pending')
-        .select(TRANSACTION_SELECT)
+        .order('created_at', { ascending: false })
+        .limit(1)
         .maybeSingle()
-      if (error) throw error
-      if (!data) throw new Error('This order is no longer pending. Refresh your transaction history.')
+      if (existingError) throw existingError
 
-      let savedTransaction = mapSupabaseTransaction(data)
-      let proofUploadFailed = false
-      if (confirmation.proofFile) {
-        const file = confirmation.proofFile
-        const safeFileName = file.name.replace(/[^\w.-]+/g, '_').slice(-100) || 'payment-proof'
-        const proofId = createUniqueId()
-        const proofPath = `${currentUser.id}/${savedTransaction.id}/${proofId}-${safeFileName}`
-        try {
-          const { error: uploadError } = await supabase.storage
-            .from('payment-proofs')
-            .upload(proofPath, file, { contentType: file.type, upsert: false })
-          if (uploadError) throw uploadError
-
-          const { data: updatedData, error: updateError } = await supabase.from('transactions')
-            .update({ payment_proof: proofPath })
-            .eq('id', savedTransaction.id)
-            .eq('user_id', currentUser.id)
-            .eq('status', 'pending')
-            .select(TRANSACTION_SELECT)
-            .maybeSingle()
-          if (updateError || !updatedData) {
-            const { error: removeError } = await supabase.storage.from('payment-proofs').remove([proofPath])
-            if (removeError) console.error('Could not remove the unused payment proof:', removeError)
-            if (updateError) throw updateError
-            throw new Error('The payment confirmation is saved, but its proof could not be attached.')
-          }
-          savedTransaction = mapSupabaseTransaction(updatedData)
-        } catch (proofError) {
-          console.error('The payment confirmation was saved, but the optional proof upload failed:', proofError)
-          proofUploadFailed = true
-        }
+      let transaction
+      if (existingData) {
+        transaction = mapSupabaseTransaction(existingData)
+      } else {
+        const { data, error } = await supabase.from('transactions')
+          .insert({
+            user_id: currentUser.id,
+            plan_id: plan.id,
+            amount: plan.price,
+            status: 'pending',
+          })
+          .select(TRANSACTION_SELECT)
+          .single()
+        if (error) throw error
+        transaction = mapSupabaseTransaction(data)
       }
 
-      setTransactions((current) => current.map((item) => item.id === savedTransaction.id ? savedTransaction : item))
-      persistSelectedPlan(null)
-      setPage('transactions')
-      setToast({
-        type: proofUploadFailed ? 'error' : 'success',
-        text: proofUploadFailed
-          ? 'Payment details saved as Pending, but the optional image could not be uploaded. Admin can still verify the Lynk.id reference.'
-          : 'Payment confirmation saved as Pending. An Admin will verify the Lynk.id payment before activating your plan.',
-      })
+      setTransactions((current) => [transaction, ...current.filter((item) => item.id !== transaction.id)])
+      setActiveTransactionId(transaction.id)
+      setToast({ type: 'success', text: 'Konfirmasi tercatat, menunggu verifikasi & aktivasi paket.' })
+      return transaction
     } catch (error) {
-      console.error('Could not save the payment confirmation:', error)
-      setToast({ type: 'error', text: error.message || 'The payment confirmation could not be saved. Please try again.' })
+      console.error('Could not record payment confirmation:', error)
+      setToast({ type: 'error', text: error.message || 'Konfirmasi pembayaran belum dapat dicatat. Silakan coba lagi.' })
+      return null
     } finally {
       setIsCreatingTransaction(false)
     }
@@ -875,56 +813,6 @@ function App() {
     }
     persistSelectedPlan(plan.id)
     setPage('checkout')
-  }
-
-  async function submitPaymentProof(file) {
-    if (!activeTransaction || activeTransaction.status !== 'Pending' || !file) return false
-
-    const updatedTransaction = {
-      ...activeTransaction,
-      proof: file,
-      proofName: file.name,
-      proofSubmittedAt: new Date().toISOString(),
-    }
-
-    try {
-      if (supabase) {
-        const safeFileName = file.name.replace(/[^\w.-]+/g, '_').slice(-100) || 'payment-proof'
-        const proofId = createUniqueId()
-        const proofPath = `${currentUser.id}/${activeTransaction.id}/${proofId}-${safeFileName}`
-        const { error: uploadError } = await supabase.storage
-          .from('payment-proofs')
-          .upload(proofPath, file, { contentType: file.type, upsert: false })
-        if (uploadError) throw uploadError
-
-        const { data, error: updateError } = await supabase.from('transactions')
-          .update({ payment_proof: proofPath })
-          .eq('id', activeTransaction.id)
-          .eq('user_id', currentUser.id)
-          .eq('status', 'pending')
-          .select(TRANSACTION_SELECT)
-          .maybeSingle()
-        if (updateError || !data) {
-          const { error: removeError } = await supabase.storage.from('payment-proofs').remove([proofPath])
-          if (removeError) console.error('Could not remove the unused payment proof:', removeError)
-          if (updateError) throw updateError
-          throw new Error('This transaction is no longer pending. Refresh your transaction history.')
-        }
-        const savedTransaction = mapSupabaseTransaction(data)
-        setTransactions((current) => current.map((item) => item.id === savedTransaction.id ? savedTransaction : item))
-        setToast({ type: 'success', text: 'Payment proof submitted. The transaction remains Pending until Admin verification.' })
-        return true
-      }
-
-      await saveTransaction(updatedTransaction)
-      setTransactions((current) => current.map((item) => item.id === updatedTransaction.id ? updatedTransaction : item))
-      setToast({ type: 'success', text: 'Proof saved in this browser. The transaction remains Pending until admin verification.' })
-      return true
-    } catch (error) {
-      console.error('Could not submit the payment proof:', error)
-      setToast({ type: 'error', text: error.message || 'The proof could not be submitted. Please try again.' })
-      return false
-    }
   }
 
   function viewTransaction(transaction) {
@@ -1093,8 +981,8 @@ function App() {
           {page === 'categories' && <CategoriesView categoryCounts={categoryCounts} maxCount={maxCategoryCount} onSelect={showDocuments} />}
           {page === 'settings' && <SettingsView preferences={preferences} profile={profile} accountName={accountName} accountEmail={accountEmail} onChange={updatePreference} onSignOut={signOut} />}
           {page === 'premium' && <PremiumStorageView plans={STORAGE_PLANS} activePlan={activePlan} profile={profile} onChoosePlan={choosePlan} onViewTransactions={() => navigate('transactions')} />}
-          {page === 'checkout' && (selectedPlan ? <CheckoutView plan={selectedPlan} busy={isCreatingTransaction} configured={isSupabaseConfigured} checkoutUrl={getLynkCheckoutUrl(selectedPlan.id, import.meta.env)} payerEmail={currentUser.email || ''} onBack={() => setPage('premium')} onConfirm={confirmCheckout} onSubmitConfirmation={confirmPayment} /> : <EmptyState icon="cloud" title="Choose a storage plan" description="Select a Premium Storage plan before checking out." action="View plans" onAction={() => setPage('premium')} />)}
-          {page === 'payment' && (activeTransaction ? <PaymentView key={activeTransaction.id} transaction={activeTransaction} checkoutUrl={getLynkCheckoutUrl(activeTransaction.planId, import.meta.env)} configured={isSupabaseConfigured} onSubmitProof={submitPaymentProof} onViewTransactions={() => setPage('transactions')} /> : <EmptyState icon="file" title="Transaction not found" description="Choose a transaction from your history to view its payment details." action="View transactions" onAction={() => setPage('transactions')} />)}
+          {page === 'checkout' && (selectedPlan ? <CheckoutView plan={selectedPlan} busy={isCreatingTransaction} configured={isSupabaseConfigured} checkoutUrl={getLynkCheckoutUrl(selectedPlan.id, import.meta.env)} onBack={() => setPage('premium')} onConfirm={confirmCheckout} /> : <EmptyState icon="cloud" title="Choose a storage plan" description="Select a Premium Storage plan before checking out." action="View plans" onAction={() => setPage('premium')} />)}
+          {page === 'payment' && (activeTransaction ? <PaymentView key={activeTransaction.id} transaction={activeTransaction} checkoutUrl={getLynkCheckoutUrl(activeTransaction.planId, import.meta.env)} onViewTransactions={() => setPage('transactions')} /> : <EmptyState icon="file" title="Transaction not found" description="Choose a transaction from your history to view its payment details." action="View transactions" onAction={() => setPage('transactions')} />)}
           {page === 'transactions' && <TransactionsView transactions={transactions} loading={isTransactionsLoading} onViewTransaction={viewTransaction} onResubmit={retryTransaction} onBack={() => navigate('premium')} />}
           {selectedDocument && <DocumentDetails document={selectedDocument} onClose={() => setSelectedDocument(null)} onDownload={downloadDocument} onDelete={deleteDocument} />}
           {page === 'detail' && !selectedDocument && <EmptyState icon="file" title="No document selected" description="Choose a document from your library to see its details." action="Browse documents" onAction={() => showDocuments()} />}
@@ -1465,8 +1353,8 @@ function CategoriesView({ categoryCounts, maxCount, onSelect }) {
 
 function LocalDemoNotice() {
   return <div className="local-demo-notice"><Icon name="shield" size={17} /><p>{isSupabaseConfigured
-    ? <><strong>Payment review is protected.</strong> Orders and payment proofs are stored in Supabase. Premium activates only after an authorized Admin approves the payment. Your document files remain on this device.</>
-    : <><strong>Checkout unavailable.</strong> Configure Supabase to save payment confirmations; no offline/local payment can activate Premium.</>}</p></div>
+    ? <><strong>Payment review is protected.</strong> Orders are stored in Supabase. Premium activates only after an authorized Admin verifies the payment. Your document files remain on this device.</>
+    : <><strong>Checkout unavailable.</strong> Configure Supabase to record orders; no offline/local payment can activate Premium.</>}</p></div>
 }
 
 function PremiumStorageView({ plans, activePlan, profile, onChoosePlan, onViewTransactions }) {
@@ -1492,164 +1380,65 @@ function PremiumStorageView({ plans, activePlan, profile, onChoosePlan, onViewTr
   </div>
 }
 
-function CheckoutView({ plan, busy, configured, checkoutUrl, payerEmail, onBack, onConfirm, onSubmitConfirmation }) {
-  const [email, setEmail] = useState(payerEmail)
-  const [reference, setReference] = useState('')
-  const [proofFile, setProofFile] = useState(null)
-  const [pendingTransaction, setPendingTransaction] = useState(null)
+function CheckoutView({ plan, busy, configured, checkoutUrl, onBack, onConfirm }) {
+  const [checkoutOpened, setCheckoutOpened] = useState(false)
+  const [confirmationSaved, setConfirmationSaved] = useState(false)
   const [error, setError] = useState('')
+  const confirmationLock = useRef(false)
 
-  async function createOrder() {
-    if (busy) return
+  async function confirmPayment() {
+    if (busy || confirmationSaved || confirmationLock.current || !checkoutOpened) return
     if (!configured) {
-      setError('Supabase belum siap. Order belum dapat disimpan.')
-      return
-    }
-    if (!checkoutUrl) {
-      setError('Link produk Lynk.id untuk paket ini belum dikonfigurasi.')
+      setError('Supabase belum siap. Konfirmasi pembayaran belum dapat dicatat.')
       return
     }
 
+    confirmationLock.current = true
     setError('')
-    const checkoutWindow = window.open('', '_blank')
-    const transaction = await onConfirm()
-    if (!transaction) {
-      checkoutWindow?.close()
-      return
-    }
-    setPendingTransaction(transaction)
-    if (checkoutWindow) {
-      checkoutWindow.opener = null
-      checkoutWindow.location.replace(checkoutUrl)
+    const transaction = await onConfirm(plan)
+    if (transaction) {
+      setConfirmationSaved(true)
     } else {
-      window.location.href = checkoutUrl
+      confirmationLock.current = false
+      setError('Konfirmasi belum tercatat. Silakan coba lagi.')
     }
-  }
-
-  function submitConfirmation(event) {
-    event.preventDefault()
-    if (busy) return
-    if (!configured) {
-      setError('Supabase belum siap. Konfirmasi pembayaran belum dapat disimpan.')
-      return
-    }
-    if (!checkoutUrl) {
-      setError('Link produk Lynk.id untuk paket ini belum dikonfigurasi.')
-      return
-    }
-    if (proofFile && !['image/png', 'image/jpeg', 'image/webp'].includes(proofFile.type)) {
-      setError('Bukti pembayaran harus berupa PNG, JPG, atau WebP.')
-      return
-    }
-    if (proofFile && proofFile.size > 5 * 1024 * 1024) {
-      setError('Ukuran bukti pembayaran maksimal 5 MB.')
-      return
-    }
-
-    setError('')
-    onSubmitConfirmation(pendingTransaction, { email, reference, proofFile })
   }
 
   return <div className="checkout-layout">
     <section className="panel checkout-panel">
       <div className="panel-heading"><div><h2>Order summary</h2><p>Review your selected storage plan</p></div></div>
       <div className="checkout-plan"><span className="checkout-plan-icon"><Icon name="cloud" size={21} /></span><div><strong>{plan.name}</strong><small>{plan.capacity} GB storage capacity</small></div></div>
-      <div className="checkout-line"><span>Plan price</span><strong>{formatCurrency(plan.price)} <small>/ month</small></strong></div>
-      <div className="checkout-line"><span>Additional fees</span><strong>{formatCurrency(0)}</strong></div>
-      <div className="checkout-total"><span>Total payment</span><strong>{formatCurrency(plan.price)}</strong></div>
-      <p className="checkout-renewal-note">No automatic renewal. Paket aktif setelah Admin memverifikasi pembayaran Lynk.id.</p>
-      {pendingTransaction
-        ? <>
-          <a className="button button-primary lynk-checkout-button" href={checkoutUrl} target="_blank" rel="noopener noreferrer">Buka Halaman Pembayaran QRIS</a>
-          <form className="payment-confirmation-form" onSubmit={submitConfirmation}>
-            <h3>Sudah menyelesaikan pembayaran?</h3>
-            <label>Email pembeli Lynk.id
-              <input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} maxLength={320} required />
-            </label>
-            <label>Referensi / ID transaksi Lynk.id
-              <input value={reference} onChange={(event) => setReference(event.target.value)} maxLength={200} required placeholder="Masukkan ID transaksi dari Lynk.id" />
-            </label>
-            <label>Bukti pembayaran (opsional) <span>PNG, JPG, WebP · maks 5 MB</span>
-              <input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => { setProofFile(event.target.files?.[0] || null); setError('') }} />
-            </label>
-            {proofFile && <p className="proof-file-name">Dipilih: {proofFile.name}</p>}
-            {error && <p className="proof-error" role="alert">{error}</p>}
-            <div className="checkout-actions">
-              <button className="button button-secondary" type="button" onClick={onBack}>Back to plans</button>
-              <button className="button button-primary" type="submit" disabled={busy}>
-                {busy ? 'Menyimpan konfirmasi…' : 'Saya Sudah Bayar'}
-              </button>
-            </div>
-            <p className="proof-pending-note">Order sudah tersimpan di Supabase dengan status Pending. Admin akan mengecek referensi Lynk.id; paket belum aktif sampai pembayaran disetujui.</p>
-          </form>
-        </>
-        : <div className="checkout-actions">
-          <button className="button button-secondary" type="button" onClick={onBack}>Back to plans</button>
-          <button className="button button-primary" type="button" onClick={createOrder} disabled={busy || !configured || !checkoutUrl}>
-            {busy ? 'Menyimpan order…' : 'Confirm order'}
-          </button>
-          {error && <p className="proof-error" role="alert">{error}</p>}
-        </div>}
+      <p className="checkout-renewal-note">Nominal pembayaran tampil di checkout Lynk.id. Paket aktif hanya setelah Admin memverifikasi pembayaran.</p>
+      {checkoutUrl
+        ? <a className="button button-primary lynk-checkout-button" href={checkoutUrl} target="_blank" rel="noopener noreferrer" onClick={() => setCheckoutOpened(true)}>Bayar di Lynk.id</a>
+        : <p className="lynk-config-warning" role="alert">Link Lynk.id untuk paket ini belum diatur. Isi environment variable paket di Vercel lalu redeploy.</p>}
+      {checkoutOpened && !confirmationSaved && <div className="checkout-actions">
+        <button className="button button-secondary" type="button" onClick={onBack}>Back to plans</button>
+        <button className="button button-primary" type="button" onClick={confirmPayment} disabled={busy || !configured}>
+          {busy ? 'Mencatat konfirmasi…' : 'Saya Sudah Bayar'}
+        </button>
+      </div>}
+      {error && <p className="proof-error" role="alert">{error}</p>}
+      {confirmationSaved && <p className="proof-pending-note" role="status">Konfirmasi tercatat, menunggu verifikasi &amp; aktivasi paket.</p>}
     </section>
-    <aside className="checkout-side"><LocalDemoNotice /><p>{checkoutUrl ? '1. Confirm order akan menyimpannya sebagai Pending dan membuka checkout Lynk.id. 2. Selesaikan pembayaran QRIS. 3. Kembali ke sini dan kirim email serta referensi pembayaran.' : 'Checkout tidak tersedia sampai link produk Lynk.id untuk paket ini dikonfigurasi.'}</p></aside>
+    <aside className="checkout-side"><LocalDemoNotice /><p>{checkoutUrl ? 'Buka checkout Lynk.id untuk melihat nominal pembayaran dan menyelesaikan transaksi. Setelah kembali, pilih “Saya Sudah Bayar” agar Admin dapat memverifikasi order.' : 'Checkout tidak tersedia sampai link produk Lynk.id untuk paket ini dikonfigurasi.'}</p></aside>
   </div>
 }
 
-function PaymentView({ transaction, checkoutUrl, configured, onSubmitProof, onViewTransactions }) {
-  const [selectedProof, setSelectedProof] = useState(null)
-  const [isSaving, setIsSaving] = useState(false)
-  const [proofError, setProofError] = useState('')
-
-  async function submitProof(event) {
-    event.preventDefault()
-    if (!selectedProof || isSaving) return
-    if (!['image/png', 'image/jpeg', 'image/webp'].includes(selectedProof.type)) {
-      setProofError('Choose a PNG, JPG, or WebP image.')
-      return
-    }
-    if (selectedProof.size > 5 * 1024 * 1024) {
-      setProofError('The proof image must be 5 MB or smaller.')
-      return
-    }
-
-    setIsSaving(true)
-    setProofError('')
-    try {
-      const saved = await onSubmitProof(selectedProof)
-      if (saved) setSelectedProof(null)
-    } catch (error) {
-      console.error('Could not submit the local payment proof:', error)
-      setProofError('The proof could not be saved in this browser. Please try again.')
-    } finally {
-      setIsSaving(false)
-    }
-  }
-
+function PaymentView({ transaction, checkoutUrl, onViewTransactions }) {
   return <div className="payment-layout">
     <section className="payment-main">
       <LocalDemoNotice />
       <div className="panel payment-panel">
-        <div className="payment-heading"><div><p className="eyebrow">TRANSACTION {transaction.id.slice(0, 8).toUpperCase()}</p><h2>Lynk.id payment confirmation</h2></div><StatusBadge status={transaction.status} /></div>
-        <div className="payment-amount"><span>Amount due</span><strong>{formatCurrency(transaction.amount)}</strong></div>
-        {checkoutUrl && <a className="button button-secondary lynk-checkout-button" href={checkoutUrl} target="_blank" rel="noopener noreferrer">Buka link Lynk.id</a>}
-        <div className="payment-instructions"><strong>Konfirmasi pembayaran</strong><ol><li>Email Lynk.id: <b>{transaction.paymentEmail || '—'}</b>.</li><li>Referensi transaksi: <b>{transaction.paymentReference || 'Belum dicatat'}</b>.</li><li>Admin memverifikasi data di dashboard Lynk.id sebelum mengaktifkan paket.</li></ol></div>
-        <form className="proof-form" onSubmit={submitProof}>
-          <label htmlFor="payment-proof">Bukti pembayaran tambahan (opsional) <span>PNG, JPG, or WebP · max 5 MB</span></label>
-          <input id="payment-proof" type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => { setSelectedProof(event.target.files?.[0] || null); setProofError('') }} />
-          {selectedProof && <p className="proof-file-name">Selected: {selectedProof.name}</p>}
-          {transaction.proofName && <p className="proof-file-name">Previously submitted: {transaction.proofName}</p>}
-          {proofError && <p className="proof-error" role="alert">{proofError}</p>}
-          <button className="button button-primary" type="submit" disabled={!selectedProof || isSaving}>{isSaving ? 'Saving proof…' : transaction.proofName ? 'Submit new proof' : 'Submit payment proof'}</button>
-          <p className="proof-pending-note"><strong>Payment awaits Admin verification.</strong> {configured ? 'Optional proof is stored in the private Supabase bucket; the Lynk.id reference remains the primary verification detail.' : 'Configure Supabase before submitting payment proof.'}</p>
-        </form>
+        <div className="payment-heading"><div><p className="eyebrow">TRANSACTION {transaction.id.slice(0, 8).toUpperCase()}</p><h2>Transaction status</h2></div><StatusBadge status={transaction.status} /></div>
+        <p className="proof-pending-note" role="status">Konfirmasi tercatat, menunggu verifikasi &amp; aktivasi paket.</p>
+        {checkoutUrl && <a className="button button-secondary lynk-checkout-button" href={checkoutUrl} target="_blank" rel="noopener noreferrer">Buka checkout Lynk.id</a>}
       </div>
     </section>
     <aside className="panel payment-summary">
       <h3>Order details</h3>
       <div><span>Plan</span><strong>{transaction.planName}</strong></div>
       <div><span>Capacity</span><strong>{transaction.capacity} GB</strong></div>
-      <div><span>Lynk.id reference</span><strong>{transaction.paymentReference || '—'}</strong></div>
-      <div><span>Total</span><strong>{formatCurrency(transaction.amount)}</strong></div>
       <div><span>Created</span><strong>{formatDate(transaction.createdAt)}</strong></div>
       <div><span>Status</span><StatusBadge status={transaction.status} /></div>
       <button className="button button-secondary" type="button" onClick={onViewTransactions}>View transaction history</button>
@@ -1671,9 +1460,8 @@ function TransactionsView({ transactions, loading, onViewTransaction, onResubmit
         ? <div className="transaction-list">{transactions.map((transaction) => <article className="panel transaction-card" key={transaction.id}>
           <div className="transaction-card-heading"><div><strong>{transaction.planName}</strong><small>{transaction.capacity} GB storage · {formatDate(transaction.createdAt)}</small></div><StatusBadge status={getTransactionDisplayStatus(transaction.status, transaction.isServerManaged)} /></div>
           {transaction.status === 'Rejected' && transaction.rejectionReason && <p className="transaction-rejection-reason"><strong>Payment rejected:</strong> {transaction.rejectionReason}</p>}
-          {transaction.paymentReference && <p className="transaction-local-note">Lynk.id reference: <strong>{transaction.paymentReference}</strong></p>}
           {!transaction.isServerManaged && <p className="transaction-local-note">This order is stored only in this browser and cannot be reviewed or activate Premium. Start a new order to submit it to Admin.</p>}
-          <div className="transaction-card-footer"><span>{formatCurrency(transaction.amount)}</span>{transaction.proofName && <small>Proof submitted</small>}{transaction.status === 'Pending' && transaction.isServerManaged && <button className="button button-secondary" type="button" onClick={() => onViewTransaction(transaction)}>View payment</button>}{transaction.status === 'Rejected' && transaction.isServerManaged && <button className="button button-secondary" type="button" onClick={() => onResubmit(transaction)}>Submit new payment</button>}</div>
+          <div className="transaction-card-footer"><span>{formatCurrency(transaction.amount)}</span>{transaction.status === 'Pending' && transaction.isServerManaged && <button className="button button-secondary" type="button" onClick={() => onViewTransaction(transaction)}>View order</button>}{transaction.status === 'Rejected' && transaction.isServerManaged && <button className="button button-secondary" type="button" onClick={() => onResubmit(transaction)}>Submit new order</button>}</div>
         </article>)}</div>
         : <div className="panel"><EmptyState icon="file" title="No transactions yet" description="Your confirmed checkout orders will appear here." /></div>}
   </section>

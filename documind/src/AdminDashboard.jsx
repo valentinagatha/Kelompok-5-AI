@@ -211,7 +211,7 @@ export default function AdminDashboard({ supabase, profile, email, onLogout }) {
 
     const action = decision === 'approved' ? 'approve' : 'reject'
     const prompt = decision === 'approved'
-      ? `Approve ${transaction.plan_name} for ${transaction.user_email}? Verify Lynk.id reference "${transaction.payment_reference || 'no reference'}" in the Lynk.id dashboard first. The plan and quota will be activated immediately.`
+      ? `Approve ${transaction.plan_name} for ${transaction.user_email}? Verify the transaction and amount in the Lynk.id dashboard first. The plan and quota will be activated immediately.`
       : `Reject this payment for ${transaction.user_email} with the reason:\n\n${rejectionReason}`
     if (!window.confirm(prompt)) return
 
@@ -420,7 +420,7 @@ export default function AdminDashboard({ supabase, profile, email, onLogout }) {
         </dl>
         <div className="admin-modal-actions">
           {detailTransaction.payment_proof && <button className="admin-secondary-button" type="button" onClick={() => viewProof(detailTransaction)}>View payment proof</button>}
-          {detailTransaction.status === 'pending' && <><button className="admin-reject-button" type="button" disabled={busyTransactionId === detailTransaction.id} onClick={() => verifyPayment(detailTransaction, 'rejected')}>Reject</button><button className="admin-primary-button" type="button" disabled={busyTransactionId === detailTransaction.id || (!detailTransaction.payment_proof && !detailTransaction.payment_reference)} onClick={() => verifyPayment(detailTransaction, 'approved')}>Approve payment</button></>}
+          {detailTransaction.status === 'pending' && <><button className="admin-reject-button" type="button" disabled={busyTransactionId === detailTransaction.id} onClick={() => verifyPayment(detailTransaction, 'rejected')}>Reject</button><button className="admin-primary-button" type="button" disabled={busyTransactionId === detailTransaction.id} onClick={() => verifyPayment(detailTransaction, 'approved')}>Approve payment</button></>}
         </div>
       </section>
     </div>}
@@ -452,7 +452,7 @@ function TransactionTable({ transactions, columns, onViewProof, onVerify, busyTr
         ? <td><div className="admin-row-actions">
           <button type="button" className="admin-secondary-button" onClick={() => onDetails(transaction)}>Details</button>
           <button type="button" className="admin-secondary-button" onClick={() => onViewProof(transaction)} disabled={!transaction.payment_proof}>Proof</button>
-          <button type="button" className="admin-primary-button" onClick={() => onVerify(transaction, 'approved')} disabled={busyTransactionId === transaction.id || (!transaction.payment_proof && !transaction.payment_reference)}>Approve</button>
+          <button type="button" className="admin-primary-button" onClick={() => onVerify(transaction, 'approved')} disabled={busyTransactionId === transaction.id}>Approve</button>
           <button type="button" className="admin-reject-button" onClick={() => onVerify(transaction, 'rejected')} disabled={busyTransactionId === transaction.id}>Reject</button>
         </div></td>
         : <td><div className="admin-row-actions"><button type="button" className="admin-secondary-button" onClick={() => onDetails(transaction)}>Details</button>{transaction.payment_proof && <button type="button" className="admin-secondary-button" onClick={() => onViewProof(transaction)}>Proof</button>}</div></td>}

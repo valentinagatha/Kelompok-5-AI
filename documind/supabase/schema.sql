@@ -395,20 +395,6 @@ begin
   end if;
 
   if v_decision = 'approved' then
-    if nullif(btrim(v_transaction.payment_reference), '') is null
-      and (
-        v_transaction.payment_proof is null
-        or not exists (
-          select 1
-          from storage.objects as proof_object
-          where proof_object.bucket_id = 'payment-proofs'
-            and proof_object.name = v_transaction.payment_proof
-        )
-      ) then
-      raise exception 'A Lynk.id payment reference or stored payment proof is required before approval.'
-        using errcode = '23514';
-    end if;
-
     select plan.storage_limit_bytes, plan.billing_period
       into v_storage_limit, v_billing_period
     from public.plans as plan
