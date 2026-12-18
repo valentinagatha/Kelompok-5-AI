@@ -6,14 +6,14 @@ Halaman: https://lynk.id/digadvance
 
 ## Produk utama (disarankan: 1 produk bundle)
 
-**Judul:** Digital Survival Kit — Guidebook PDF 7 Modul untuk Mahasiswa
+**Judul:** Digadvance — Guidebook PDF 7 Modul untuk Mahasiswa
 
 **Harga:** Rp19.000 (sekali bayar)
 
 **Deskripsi:**
 
 ```
-Digital Survival Kit: A Student's Guide to Navigating the AI-Driven Digital World.
+Digadvance: A Student's Guide to Navigating the AI-Driven Digital World.
 
 Guidebook PDF 60–80 halaman untuk mahasiswa yang ingin memahami AI, beradaptasi dengan teknologi, dan tetap siap saat dunia digital berubah cepat.
 

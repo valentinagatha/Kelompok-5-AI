@@ -1,6 +1,6 @@
-# Digital Survival Kit — Website
+# Digadvance — Website
 
-Situs statis untuk bisnis edukasi digital **Digital Survival Kit** (guidebook PDF 7 modul untuk mahasiswa, Rp19.000).
+Situs statis untuk bisnis edukasi digital **Digadvance** (guidebook PDF 7 modul untuk mahasiswa, Rp19.000).
 
 **Pembayaran:** https://lynk.id/digadvance (Lynk.id @digadvance)
 

@@ -1,4 +1,4 @@
-/* Digital Survival Kit — konten modul & produk (satu sumber data) */
+/* Digadvance — konten modul & produk (satu sumber data) */
 window.DSK = {
   pages: [
     { id: "home", href: "index.html", label: "Beranda" },
