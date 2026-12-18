@@ -66,6 +66,10 @@
         '<p class="mod-problem">' + m.short + "</p>" +
         '<div class="mod-solution"><span class="tag">Solusi</span>' + m.solution + "</div>" +
         '<span class="tool-chip">Alat: ' + m.tool + "</span>" +
+        '<div class="mod-card-links">' +
+        '<a class="mod-link" href="modul.html#' + m.slug + '">Lihat preview</a>' +
+        '<a class="mod-link mod-link--buy" href="' + m.lynk + '" target="_blank" rel="noopener noreferrer">Beli Modul ' + m.num + " — " + m.price + "</a>" +
+        "</div>" +
         "</article>";
     }).join("");
   }
@@ -140,7 +144,12 @@
     modDetail.innerHTML = D.modules.map(function (m) {
       return '<article class="mod-block" id="' + m.slug + '">' +
         '<div class="mod-num">' + m.num + "</div>" +
-        '<div><h2>' + m.title + '</h2><div class="problem"><span class="label">Masalah</span><p>' + m.problem + "</p></div></div>" +
+        '<a class="mod-preview" href="' + m.lynk + '" target="_blank" rel="noopener noreferrer" aria-label="Preview dan beli Modul ' + m.num + " — " + m.title + ' di Lynk.id">' +
+        '<img src="' + m.preview + '" alt="Cover Modul ' + m.num + " — " + m.title + '" width="794" height="1123" loading="lazy">' +
+        '<span class="mod-preview-tag">Preview Modul ' + m.num + "</span></a>" +
+        '<div class="mod-main"><h2>' + m.title + '</h2><div class="problem"><span class="label">Masalah</span><p>' + m.problem + "</p></div>" +
+        '<div class="mod-buy"><span class="mod-price">' + m.price + '</span><span class="mod-price-note">akses di Lynk.id</span>' +
+        '<a class="btn btn--primary btn--sm" href="' + m.lynk + '" target="_blank" rel="noopener noreferrer">Beli Modul ' + m.num + ' di Lynk.id</a></div></div>' +
         '<div class="col"><span class="label">Solusi</span><p>' + m.solution + "</p></div>" +
         '<div class="practice"><span class="label">Yang dilatih</span><ul>' +
         m.practices.map(function (p) { return "<li>" + p + "</li>"; }).join("") +

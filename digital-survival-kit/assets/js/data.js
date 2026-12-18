@@ -6,12 +6,17 @@ window.DSK = {
     { id: "harga", href: "harga.html", label: "Harga" }
   ],
 
-  price: "Rp29.000",
+  price: "Rp19.000",
   lynkUrl: "https://lynk.id/digadvance",
+  lynkBundle: "https://lynk.id/digadvance/mmxwg44plqp9",
+  modulePrice: "Rp19.000",
 
   modules: [
     {
       num: "01",
+      lynk: "https://lynk.id/digadvance/89eyv8xqw5y4",
+      price: "Rp19.000",
+      preview: "assets/img/preview/modul-01.png",
       check: "Saya punya cara memilih software dan memakai AI untuk kerja.",
       slug: "ai-software-disruption",
       title: "AI & Software Disruption",
@@ -23,6 +28,9 @@ window.DSK = {
     },
     {
       num: "02",
+      lynk: "https://lynk.id/digadvance/x2xzg8pjxzrj",
+      price: "Rp19.000",
+      preview: "assets/img/preview/modul-02.png",
       check: "Saya memakai AI tanpa melewatkan proses belajar mandiri.",
       slug: "ai-learning-crisis",
       title: "AI & Learning Crisis",
@@ -34,6 +42,9 @@ window.DSK = {
     },
     {
       num: "03",
+      lynk: "https://lynk.id/digadvance/oex3k9xp5qzy",
+      price: "Rp19.000",
+      preview: "assets/img/preview/modul-03.png",
       check: "Saya memverifikasi referensi dan sitasi sebelum mengumpulkan tugas.",
       slug: "ai-research-integrity",
       title: "AI & Research Integrity",
@@ -45,6 +56,9 @@ window.DSK = {
     },
     {
       num: "04",
+      lynk: "https://lynk.id/digadvance/x3x2q7dop6xm",
+      price: "Rp19.000",
+      preview: "assets/img/preview/modul-04.png",
       check: "Saya mengelola password dan melindungi data pribadi di aplikasi.",
       slug: "cybersecurity-data-leakage",
       title: "Cybersecurity & Data Leakage",
@@ -56,6 +70,9 @@ window.DSK = {
     },
     {
       num: "05",
+      lynk: "https://lynk.id/digadvance/m3x760m1qeqd",
+      price: "Rp19.000",
+      preview: "assets/img/preview/modul-05.png",
       check: "Saya sadar jejak energi AI dan memakai teknologi secukupnya.",
       slug: "ai-energy-crisis",
       title: "AI & Energy Crisis",
@@ -67,6 +84,9 @@ window.DSK = {
     },
     {
       num: "06",
+      lynk: "https://lynk.id/digadvance/eq0d9jvg37k4",
+      price: "Rp19.000",
+      preview: "assets/img/preview/modul-06.png",
       check: "Saya bisa membaca tren AI tanpa ikut spekulasi investasi.",
       slug: "ai-market-investment",
       title: "AI Market & Investment Uncertainty",
@@ -78,6 +98,9 @@ window.DSK = {
     },
     {
       num: "07",
+      lynk: "https://lynk.id/digadvance/vkxelp6v9o66",
+      price: "Rp19.000",
+      preview: "assets/img/preview/modul-07.png",
       check: "Saya punya backup berkas penting dan rencana saat cloud gangguan.",
       slug: "cloud-infrastructure-disruption",
       title: "Cloud Infrastructure Disruption",

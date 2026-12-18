@@ -8,7 +8,7 @@ Halaman: https://lynk.id/digadvance
 
 **Judul:** Digital Survival Kit — Guidebook PDF 7 Modul untuk Mahasiswa
 
-**Harga:** Rp29.000 (sekali bayar)
+**Harga:** Rp19.000 (sekali bayar)
 
 **Deskripsi:**
 
@@ -45,7 +45,7 @@ Catatan: produk ini edukasi. Guidebook tidak memperbaiki kebocoran kode, tidak m
 
 ## Kalau mau 7 produk terpisah (satu per modul)
 
-Harga saran: Rp5.000 per modul (atau Rp29.000 untuk bundle — lebih hemat).
+Harga satuan: Rp19.000 per modul (bundle Buku Lengkap juga Rp19.000).
 
 ### 01 — AI & Software Disruption
 AI mengubah industri software dan cara manusia bekerja. Modul ini berisi panduan adaptasi keterampilan digital, pemanfaatan AI sebagai alat produktivitas, dan cara memilih alternatif software. Bonus: AI tool selection checklist.
