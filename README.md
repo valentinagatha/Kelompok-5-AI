@@ -13,6 +13,7 @@ Koleksi proyek prototipe dan solusi inovasi digital berbasis AI serta web oleh *
 | **[DedupeGuard](dedupeguard/)** | Aplikasi web untuk mendeteksi file duplikat secara otomatis menggunakan algoritma SHA-256, menghitung potensi ruang penyimpanan yang dapat dihemat, dan menyimpan riwayat pemindaian secara lokal. | Repositori terpisah ([GitHub](https://github.com/lusiaauliad/dedupeguard)) |
 | **[NusantaraBIPA](nusantara-bipa/)** | Aplikasi web pembelajaran Bahasa Indonesia bagi Penutur Asing (BIPA) berbasis browser dengan dukungan Web Speech API dan tampilan responsif. | Live di GitHub Pages |
 | **[DocuMind](documind/)** | *AI-Powered Cloud File Organizer* untuk membantu pengguna mengelola, mengelompokkan, dan menemukan dokumen melalui pencarian serta kategorisasi otomatis. | Live di Vercel (MVP) |
+| **[Digital Survival Kit](digital-survival-kit/)** | Situs bisnis edukasi digital: guidebook PDF 7 modul untuk mahasiswa menghadapi era AI (adaptasi software, belajar, integritas riset, keamanan data, energi, literasi pasar, kontinuitas cloud) + 8 alat kerja dan simulasi checkout. | Live di GitHub Pages ([Buka Situs](https://valentinagatha.github.io/Kelompok-5-AI/digital-survival-kit/)) |
 
 ---
 

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Harga &amp; Checkout — Digital Survival Kit</title>
+  <meta name="description" content="Digital Survival Kit Rp29.000 sekali bayar: guidebook PDF 60–80 halaman, 7 modul, 8 alat kerja. Alur checkout di halaman ini masih simulasi.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2312140f'/%3E%3Ctext x='32' y='44' font-family='Arial' font-size='30' font-weight='800' text-anchor='middle' fill='%23de3f1c'%3EDSK%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="harga">
+  <a class="skip" href="#main">Lewati ke konten</a>
+  <div id="siteHeader"></div>
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="wrap">
+        <p class="eyebrow">Harga &amp; akses</p>
+        <h1>Satu guidebook. Rp29.000.</h1>
+        <p>Sekali bayar untuk panduan lengkap dan delapan alat kerja. Harga awal yang sedang diuji melalui validasi pasar.</p>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <div class="plans">
+          <div class="plan-card">
+            <p class="mono">Digital Survival Guidebook</p>
+            <h2>Panduan bertahan di era AI</h2>
+            <div class="plan-price"><strong>Rp29.000</strong><span>sekali bayar · PDF</span></div>
+            <ul class="plan-list" id="planIncludes"></ul>
+            <a class="btn btn--ghost btn--block" href="modul.html">Lihat isi 7 modul</a>
+          </div>
+
+          <div>
+            <form class="checkout" id="checkoutForm" novalidate>
+              <h2>Ambil guidebook</h2>
+              <p class="sim-note">Simulasi: halaman ini belum terhubung payment gateway atau pengiriman file. Data hanya disimpan di browser ini.</p>
+
+              <div class="field">
+                <label for="coName">Nama lengkap</label>
+                <input id="coName" name="name" type="text" autocomplete="name" placeholder="Nama kamu" required>
+                <span class="err">Nama minimal 2 karakter.</span>
+              </div>
+
+              <div class="field">
+                <label for="coEmail">Email aktif</label>
+                <input id="coEmail" name="email" type="email" autocomplete="email" placeholder="nama@kampus.ac.id" required>
+                <span class="err">Masukkan alamat email yang valid.</span>
+              </div>
+
+              <div class="field">
+                <label>Metode pembayaran</label>
+                <div class="pay-methods" role="radiogroup" aria-label="Metode pembayaran">
+                  <label class="pay-opt"><input type="radio" name="method" value="QRIS" checked><span>QRIS</span></label>
+                  <label class="pay-opt"><input type="radio" name="method" value="Transfer Bank"><span>Transfer Bank</span></label>
+                  <label class="pay-opt"><input type="radio" name="method" value="E-Wallet"><span>E-Wallet</span></label>
+                </div>
+              </div>
+
+              <button class="btn btn--accent btn--block" type="submit" style="margin-top:22px">Simulasi pemesanan — Rp29.000</button>
+            </form>
+
+            <div class="order-success" id="orderSuccess" hidden aria-live="polite">
+              <p class="mono">Simulasi berhasil</p>
+              <h2>Kode pesanan dibuat</h2>
+              <code class="order-code" id="orderCode"></code>
+              <p id="orderDetail"></p>
+              <p>Di toko sungguhan, langkah berikutnya adalah pembayaran sesuai metode yang dipilih, lalu tautan unduhan PDF dikirim ke email.</p>
+              <a class="btn btn--ghost" href="index.html">Kembali ke beranda</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <div class="disclaimer">
+          <p class="mono">Klaim produk</p>
+          <p>Yang dijual adalah edukasi dan peningkatan kesiapan digital. Guidebook tidak memperbaiki kebocoran kode, tidak mengurangi konsumsi energi data center secara langsung, dan tidak memulihkan server cloud.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">FAQ</p>
+            <h2 class="section-title">Pertanyaan yang sering muncul.</h2>
+          </div>
+        </div>
+        <div class="faq" id="faqList"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="siteFooter"></div>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>
