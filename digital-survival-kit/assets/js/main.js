@@ -20,7 +20,7 @@
     }).join("");
     headerMount.innerHTML =
       '<header class="site-header"><div class="wrap">' +
-      '<a class="brand" href="index.html" aria-label="Digital Survival Kit — beranda"><span class="brand-mark">D</span>Digital Survival <em>Kit</em></a>' +
+      '<a class="brand" href="index.html" aria-label="Digital Survival Kit — beranda"><img class="brand-logo" src="assets/img/logo.png" alt="Logo DigitalMinds" width="40" height="40">Digital Survival <em>Kit</em></a>' +
       '<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Buka menu"><span></span><span></span></button>' +
       '<nav class="site-nav" id="siteNav" aria-label="Navigasi utama">' + links +
       '<a class="btn btn--primary btn--sm" href="harga.html">Dapatkan — ' + D.price + "</a></nav>" +
@@ -43,7 +43,7 @@
     footerMount.innerHTML =
       '<footer class="site-footer"><div class="wrap">' +
       '<div class="footer-top">' +
-      '<div class="footer-intro"><span class="brand"><span class="brand-mark">D</span>Digital Survival <em>Kit</em></span>' +
+      '<div class="footer-intro"><span class="brand"><img class="brand-logo" src="assets/img/logo.png" alt="Logo DigitalMinds" width="40" height="40">Digital Survival <em>Kit</em></span>' +
       "<p>Panduan edukasi praktis agar mahasiswa mampu beradaptasi, mengambil keputusan, dan menghadapi risiko dalam perkembangan AI dan teknologi digital.</p></div>" +
       '<nav class="footer-nav" aria-label="Navigasi footer">' +
       D.pages.map(function (p) { return '<a href="' + p.href + '">' + p.label + "</a>"; }).join("") +

@@ -7,6 +7,7 @@ window.DSK = {
   ],
 
   price: "Rp29.000",
+  lynkUrl: "https://lynk.id/digadvance",
 
   modules: [
     {
@@ -122,7 +123,7 @@ window.DSK = {
     ["Ini buku tentang AI atau panduan bertahan?", "Panduan bertahan dan beradaptasi. AI adalah salah satu topiknya, tetapi fokusnya kesiapan digital: cara belajar, meneliti, mengamankan data, membaca pasar, dan bersiap saat layanan gangguan."],
     ["Apakah guidebook ini memperbaiki masalah teknis?", "Tidak. Guidebook tidak memperbaiki kebocoran kode, mengurangi konsumsi energi data center, atau memulihkan server cloud. Produk ini edukasi: membantu memahami risiko dan mengambil tindakan yang bisa kamu lakukan."],
     ["Cocok untuk mahasiswa semester berapa?", "Semua jenjang. Modul riset dan integritas akademik relevan untuk tugas kuliah dan skripsi, sedangkan modul karier, keamanan, dan literasi pasar relevan untuk persiapan kerja."],
-    ["Bagaimana cara mendapatkan file setelah bayar?", "Setelah pembayaran dikonfirmasi, tautan unduhan PDF dikirim ke email yang kamu daftarkan. Di website ini alur checkout masih berupa simulasi."],
+    ["Bagaimana cara mendapatkan file setelah bayar?", "Pembayaran diproses lewat Lynk.id (@digadvance) — QRIS, e-wallet, atau transfer bank. Setelah pembayaran terkonfirmasi, guidebook PDF dikirim ke email yang kamu daftarkan."],
     ["Apakah ada lisensi khusus untuk kampus atau kelas?", "Belum tersedia di halaman ini. Untuk kebutuhan kelas atau komunitas kampus, hubungi kontak di footer."]
   ]
 };

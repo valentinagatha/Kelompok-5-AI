@@ -2,6 +2,8 @@
 
 Situs statis untuk bisnis edukasi digital **Digital Survival Kit** (guidebook PDF 7 modul untuk mahasiswa, Rp29.000).
 
+**Pembayaran:** https://lynk.id/digadvance (Lynk.id @digadvance)
+
 **Live:** https://shalinakhr.github.io/digital-survival-kit/ — tampilan putih dengan aksen biru & oranye, responsif desktop/mobile.
 
 ## Struktur
@@ -10,7 +12,7 @@ Situs statis untuk bisnis edukasi digital **Digital Survival Kit** (guidebook PD
 digital-survival-kit/
 ├── index.html          Beranda: hero, 7 masalah/modul, struktur produk, cek kesiapan, alat kerja, harga
 ├── modul.html          Detail 7 modul (masalah, solusi, yang dilatih, alat)
-├── harga.html          Harga, simulasi checkout, klaim produk, FAQ
+├── harga.html          Harga, tombol bayar Lynk.id, klaim produk, FAQ
 └── assets/
     ├── css/style.css   Token (:root) + semua komponen + media queries
     └── js/
