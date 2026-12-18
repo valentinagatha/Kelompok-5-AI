@@ -199,7 +199,7 @@ grant select on public.plans to anon, authenticated;
 grant select on public.profiles to authenticated;
 grant select on public.transactions to authenticated;
 grant insert (user_id, plan_id, amount, status, payment_email, payment_reference) on public.transactions to authenticated;
-grant update (payment_proof) on public.transactions to authenticated;
+grant update (payment_proof, payment_email, payment_reference) on public.transactions to authenticated;
 
 create or replace function public.documind_is_admin()
 returns boolean
@@ -307,10 +307,6 @@ create policy documind_transactions_insert_pending_self
     user_id = (select auth.uid())
     and status = 'pending'
     and payment_proof is null
-    and nullif(btrim(payment_email), '') is not null
-    and length(payment_email) <= 320
-    and nullif(btrim(payment_reference), '') is not null
-    and length(payment_reference) <= 200
     and verified_by is null
     and verified_at is null
     and exists (

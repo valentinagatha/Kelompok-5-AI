@@ -34,17 +34,19 @@ Visitors can view the landing page and plans without logging in. Selecting Free 
 
 Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the local `.env` and in the DocuMind Vercel project's Environment Variables for Production (and Preview/Development if used). Use the Supabase project HTTPS URL and its publishable `sb_publishable_...` key (or legacy anon key). Never use a `service_role`/secret key in frontend code or any `VITE_*` variable. The client trims both values, rejects missing values, invalid/non-HTTPS URLs, and secret keys, and shows a configuration error in the app.
 
-Set these additional Vercel/local environment variables to the exact Lynk.id product checkout URLs; paid checkout stays disabled for a plan whose URL is missing or not HTTPS:
+These Lynk.id URLs are the defaults. Set the environment variables in Vercel/local to override them; the app automatically appends `/checkout` when it is missing:
 
 ```text
-VITE_LYNK_STARTER_URL=https://lynk.id/YOUR_STARTER_PRODUCT
-VITE_LYNK_PLUS_URL=https://lynk.id/YOUR_PLUS_PRODUCT
-VITE_LYNK_PRO_URL=https://lynk.id/YOUR_PRO_PRODUCT
+VITE_LYNK_STARTER_URL=https://lynk.id/salsabilaivo1/v7xeq29mo39z/checkout
+VITE_LYNK_PLUS_URL=https://lynk.id/salsabilaivo1/51e9lwwpdj94/checkout
+VITE_LYNK_PRO_URL=https://lynk.id/salsabilaivo1/olxq1gw41180/checkout
 ```
 
-See `.env.example` for the variable names. Configure them in Vercel and redeploy after saving.
+See `.env.example` for the variable names. Redeploy after changing them.
 
 Review and manually run `supabase/schema.sql` in the Supabase SQL Editor; it creates or updates the plans, profiles, transactions, RLS policies, private proof bucket, secure verification RPC, Admin user-list RPC, and subscription-expiry function. Then run `supabase/admin_access.sql` to re-apply the profile/payment access policies. The application does not run SQL automatically.
+
+After updating an existing deployment, re-run both scripts so customers can create a Pending order before entering payment details and then update only that order's payment confirmation fields.
 
 Create the intended Admin account in Supabase Authentication first. Then replace `admin@example.com` in `supabase/admin_setup.sql` with that exact account email and run the script in the SQL Editor. The signup trigger always assigns the `user` role; do not make a user an Admin through browser registration. The Admin login is available at `/admin`; customer authentication at `/` remains separate. Forgot-password links redirect to `/reset-password`; the auth listener also recognizes recovery callbacks arriving at `/` with a PKCE `code` query parameter.
 
